@@ -12,7 +12,7 @@ window.FORKEDSTACK_PARTNERS = {
   cloud_credit: {
     label: "$200 Cloud Credit",
     sublabel: "DigitalOcean 60-day trial for self-hosting",
-    url: "https://www.digitalocean.com/", // <- sem vlož svůj DigitalOcean Referral/Affiliate link
+    url: "https://m.do.co/c/05a7603f0820",
   },
   n8n_cloud: {
     label: "Managed n8n Cloud",
