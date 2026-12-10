@@ -1,29 +1,24 @@
-# Nasazení Bridge webu na `https://forkedstack.github.io` (`0 USD`)
+# Nasazení Bridge webu na `https://forkedstackhq.github.io` (`0 USD`)
 
 Celý rozcestník leží ve složce `site/` – nepotřebuje žádný build server, databázi ani placený hosting.
 
 ## 1. Spuštění na GitHub Pages (2 minuty)
 
-1. Na svém novém GitHub účtu **`forkedstack`** klikni na **New repository**.
-2. Pojmenuj repozitář přesně **`forkedstack.github.io`** (nastav **Public**).
-3. Nahraj do něj obsah složky `site/` (`index.html`, `styles.css`, `catalog.js`, `favicon.svg`, `.nojekyll` a složku `fonts/`):
+1. Na svém novém GitHub účtu **`forkedstackhq`** klikni na **New repository** (nebo v *Settings → General* přejmenuj stávající repozitář).
+2. Pojmenuj repozitář přesně **`forkedstackhq.github.io`** (musí se přesně shodovat s tvým GitHub username `forkedstackhq`, jinak by web běžel na dvojité adrese `/forkedstack.github.io/`). Nastav **Public**.
+3. Nahraj do něj obsah složky `site/`:
    ```powershell
    cd c:\Users\hrabo\Desktop\SMMM\site
-   git init
-   git add .
-   git commit -m "Launch ForkedStack directory"
-   git branch -M main
-   git remote add origin https://github.com/forkedstack/forkedstack.github.io.git
    git push -u origin main
    ```
-4. Za ~30 sekund běží web na **`https://forkedstack.github.io`**.
+4. Za ~30 sekund běží web na **`https://forkedstackhq.github.io`**.
 
 ## 2. Jak používat chytré odkazy v ManyChatu a na YouTube
 
-- **Obecný odkaz do Bia (IG, YT, TikTok, FB):** `https://forkedstack.github.io`
+- **Obecný odkaz do Bia (IG, YT, TikTok, FB):** `https://forkedstackhq.github.io`
 - **Přímý odkaz do ManyChat DM pro konkrétní video:**
-  - Pro Post `#001`: `https://forkedstack.github.io/?ep=001` *(automaticky vyfiltruje přesně 3 nástroje z 1. videa a nabídne tlačítko pro zobrazení všech 15)*
-  - Pro Post `#002`: `https://forkedstack.github.io/?ep=002`
+  - Pro Post `#001`: `https://forkedstackhq.github.io/?ep=001` *(automaticky vyfiltruje přesně 3 nástroje z 1. videa a nabídne tlačítko pro zobrazení všech 15)*
+  - Pro Post `#002`: `https://forkedstackhq.github.io/?ep=002`
 
 ## 3. Kam vložit své Affiliate odkazy
 
