@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>ForkedStack — Open-Source Clones &amp; Smarter AI Tools</title>
+    <title>ForkedStack — Practical Software Guides</title>
     <meta
       name="description"
-      content="Verified open-source alternatives, local AI models, and self-hosted tools replacing expensive monthly software subscriptions."
+      content="Explore software for local AI, creative work, file sharing and self-hosting."
     />
-    <meta name="theme-color" content="#05070b" />
-    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-    <link rel="stylesheet" href="./styles.css?v=15c25b0" />
+    <meta name="theme-color" content="#fff9eb" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=light" />
+    <link rel="stylesheet" href="./styles.css?v=light" />
   </head>
   <body>
     <div class="shell">
@@ -30,13 +30,13 @@
 
       <main>
         <section class="intro">
-          <h1>Replace bloated subscriptions with open-source software.</h1>
+          <h1>Practical software guides, one task at a time.</h1>
           <p>
-            Every tool featured on ForkedStack is source-available, tested locally, and linked directly to its official repository—no email gates or paywalled spreadsheets.
+            Find the tools from each video, compare platforms and open the project documentation before installing.
           </p>
           <div class="savings-summary">
-            <span class="savings-figure" id="total-savings">$3,288 / yr saved across 15 tools</span>
-            <span>Direct GitHub repos + 1-click self-hosting setups</span>
+            <span class="savings-figure" id="total-savings">15 tools</span>
+            <span>Project links and setup resources</span>
           </div>
         </section>
 
@@ -193,8 +193,8 @@
             return hay.includes(q);
           });
 
-          const annualSaved = filtered.reduce((acc, t) => acc + (t.monthlySaved || 0) * 12, 0);
-          totalSavingsEl.textContent = `$${annualSaved.toLocaleString("en-US")} / yr saved across ${filtered.length} tool${filtered.length === 1 ? "" : "s"}`;
+
+          totalSavingsEl.textContent = `${filtered.length} tool${filtered.length === 1 ? "" : "s"}`;
 
           tabs.forEach((btn) => {
             btn.setAttribute("aria-pressed", String(btn.dataset.filter === activeFilter));
@@ -229,9 +229,9 @@
                       <span class="badge">${escapeHtml(t.license)}</span>
                     </div>
                     <div class="replaces-line">
-                      <span class="paid-target"><span class="paid-strike">${escapeHtml(t.replacesApp)} ($${t.monthlySaved}/mo)</span></span>
+                      <span class="paid-target"><span class="paid-strike">${escapeHtml(t.replacesApp)}</span></span>
                       <span class="arrow-sep" aria-hidden="true">&rarr;</span>
-                      <span class="free-pill">$0 Open-Source</span>
+                      <span class="free-pill">Alternative</span>
                       <span class="platforms">&bull; ${escapeHtml(t.platforms)}</span>
                     </div>
                     <p class="tool-summary">${escapeHtml(t.summary)}</p>

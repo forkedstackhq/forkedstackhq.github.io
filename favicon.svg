@@ -1,16 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
-  <defs>
-    <linearGradient id="g" x1="0%" y1="100%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#10B981"/>
-      <stop offset="55%" stop-color="#22D3EE"/>
-      <stop offset="100%" stop-color="#67E8F9"/>
-    </linearGradient>
-  </defs>
-  <rect x="12" y="12" width="216" height="216" rx="56" fill="#070A10" stroke="url(#g)" stroke-width="8"/>
-  <path d="M68 164L120 190L172 164" fill="none" stroke="#10B981" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M68 134L120 160L172 134" fill="none" stroke="url(#g)" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M120 130V106C120 88 82 88 82 66" fill="none" stroke="url(#g)" stroke-width="15" stroke-linecap="round"/>
-  <path d="M120 130V106C120 88 158 88 158 66" fill="none" stroke="url(#g)" stroke-width="15" stroke-linecap="round"/>
-  <circle cx="82" cy="60" r="14" fill="#070A10" stroke="#22D3EE" stroke-width="10"/>
-  <circle cx="158" cy="60" r="14" fill="#070A10" stroke="#10B981" stroke-width="10"/>
-</svg>
+<g stroke="#142534" stroke-width="9" stroke-linejoin="round">
+<path d="M120 59V32M120 46L90 26M120 46L150 26" fill="none"/>
+<g fill="#ff785c"><circle cx="87" cy="24" r="13"/><circle cx="153" cy="24" r="13"/></g>
+<rect x="13" y="106" width="214" height="62" rx="19" fill="#ff785c"/>
+<rect x="31" y="55" width="178" height="143" rx="51" fill="#ffcf36"/>
+<path d="M42 146Q44 187 86 187H156Q193 187 198 146" stroke="#f59b27" fill="none"/>
+<rect x="53" y="87" width="134" height="82" rx="33" fill="#142534"/>
+<path d="M85 113v20m70-20v20m-49 10q14 14 28 0" fill="none" stroke="#83efd3" stroke-linecap="round" stroke-width="11"/>
+<path d="M69 74h38" stroke="white" stroke-linecap="round"/>
+</g></svg>
