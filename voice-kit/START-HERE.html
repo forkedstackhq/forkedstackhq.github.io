@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free AI Voice Starter Kit · ForkedStack</title>
+<style>
+*{box-sizing:border-box}body{max-width:780px;padding:24px;margin:auto;font:17px/1.55 system-ui;color:#172222;background:#fafbf8}
+header{background:#101618;color:white;border-radius:20px;padding:28px}h1,h2{line-height:1.1;letter-spacing:-.04em}h1{font-size:clamp(35px,6vw,60px);margin:18px 0}
+i{font-family:Georgia;color:#47e1aa}a{color:#006849;text-underline-offset:3px}header a{color:#47e1aa}h2{margin-top:36px}
+pre{background:#e2eee8;padding:14px;border-radius:10px;overflow:auto;font-size:14px}code{overflow-wrap:anywhere}
+label{display:block;padding:7px 0}audio{max-width:100%}input{accent-color:#007257}
+@media print{body{font-size:11pt;padding:0}header,header a,i{color:black;padding:0}section,pre{break-inside:avoid}audio{display:none}pre{white-space:pre-wrap}}
+</style>
+<header><a href="https://forkedstackhq.github.io/">ForkedStack</a> &nbsp; / &nbsp; 001
+<h1>Free AI Voice<br><i>Starter Kit</i></h1>
+Create your first English voiceover on your computer, then check the terms before you publish.</header>
+<main>
+<p>You'll need a computer with <a href="https://www.python.org/downloads/">Python 3.12</a>, internet access for setup and space for the model files and Python packages. This example uses a built-in voice. You can run it offline after setup.</p>
+<p><strong>Listen to the result</strong> · Kokoro, af_bella, normal speed</p>
+<audio controls preload="none" src="example.wav"></audio>
+<p>“Before you publish your next video, check two licenses. One covers the code. The other covers the model weights.”</p>
+<h2>1. Get the two model files</h2>
+<p>Extract the <a href="https://forkedstackhq.github.io/ForkedStack-Voice-Kit.zip">starter ZIP</a> first if you're reading online. Save both files beside <code>narrate.py</code>. Keep the exact filenames.</p>
+<ul>
+<li><a href="https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.fp16.onnx">kokoro-v1.0.fp16.onnx</a> · 177 MB</li>
+<li><a href="https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin">voices-v1.0.bin</a> · 28 MB</li>
+</ul>
+<p>Both files come from <a href="https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0">the Kokoro ONNX release</a>. They are separate from this kit.</p>
+<h2>2. Generate a WAV</h2>
+<p>Open a terminal in the extracted folder. Run the three lines for your system, one at a time.</p>
+<strong>Windows · PowerShell</strong>
+<pre>py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe narrate.py</pre>
+<strong>macOS or Linux · Terminal</strong>
+<pre>python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python narrate.py</pre>
+<p>Play <code>voice.wav</code>. If a file is missing, check the download names and make sure you're in the folder containing <code>narrate.py</code>. For runtime issues, see the <a href="https://github.com/thewh1teagle/kokoro-onnx">ONNX setup notes</a>.</p>
+<h2>3. Make it yours</h2>
+<p>Replace the contents of <code>script.txt</code> with a short English script and save as UTF-8. Run only the last command again. Each run replaces <code>voice.wav</code>, so rename any take you want to keep.</p>
+<p>Try a second script: “Your notes can stay on your laptop. Here's how to turn a paragraph into audio.” For a slower take, change <code>speed=1.0</code> to <code>speed=0.9</code> in narrate.py.</p>
+<section><h2>Which model did you download?</h2>
+<p><a href="https://huggingface.co/hexgrad/Kokoro-82M">Kokoro-82M</a> · Apache 2.0 weights. This example uses the ONNX conversion. Review the conversion, voice and runtime terms separately.</p>
+<p><a href="https://huggingface.co/coqui/XTTS-v2">XTTS-v2</a> · The public model license limits use to non-commercial purposes.</p>
+<p><a href="https://huggingface.co/SWivid/F5-TTS">F5-TTS</a> · The code uses MIT. The linked pretrained weights use CC BY-NC 4.0.</p>
+</section>
+<section><h2>Before publishing</h2>
+<p>Print this checklist or copy it into your project notes. Browser checkmarks are temporary.</p>
+<label><input type="checkbox"> Record the code license, model version, source URLs and date.</label>
+<label><input type="checkbox"> Check the weights, voice files and output terms for your planned use, including client work or monetization.</label>
+<label><input type="checkbox"> Confirm permission for the voice, script and music. Keep any required notices and attribution.</label>
+<label><input type="checkbox"> Check the platform’s disclosure rules and listen for errors in the exported audio.</label>
+<p>If permission is unclear, ask the rights holder before publishing. A model license alone cannot guarantee monetization.</p></section>
+</main></html>

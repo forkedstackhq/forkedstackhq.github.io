@@ -1,34 +1,3 @@
-/**
- * FORKEDSTACK — SINGLE CONFIG FOR AFFILIATE & PARTNER LINKS
- * Jakmile ti schválí affiliate účet (Hostinger, DigitalOcean, PartnerStack, Proton...),
- * přepiš jen URL adresy v tomto bloku. Všechna tlačítka na webu se automaticky aktualizují.
- */
-window.FORKEDSTACK_PARTNERS = {
-  vps_docker: {
-    label: "1-Click Docker VPS",
-    sublabel: "Hostinger Ubuntu + Docker",
-    url: "https://www.hostinger.com/vps-hosting", // <- sem vlož svůj Hostinger Affiliate link ($60-$100 provize)
-  },
-  cloud_credit: {
-    label: "Cloud hosting",
-    sublabel: "DigitalOcean for self-hosting",
-    url: "https://m.do.co/c/05a7603f0820",
-  },
-  n8n_cloud: {
-    label: "Managed n8n Cloud",
-    sublabel: "Skip server maintenance",
-    url: "https://n8n.io/cloud/", // <- sem vlož svůj n8n Affiliate link (30% recurring)
-  },
-  privacy_vpn: {
-    label: "Encrypted Cloud & VPN",
-    sublabel: "Proton Privacy Suite",
-    url: "https://proton.me/", // <- sem vlož svůj Proton Partners Affiliate link
-  },
-};
-
-/**
- * CURATED OPEN-SOURCE DIRECTORY (17 tools)
- */
 window.FORKEDSTACK_TOOLS = [
   {
     id: "kokoro-82m",
@@ -43,7 +12,6 @@ window.FORKEDSTACK_TOOLS = [
     summary: "Run text-to-speech locally. The model weights are published under Apache 2.0.",
     installCmd: "pip install kokoro-onnx soundfile",
     repoUrl: "https://github.com/hexgrad/kokoro",
-    partnerKey: null,
   },
   {
     id: "xtts-v2", name: "XTTS-v2", episode: "001", category: "local-ai",
@@ -71,7 +39,6 @@ window.FORKEDSTACK_TOOLS = [
     summary: "50+ local PDF operations—merge, split, cryptographic sign, OCR, redact, and compress—where sensitive contracts never leave your machine.",
     installCmd: "docker run -p 8080:8080 stirlingtools/stirling-pdf",
     repoUrl: "https://github.com/Stirling-Tools/Stirling-PDF",
-    partnerKey: "vps_docker",
   },
   {
     id: "localsend",
@@ -85,7 +52,6 @@ window.FORKEDSTACK_TOOLS = [
     summary: "Cross-platform encrypted AirDrop alternative over your local Wi-Fi network at full router speed with zero file-size caps.",
     installCmd: "winget install LocalSend.LocalSend",
     repoUrl: "https://github.com/localsend/localsend",
-    partnerKey: null,
   },
   {
     id: "n8n",
@@ -99,7 +65,6 @@ window.FORKEDSTACK_TOOLS = [
     summary: "Visual node-based workflow and AI agent automation with 400+ integrations and unlimited local executions when self-hosted.",
     installCmd: "npx n8n",
     repoUrl: "https://github.com/n8n-io/n8n",
-    partnerKey: "n8n_cloud",
   },
   {
     id: "affine",
@@ -113,7 +78,6 @@ window.FORKEDSTACK_TOOLS = [
     summary: "Local-first workspace combining structured docs, databases, and an infinite whiteboard canvas in one offline-ready app.",
     installCmd: "winget install ToEverything.AFFiNE",
     repoUrl: "https://github.com/toeverything/AFFiNE",
-    partnerKey: "vps_docker",
   },
   {
     id: "vaultwarden",
@@ -127,7 +91,6 @@ window.FORKEDSTACK_TOOLS = [
     summary: "Lightweight Rust implementation of the Bitwarden server API compatible with all official mobile and browser autofill clients.",
     installCmd: null,
     repoUrl: "https://github.com/dani-garcia/vaultwarden",
-    partnerKey: "vps_docker",
   },
   {
     id: "ollama",
@@ -141,7 +104,6 @@ window.FORKEDSTACK_TOOLS = [
     summary: "Run Llama, Qwen, DeepSeek, and Mistral language models offline with one terminal command and an OpenAI-compatible localhost API.",
     installCmd: "winget install Ollama.Ollama",
     repoUrl: "https://github.com/ollama/ollama",
-    partnerKey: null,
   },
   {
     id: "open-webui",
@@ -155,7 +117,6 @@ window.FORKEDSTACK_TOOLS = [
     summary: "Self-hosted AI interface with local RAG document search, web browsing, voice call mode, and multi-model comparison.",
     installCmd: "pip install open-webui",
     repoUrl: "https://github.com/open-webui/open-webui",
-    partnerKey: "cloud_credit",
   },
   {
     id: "immich",
@@ -169,7 +130,6 @@ window.FORKEDSTACK_TOOLS = [
     summary: "High-performance self-hosted photo and video backup with automatic mobile background sync, facial recognition, and map timeline.",
     installCmd: "docker compose up -d",
     repoUrl: "https://github.com/immich-app/immich",
-    partnerKey: "vps_docker",
   },
   {
     id: "upscayl",
@@ -183,7 +143,6 @@ window.FORKEDSTACK_TOOLS = [
     summary: "Desktop AI image upscaler using Real-ESRGAN Vulkan shaders to sharpen low-res photos and renders 4x locally.",
     installCmd: "winget install Upscayl.Upscayl",
     repoUrl: "https://github.com/upscayl/upscayl",
-    partnerKey: null,
   },
   {
     id: "losslesscut",
@@ -197,7 +156,6 @@ window.FORKEDSTACK_TOOLS = [
     summary: "Swiss-army GUI over FFmpeg that trims and merges gigabyte 4K footage in under a second without re-encoding quality loss.",
     installCmd: "winget install mifi.losslesscut",
     repoUrl: "https://github.com/mifi/lossless-cut",
-    partnerKey: null,
   },
   {
     id: "penpot",
@@ -211,7 +169,6 @@ window.FORKEDSTACK_TOOLS = [
     summary: "Open-source UI/UX design and prototyping platform built natively on open SVG, CSS Grid, and Flexbox standards.",
     installCmd: "docker compose -f docker-compose.yaml up -d",
     repoUrl: "https://github.com/penpot/penpot",
-    partnerKey: "vps_docker",
   },
   {
     id: "hoppscotch",
@@ -225,7 +182,6 @@ window.FORKEDSTACK_TOOLS = [
     summary: "Instant, zero-bloat REST, GraphQL, and WebSocket API testing client that opens in milliseconds without mandatory cloud sync.",
     installCmd: "npx @hoppscotch/cli",
     repoUrl: "https://github.com/hoppscotch/hoppscotch",
-    partnerKey: null,
   },
   {
     id: "syncthing",
@@ -239,7 +195,6 @@ window.FORKEDSTACK_TOOLS = [
     summary: "Continuous peer-to-peer encrypted folder synchronization directly between your machines without storing files on third-party servers.",
     installCmd: "winget install Syncthing.Syncthing",
     repoUrl: "https://github.com/syncthing/syncthing",
-    partnerKey: "privacy_vpn",
   },
   {
     id: "faster-whisper",
@@ -253,6 +208,5 @@ window.FORKEDSTACK_TOOLS = [
     summary: "CTranslate2-accelerated Whisper speech transcription delivering word-accurate subtitles up to 4x faster than standard PyTorch.",
     installCmd: "pip install faster-whisper",
     repoUrl: "https://github.com/SYSTRAN/faster-whisper",
-    partnerKey: null,
   },
 ];

@@ -544,18 +544,6 @@ input {
   }
 }
 
-.btn-partner {
-  background-color: transparent;
-  border: 1px solid rgba(20, 98, 79, 0.45);
-  color: var(--emerald);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .btn-partner:hover {
-    background-color: var(--emerald-tint);
-  }
-}
-
 .empty-state {
   padding: 44px 20px;
   text-align: center;
@@ -566,79 +554,33 @@ input {
   display: none;
 }
 
-/* Self-Hosting Infrastructure Section (Monetization Layer) */
-.infra-section {
-  margin-top: 48px;
-  padding: 28px 26px;
-  border-radius: 14px;
-  background-color: var(--surface);
-  border: 1px solid var(--border);
-}
 
-.infra-section h2 {
-  margin: 0 0 8px;
-  font-family: var(--font-display);
-  font-size: 1.4rem;
-  letter-spacing: -0.025em;
+#models, #starter-kit { scroll-margin-top: 20px; }
+#models h2, #kit-title, .models h3 { font-family: var(--font-display); letter-spacing: -.04em; }
+#models h2 { font-size: 30px; }
+.models, #starter-kit { display: grid; gap: 18px; }
+.models { grid-template-columns: repeat(3, 1fr); }
+.models article, .pilot-section { background: var(--surface); border: 1px solid var(--border); padding: 24px; border-radius: 18px; }
+.models article { display: flex; flex-direction: column; }
+.models h3 { margin: 0 0 8px; font-size: 24px; }
+.models strong, #starter-kit strong { font: 700 13px var(--font-mono); }
+.models p, .listen p { font-size: 15px; color: var(--text-secondary); }
+.models a { color: var(--accent); margin-top: auto; }
+#starter-kit { margin: 36px 0; padding: clamp(20px,4vw,48px); color: #0c201c; background: #edf5f0; border-radius: 22px; grid-template-columns: 1.6fr 1fr; align-items: center; gap: 32px; }
+#kit-title { margin: 12px 0; font-size: clamp(34px,4.6vw,54px); line-height: 1; }
+#kit-title i { font-family: Georgia,serif; font-weight: 400; color: #006a50; }
+#starter-kit small { display: block; margin-top: 16px; }
+.kit-link { display: inline-block; padding: 10px 12px; font-weight: 600; }
+.listen { background: #112623; color: white; padding: 22px; border-radius: 16px; min-width: 0; box-shadow: 0 12px 24px #10282229; }
+.listen strong { color: var(--accent); }
+.listen audio { display: block; width: 100%; margin-top: 16px; }
+.listen p { margin-bottom: 0; }
+.pilot-section { margin-top: 48px; }
+.pilot-copy h2 { margin: 0; font-family: var(--font-display); }
+@media (max-width: 800px) {
+  .models, #starter-kit { grid-template-columns: minmax(0, 1fr); }
+  .listen { padding: 14px; }
 }
-
-.infra-section > p {
-  margin: 0 0 22px;
-  color: var(--text-secondary);
-  font-size: 0.95rem;
-  max-width: 68ch;
-}
-
-.infra-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 14px;
-}
-
-.infra-item {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 14px;
-  padding: 18px;
-  border-radius: 12px;
-  background-color: var(--surface-inset);
-  border: 1px solid var(--border);
-  text-decoration: none;
-  transition: border-color 140ms var(--ease-out);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .infra-item:hover {
-    border-color: var(--emerald);
-  }
-}
-
-.infra-item-title {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  font-weight: 700;
-  color: var(--text);
-}
-
-.infra-item-sub {
-  margin-top: 4px;
-  font-size: 0.85rem;
-  color: var(--text-secondary);
-}
-
-.infra-cta {
-  font-size: 0.825rem;
-  font-weight: 700;
-  color: var(--emerald);
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-/* Footer & FTC Disclosure */
 .site-footer {
   margin-top: 48px;
   padding-top: 24px;
@@ -673,31 +615,7 @@ input {
   margin-block: 1rem 1.5rem;
 }
 
-.pilot-contact,
-.pilot-example figcaption {
-  color: var(--text-secondary);
-  font-size: 0.875rem;
-}
-
-.pilot-example {
-  width: 100%;
-  max-width: 260px;
-  margin: 0 auto;
-}
-
-.pilot-example video {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 9 / 16;
-  border-radius: 10px;
-  background: #111622;
-}
-
-.pilot-example figcaption {
-  margin-top: 8px;
-  text-align: center;
-}
+.pilot-contact { color: var(--text-muted); font-size: .875rem; }
 
 @media (max-width: 680px) {
   .pilot-section {

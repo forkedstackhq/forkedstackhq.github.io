@@ -1,0 +1,1 @@
+Before you publish your next video, check two licenses. One covers the code. The other covers the model weights.
