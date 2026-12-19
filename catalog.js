@@ -6,12 +6,12 @@
 window.FORKEDSTACK_PARTNERS = {
   vps_docker: {
     label: "1-Click Docker VPS",
-    sublabel: "Hostinger Ubuntu + Docker ($4.99/mo)",
+    sublabel: "Hostinger Ubuntu + Docker",
     url: "https://www.hostinger.com/vps-hosting", // <- sem vlož svůj Hostinger Affiliate link ($60-$100 provize)
   },
   cloud_credit: {
-    label: "$200 Cloud Credit",
-    sublabel: "DigitalOcean 60-day trial for self-hosting",
+    label: "Cloud hosting",
+    sublabel: "DigitalOcean for self-hosting",
     url: "https://m.do.co/c/05a7603f0820",
   },
   n8n_cloud: {
@@ -27,7 +27,7 @@ window.FORKEDSTACK_PARTNERS = {
 };
 
 /**
- * CURATED OPEN-SOURCE DIRECTORY (15 verified replacements across Episodes 001-005)
+ * CURATED OPEN-SOURCE DIRECTORY (17 tools)
  */
 window.FORKEDSTACK_TOOLS = [
   {
@@ -37,16 +37,31 @@ window.FORKEDSTACK_TOOLS = [
     name: "Kokoro-82M",
     license: "Apache 2.0",
     replacesApp: "ElevenLabs Creator",
+    modelUrl: "https://huggingface.co/hexgrad/Kokoro-82M",
     monthlySaved: 22,
     platforms: "Win · macOS · Linux · Python",
-    summary: "Compact 82M-parameter open-weight TTS model generating natural studio narration locally on CPU without cloud token limits.",
+    summary: "Run text-to-speech locally. The model weights are published under Apache 2.0.",
     installCmd: "pip install kokoro-onnx soundfile",
     repoUrl: "https://github.com/hexgrad/kokoro",
     partnerKey: null,
   },
   {
+    id: "xtts-v2", name: "XTTS-v2", episode: "001", category: "local-ai",
+    license: "Coqui Public Model License", replacesApp: "ElevenLabs", platforms: "Python",
+    summary: "Multilingual speech synthesis and voice cloning. The public model license limits use to non-commercial purposes.",
+    modelUrl: "https://huggingface.co/coqui/XTTS-v2",
+    repoUrl: "https://github.com/coqui-ai/TTS",
+  },
+  {
+    id: "f5-tts", name: "F5-TTS", episode: "001", category: "local-ai",
+    license: "CC BY-NC 4.0", replacesApp: "ElevenLabs", platforms: "Python",
+    summary: "The code uses the MIT license. The pretrained weights linked here carry a separate non-commercial license.",
+    modelUrl: "https://huggingface.co/SWivid/F5-TTS",
+    repoUrl: "https://github.com/SWivid/F5-TTS",
+  },
+  {
     id: "stirling-pdf",
-    episode: "001",
+    episode: null,
     category: "self-hosted",
     name: "Stirling-PDF",
     license: "MIT / Apache 2.0",
@@ -60,7 +75,7 @@ window.FORKEDSTACK_TOOLS = [
   },
   {
     id: "localsend",
-    episode: "001",
+    episode: null,
     category: "utilities",
     name: "LocalSend",
     license: "MIT",
@@ -110,7 +125,7 @@ window.FORKEDSTACK_TOOLS = [
     monthlySaved: 8,
     platforms: "Docker · Linux · Official Bitwarden Apps",
     summary: "Lightweight Rust implementation of the Bitwarden server API compatible with all official mobile and browser autofill clients.",
-    installCmd: "docker run -d -p 80:80 vaultwarden/server",
+    installCmd: null,
     repoUrl: "https://github.com/dani-garcia/vaultwarden",
     partnerKey: "vps_docker",
   },

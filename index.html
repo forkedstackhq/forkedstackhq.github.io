@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>ForkedStack — Practical Software Guides</title>
+    <title>ForkedStack — AI tools &amp; open-source alternatives</title>
     <meta
       name="description"
-      content="Explore software for local AI, creative work, file sharing and self-hosting."
+      content="Compare AI voice models, check their licenses and find open-source alternatives to subscription software."
     />
-    <meta name="theme-color" content="#fff9eb" />
-    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=light" />
-    <link rel="stylesheet" href="./styles.css?v=light" />
+    <meta name="theme-color" content="#0c0e11" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=voice1" />
+    <link rel="stylesheet" href="./styles.css?v=voice1" />
   </head>
   <body>
     <div class="shell">
@@ -18,27 +18,36 @@
         <a class="brand" href="./">
           <img class="brand-mark" src="./favicon.svg" alt="" width="36" height="36" />
           <span class="brand-name">ForkedStack</span>
-          <span class="brand-handle">@forkedstack</span>
+
         </a>
         <nav class="social-links" aria-label="Site and social links">
-          <a href="#pilot-video">Work with us</a>
+          <a href="https://www.facebook.com/profile.php?id=61597605113251" target="_blank" rel="noopener">Facebook</a>
+          <a href="https://www.tiktok.com/@forkedstack" target="_blank" rel="noopener">TikTok</a>
           <a href="https://www.youtube.com/@forkedstack" target="_blank" rel="noopener">YouTube</a>
           <a href="https://www.instagram.com/forkedstackhq/" target="_blank" rel="noopener">Instagram</a>
           <a href="https://www.pinterest.com/forkedstack/" target="_blank" rel="noopener">Pinterest</a>
+          <a href="#pilot-video">Work with us</a>
         </nav>
       </header>
 
       <main>
         <section class="intro">
-          <h1>Practical software guides, one task at a time.</h1>
-          <p>
-            Find the tools from each video, compare platforms and open the project documentation before installing.
-          </p>
-          <div class="savings-summary">
-            <span class="savings-figure" id="total-savings">15 tools</span>
-            <span>Project links and setup resources</span>
+          <div>
+            <h1>Better tools.<br><i>Fewer subscriptions.</i></h1>
+            <p>Find AI tools and open-source alternatives from our videos. Check what runs locally and what the license allows.</p>
+            <div class="episode">
+              <strong>EPISODE 001 &nbsp; / &nbsp; 29 SEC</strong>
+              <h2>Can you use a free AI voice in a monetized video?</h2>
+              <p>Check both the code and the model weights. They can have different licenses.</p>
+              <a class="btn btn-primary" href="#tools" id="compare">Compare the 3 voice models ↓</a>
+            </div>
           </div>
+          <video id="episode-video" controls playsinline preload="none" width="1080" height="1920" aria-label="Free AI voice licenses, narrated in English with on-screen captions" poster="./media/free-ai-voice.png">
+            <source src="./media/frankenstein.mp4" type="video/mp4">
+            <a href="./media/frankenstein.mp4">Watch episode 001</a>
+          </video>
         </section>
+        <div class="directory" id="tools"><h2>Tool directory</h2><span id="total-savings">17 tools</span></div>
 
         <section class="controls" aria-label="Filter tools">
           <div class="search-row">
@@ -50,15 +59,15 @@
               id="search-input"
               class="search-input"
               type="search"
-              placeholder="Search tool, replaced app (Acrobat, ElevenLabs, Zapier) or episode #001..."
+              placeholder="Search by tool, app or license"
               autocomplete="off"
-              aria-label="Search open-source tools"
+              aria-label="Search tools"
             />
             <span class="kbd-hint" aria-hidden="true">/</span>
           </div>
 
           <div class="filter-bar" role="group" aria-label="Categories">
-            <button type="button" class="filter-tab" data-filter="all" aria-pressed="true">All Tools (15)</button>
+            <button type="button" class="filter-tab" data-filter="all" aria-pressed="true">All Tools (17)</button>
             <button type="button" class="filter-tab" data-filter="ep:001" aria-pressed="false">Episode #001 (3)</button>
             <button type="button" class="filter-tab" data-filter="local-ai" aria-pressed="false">Local AI</button>
             <button type="button" class="filter-tab" data-filter="self-hosted" aria-pressed="false">Self-Hosted</button>
@@ -68,12 +77,12 @@
 
         <div id="ep-banner" class="ep-banner" hidden>
           <span id="ep-banner-text">Showing tools featured in Episode #001.</span>
-          <button type="button" id="ep-reset" class="ep-reset">Show all 15 tools</button>
+          <button type="button" id="ep-reset" class="ep-reset">Show all 17 tools</button>
         </div>
 
         <section class="ledger" id="ledger" aria-live="polite"></section>
         <div id="empty-state" class="empty-state" hidden>
-          No matching tools found. Clear the search filter to browse all 15 repositories.
+          No matching tools found. Clear the search filter to browse all 17 repositories.
         </div>
 
         <section class="infra-section pilot-section" id="pilot-video" aria-labelledby="pilot-heading">
@@ -88,13 +97,7 @@
             <a class="btn btn-primary" href="https://ig.me/m/forkedstackhq">Message us on Instagram</a>
             <p class="pilot-contact">DM <strong>@forkedstackhq</strong> with your product link and the feature you want to show. We’ll confirm the scope, price, and timeline before production.</p>
           </div>
-          <figure class="pilot-example">
-            <video controls playsinline preload="none" width="1080" height="1920" aria-label="V8 Editorial video sample with English captions" poster="./media/v8-editorial-poster.png">
-              <source src="./media/v8-editorial.mp4" type="video/mp4" />
-              <a href="./media/v8-editorial.mp4">Open the V8-Editorial video</a>
-            </video>
-            <figcaption>V8-Editorial · AI voice model licensing · 35 seconds</figcaption>
-          </figure>
+          <a href="#episode-video">Watch our latest video ↑</a>
         </section>
 
         <section class="infra-section" aria-labelledby="infra-heading">
@@ -110,11 +113,11 @@
         <p>
           <strong>Disclosure:</strong> Direct GitHub repository links are always free and unmodified. Optional cloud hosting and managed-service buttons may use partner referral links that support ForkedStack at no extra cost to you.
         </p>
-        <p>&copy; 2026 ForkedStack (@forkedstack). Curated open-source &amp; AI stack directory.</p>
+        <p>&copy; 2026 ForkedStack. AI tools &amp; open-source alternatives.</p>
       </footer>
     </div>
 
-    <script src="./catalog.js?v=15c25b0"></script>
+    <script src="./catalog.js?v=voice1"></script>
     <script>
       (function () {
         const tools = window.FORKEDSTACK_TOOLS || [];
@@ -225,7 +228,7 @@
                   <div class="tool-main">
                     <div class="tool-title-line">
                       <h2 class="tool-name">${escapeHtml(t.name)}</h2>
-                      <span class="badge badge-ep">Ep #${escapeHtml(t.episode)}</span>
+                      ${t.episode ? `<span class="badge badge-ep">Ep #${escapeHtml(t.episode)}</span>` : ""}
                       <span class="badge">${escapeHtml(t.license)}</span>
                     </div>
                     <div class="replaces-line">
@@ -235,12 +238,13 @@
                       <span class="platforms">&bull; ${escapeHtml(t.platforms)}</span>
                     </div>
                     <p class="tool-summary">${escapeHtml(t.summary)}</p>
-                    <div class="cmd-bar">
+                    ${t.modelUrl ? `<a class="model" href="${escapeHtml(t.modelUrl)}" target="_blank" rel="noopener">Model card &amp; license ↗</a>` : ""}
+                    ${t.installCmd ? `<div class="cmd-bar">
                       <code class="cmd-text">${escapeHtml(t.installCmd)}</code>
                       <button type="button" class="copy-btn" data-cmd="${escapeHtml(t.installCmd)}" aria-label="Copy install command for ${escapeHtml(t.name)}">
                         ${ICONS.copy}<span>Copy</span>
                       </button>
-                    </div>
+                    </div>` : t.modelUrl ? "" : `<a href="${escapeHtml(t.repoUrl)}#installation">Read the setup guide</a>`}
                   </div>
                   <div class="tool-actions">
                     <a class="btn btn-primary" href="${escapeHtml(t.repoUrl)}" target="_blank" rel="noopener">
@@ -264,6 +268,12 @@
             activeFilter = btn.dataset.filter || "all";
             renderTools();
           });
+        });
+
+        document.getElementById("compare").addEventListener("click", () => {
+          searchInput.value = query = "";
+          activeFilter = "ep:001";
+          renderTools();
         });
 
         epReset.addEventListener("click", () => {

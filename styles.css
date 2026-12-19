@@ -47,20 +47,20 @@
 }
 
 :root {
-  --bg: #fff9eb;
-  --surface: #ffffff;
-  --surface-hover: #fff5d5;
-  --surface-inset: #fff9eb;
-  --border: #ccd3cd;
-  --border-strong: #142534;
-  --text: #142534;
-  --text-secondary: #394e59;
-  --text-muted: #50616c;
-  --accent: #125e57;
+  --bg: #0c0e11;
+  --surface: #171b20;
+  --surface-hover: #1b2426;
+  --surface-inset: #0c0e11;
+  --border: #323b41;
+  --border-strong: #f4f6f7;
+  --text: #f4f6f7;
+  --text-secondary: #d6dde1;
+  --text-muted: #a9b6bf;
+  --accent: #50e4b2;
   --accent-tint: rgba(18, 94, 87, 0.12);
-  --emerald: #14624f;
+  --emerald: #34d399;
   --emerald-tint: rgba(20, 98, 79, 0.13);
-  --rose: #a44128;
+  --rose: #ff8797;
   --font-display: "Space Grotesk", system-ui, sans-serif;
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", Consolas, monospace;
@@ -76,7 +76,7 @@
 
 ::selection {
   background: #125e57;
-  color: #ffffff;
+  color: #171b20;
 }
 
 ::-webkit-scrollbar {
@@ -126,13 +126,14 @@ input {
 }
 
 .shell {
-  max-width: 980px;
+  max-width: 1080px;
   margin: 0 auto;
   padding: 0 20px 72px;
 }
 
 /* Top Navigation Bar */
 .topbar {
+  flex-wrap: wrap;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -172,6 +173,7 @@ input {
 }
 
 .social-links {
+  flex-wrap: wrap;
   display: flex;
   align-items: center;
   gap: 14px;
@@ -195,52 +197,42 @@ input {
 }
 
 /* Intro Section */
+
 .intro {
-  padding: 40px 0 28px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.intro h1 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: clamp(1.85rem, 4.5vw, 2.85rem);
-  line-height: 1.08;
-  letter-spacing: -0.03em;
-  text-wrap: balance;
-  max-width: 22ch;
-}
-
-.intro p {
-  margin: 0;
-  color: var(--text-secondary);
-  font-size: 1.03rem;
-  max-width: 66ch;
-}
-
-.savings-summary {
-  margin-top: 6px;
-  display: inline-flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 292px;
   align-items: center;
-  gap: 10px 18px;
-  font-size: 0.9rem;
-  color: var(--text-secondary);
-  font-variant-numeric: tabular-nums;
+  gap: 48px;
+  padding: 46px 0;
+  background: radial-gradient(ellipse at 82% 50%, #124438, transparent 48%);
 }
-
-.savings-figure {
-  font-family: var(--font-mono);
-  font-weight: 700;
-  color: var(--emerald);
-  background: var(--emerald-tint);
-  border: 1px solid rgba(20, 98, 79, 0.34);
-  padding: 4px 11px;
-  border-radius: 8px;
+.intro h1 {
+  font: 700 clamp(46px,6.6vw,80px)/1.04 var(--font-display);
+  letter-spacing: -.065em;
+  margin: 0;
 }
-
-/* Controls: Search & Filter Tabs */
+.intro i { font-family: Georgia, serif; font-weight: 400; color: var(--emerald); }
+.intro p { max-width: 520px; color: var(--text-secondary); }
+.episode { margin-top: 32px; border-top: 1px solid var(--border); padding-top: 24px; }
+.episode strong, #total-savings { font: 700 13px var(--font-mono); color: var(--accent); }
+.episode h2, .directory h2 { font: 700 30px/1.1 var(--font-display); letter-spacing: -.04em; margin: 10px 0; max-width: 490px; }
+.intro video {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 24px;
+  box-shadow: 0 0 0 1px #ffffff30, 0 24px 48px #0008;
+}
+.directory { display: flex; align-items: center; justify-content: space-between; padding: 20px 0; border-top: 1px solid var(--border); }
+.model { color: var(--accent); display: inline-block; margin-bottom: 12px; }
+@media (max-width: 760px) {
+  .intro { grid-template-columns: 1fr; gap: 28px; padding: 32px 0; }
+  .intro video { max-width: 280px; justify-self: center; }
+  .social-links { gap: 4px 14px; font-size: 13px; }
+  .social-links a { padding: 5px 0; }
+  .intro h1 { font-size: clamp(32px, 10.1vw, 58px); }
+  .episode h2, .directory h2 { font-size: 24px; }
+}
 .controls {
   display: flex;
   flex-direction: column;
@@ -486,7 +478,7 @@ input {
 .cmd-text {
   font-family: var(--font-mono);
   font-size: 0.8125rem;
-  color: #142534;
+  color: #f4f6f7;
   overflow-x: auto;
   white-space: nowrap;
 }
@@ -542,7 +534,7 @@ input {
 }
 
 .btn-primary {
-  background-color: #ffcf36;
+  background-color: #34d399;
   color: #041017;
 }
 
