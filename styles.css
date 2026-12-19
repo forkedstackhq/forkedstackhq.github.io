@@ -664,7 +664,54 @@ input {
 }
 
 /* Mobile Layout (<680px) */
+.pilot-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(180px, 260px);
+  align-items: center;
+  gap: clamp(24px, 5vw, 56px);
+}
+
+.pilot-copy h2 {
+  font-size: clamp(1.6rem, 3.4vw, 2.45rem);
+  line-height: 1.12;
+}
+
+.pilot-copy ul {
+  padding-inline-start: 1.25rem;
+  margin-block: 1rem 1.5rem;
+}
+
+.pilot-contact,
+.pilot-example figcaption {
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+
+.pilot-example {
+  width: 100%;
+  max-width: 260px;
+  margin: 0 auto;
+}
+
+.pilot-example video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 9 / 16;
+  border-radius: 10px;
+  background: #111622;
+}
+
+.pilot-example figcaption {
+  margin-top: 8px;
+  text-align: center;
+}
+
 @media (max-width: 680px) {
+  .pilot-section {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .kbd-hint {
     display: none;
   }

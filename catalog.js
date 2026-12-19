@@ -36,7 +36,7 @@ window.FORKEDSTACK_TOOLS = [
     category: "local-ai",
     name: "Kokoro-82M",
     license: "Apache 2.0",
-    replacesApp: "ElevenLabs Starter",
+    replacesApp: "ElevenLabs Creator",
     monthlySaved: 22,
     platforms: "Win · macOS · Linux · Python",
     summary: "Compact 82M-parameter open-weight TTS model generating natural studio narration locally on CPU without cloud token limits.",
