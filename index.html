@@ -13,7 +13,23 @@
     <meta name="theme-color" content="#0c0e11" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=kit1" />
     <link rel="stylesheet" href="./styles.css?v=kit1" />
-  <script defer src="./metrics.js?v=1"></script>
+    <script>
+      // Instagram adds these parameters to the profile link on its own.
+      (() => {
+        const url = new URL(location.href);
+        const tags = url.searchParams;
+        if (url.pathname !== '/' || url.hash || tags.has('utm_campaign') || tags.has('ep') ||
+            tags.get('utm_source') !== 'ig' || tags.get('utm_medium') !== 'social' ||
+            tags.get('utm_content') !== 'link_in_bio') return;
+        tags.set('utm_source', 'instagram');
+        tags.set('utm_campaign', 'ep001_voice_kit');
+        tags.set('utm_content', 'bio');
+        url.hash = 'starter-kit';
+        history.replaceState(history.state, '', url.href);
+        document.addEventListener('DOMContentLoaded', () => document.getElementById('starter-kit').scrollIntoView());
+      })();
+    </script>
+    <script defer src="./metrics.js?v=1"></script>
   </head>
   <body>
     <div class="shell">
