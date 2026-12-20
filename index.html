@@ -8,11 +8,11 @@
 <title>ForkedStack — AI tools &amp; open-source alternatives</title>
     <meta
       name="description"
-      content="Compare AI voice models, check their licenses and find open-source alternatives to subscription software."
+      content="Explore n8n, AFFiNE and Vaultwarden. Test a password vault backup with our home server checklist or compare AI voice licenses."
     />
     <meta name="theme-color" content="#0c0e11" />
-    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=kit1" />
-    <link rel="stylesheet" href="./styles.css?v=kit1" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=ep002" />
+    <link rel="stylesheet" href="./styles.css?v=ep002" />
     <script>
       // Instagram adds these parameters to the profile link on its own.
       (() => {
@@ -22,14 +22,15 @@
             tags.get('utm_source') !== 'ig' || tags.get('utm_medium') !== 'social' ||
             tags.get('utm_content') !== 'link_in_bio') return;
         tags.set('utm_source', 'instagram');
-        tags.set('utm_campaign', 'ep001_voice_kit');
+        tags.set('utm_campaign', 'ep002_home_server');
+        tags.set('ep', '002');
         tags.set('utm_content', 'bio');
-        url.hash = 'starter-kit';
+        url.hash = 'recovery';
         history.replaceState(history.state, '', url.href);
-        document.addEventListener('DOMContentLoaded', () => document.getElementById('starter-kit').scrollIntoView());
+        document.addEventListener('DOMContentLoaded', () => document.getElementById('recovery').scrollIntoView());
       })();
     </script>
-    <script defer src="./metrics.js?v=1"></script>
+    <script defer src="./metrics.js?v=2"></script>
   </head>
   <body>
     <div class="shell">
@@ -55,17 +56,28 @@
             <h1>Better tools.<br><i>Fewer subscriptions.</i></h1>
             <p>Find AI tools and open-source alternatives from our videos. Check what runs locally and what the license allows.</p>
             <div class="episode">
-              <strong>EPISODE 001 &nbsp; / &nbsp; 29 SEC</strong>
-              <h2>Can you use a free AI voice in a monetized video?</h2>
-              <p>Check both the code and the model weights. They can have different licenses.</p>
-              <a class="btn btn-primary" href="#models">Compare the 3 voice models ↓</a>
-              <a class="kit-link" href="#starter-kit">Get the free kit</a>
+              <strong>EPISODE 002 &nbsp; / &nbsp; 38 SEC</strong>
+              <h2>Your home server dies. Can you recover your passwords?</h2>
+              <p>See how n8n, AFFiNE and Vaultwarden work on a home server. Then test a backup before you trust it with real logins.</p>
+              <a class="btn btn-primary" href="#recovery">Try the recovery checklist ↓</a>
+              <a class="kit-link" href="?ep=001">Watch #001 · AI voices</a>
             </div>
           </div>
-          <video id="episode-video" controls playsinline preload="none" width="1080" height="1920" aria-label="Free AI voice licenses, narrated in English with on-screen captions" poster="./media/free-ai-voice.png">
-            <source src="./media/frankenstein.mp4" type="video/mp4">
-            <a href="./media/frankenstein.mp4">Watch episode 001</a>
+          <video id="episode-video" controls playsinline preload="none" width="1080" height="1920" aria-label="Home server recovery, narrated in English with on-screen captions" poster="./media/home-server.png">
+            <source src="./media/home-server.mp4" type="video/mp4">
+            <track kind="captions" src="./media/home-server.vtt" srclang="en" label="English">
+            <a href="./media/home-server.mp4">Watch episode 002</a>
           </video>
+        </section>
+        <section id="recovery" aria-labelledby="drill">
+          <strong>EPISODE 002 &nbsp; / &nbsp; VAULTWARDEN</strong>
+          <h2 id="drill">Can you restore all three logins?</h2>
+          <p>Use a separate test vault. Keep your live vault untouched.</p>
+          <label><input type="checkbox"> Choose who will install updates and check backups.</label>
+          <label><input type="checkbox"> Add three dummy logins to the test vault and back it up.</label>
+          <label><input type="checkbox"> Restore that backup on a different machine.</label>
+          <label><input type="checkbox"> Open the restored vault and verify all three entries.</label>
+          <a href="https://github.com/dani-garcia/vaultwarden/wiki/Backing-up-your-vault" target="_blank" rel="noopener">Read the Vaultwarden backup and restore guide ↗</a>
         </section>
         <section id="models">
           <h2>Tools from this video</h2>
@@ -109,6 +121,7 @@
 
           <div class="filter-bar" role="group" aria-label="Categories">
             <button type="button" class="filter-tab" data-filter="all" aria-pressed="true">All Tools (17)</button>
+            <button type="button" class="filter-tab" data-filter="ep:002" aria-pressed="false">Episode #002 (3)</button>
             <button type="button" class="filter-tab" data-filter="ep:001" aria-pressed="false">Episode #001 (3)</button>
             <button type="button" class="filter-tab" data-filter="local-ai" aria-pressed="false">Local AI</button>
             <button type="button" class="filter-tab" data-filter="self-hosted" aria-pressed="false">Self-Hosted</button>
@@ -138,7 +151,7 @@
             <a class="btn btn-primary" href="https://ig.me/m/forkedstackhq">Message us on Instagram</a>
             <p class="pilot-contact">DM <strong>@forkedstackhq</strong> with your product link and the feature you want to show. We’ll confirm the scope, price, and timeline before production.</p>
           </div>
-          <a href="#episode-video">Watch our latest video ↑</a>
+          <a href="#episode-video">Watch this episode ↑</a>
         </section>
 
       </main>
@@ -149,7 +162,7 @@
       </footer>
     </div>
 
-    <script src="./catalog.js?v=kit1"></script>
+    <script src="./catalog.js?v=ep002"></script>
     <script>
       (function () {
         const tools = window.FORKEDSTACK_TOOLS || [];
@@ -190,11 +203,26 @@
             .replace(/"/g, "&quot;");
         }
 
-        document.querySelector(".models").innerHTML = tools.filter(t => t.episode === "001").map(t =>
+        const showVoice = initialEp === "001" || (!initialEp && (hashEp === "starter-kit" || params.get("utm_campaign") === "ep001_voice_kit"));
+        if (showVoice) {
+          document.querySelector(".episode").innerHTML = `
+              <strong>EPISODE 001 &nbsp; / &nbsp; 29 SEC</strong>
+              <h2>Can you use a free AI voice in a monetized video?</h2>
+              <p>Check both the code and the model weights. They can have different licenses.</p>
+              <a class="btn btn-primary" href="#models">Compare the 3 voice models ↓</a>
+              <a class="kit-link" href="#starter-kit">Get the free kit</a>
+            <a class="kit-link" href="?ep=002">Watch #002 · Home server</a>`;
+          document.getElementById("episode-video").outerHTML = `<video id="episode-video" controls playsinline preload="none" width="1080" height="1920" aria-label="Free AI voice licenses, narrated in English with on-screen captions" poster="./media/free-ai-voice.png">
+            <source src="./media/frankenstein.mp4" type="video/mp4">
+            <a href="./media/frankenstein.mp4">Watch episode 001</a>
+          </video>`;
+          document.getElementById("recovery").hidden = true;
+        }
+        document.querySelector(".models").innerHTML = tools.filter(t => t.episode === (showVoice ? "001" : "002")).map(t =>
           `<article><h3>${escapeHtml(t.name)}</h3>
             <strong>${escapeHtml(t.license)}</strong>
             <p>${escapeHtml(t.summary)}</p>
-            <a href="${escapeHtml(t.modelUrl)}" target="_blank" rel="noopener">Model card &amp; license ↗</a>
+            <a href="${escapeHtml(t.guideUrl || t.modelUrl)}" target="_blank" rel="noopener">${showVoice ? "Model card &amp; license" : "Read the guide"} ↗</a>
           </article>`
         ).join("");
 
@@ -258,7 +286,7 @@
                       <button type="button" class="copy-btn" data-cmd="${escapeHtml(t.installCmd)}" aria-label="Copy install command for ${escapeHtml(t.name)}">
                         ${ICONS.copy}<span>Copy</span>
                       </button>
-                    </div>` : t.modelUrl ? "" : `<a href="${escapeHtml(t.repoUrl)}#installation">Read the setup guide</a>`}
+                    </div>` : t.modelUrl ? "" : `<a href="${escapeHtml(t.guideUrl || t.repoUrl + "#installation")}">Read the setup guide</a>`}
                   </div>
                   <div class="tool-actions">
                     <a class="btn btn-primary" href="${escapeHtml(t.repoUrl)}" target="_blank" rel="noopener">

@@ -51,12 +51,13 @@
       if (link.pathname.endsWith('/ForkedStack-Voice-Kit.zip')) track('kit_download_click');
       else if (link.hostname === 'ig.me') track('contact_click');
       else if (link.pathname.endsWith('/START-HERE.html')) track('guide_open');
-      else if (['github.com','huggingface.co'].includes(link.hostname)) track('tool_click', {tool_path:link.pathname});
+      else if (['github.com','huggingface.co','docs.n8n.io'].includes(link.hostname)) track('tool_click', {tool_path:link.pathname});
     });
     for (const media of document.querySelectorAll('video,audio')) {
+      const info = media.id === 'episode-video' ? {episode:media.querySelector('source').src.endsWith('home-server.mp4') ? '002' : '001'} : {};
       const type = media.tagName === 'VIDEO' ? 'episode' : 'sample';
-      media.addEventListener('playing', () => track(type + '_play'), {once:true});
-      media.addEventListener('ended', () => track(type + '_complete'), {once:true});
+      media.addEventListener('playing', () => track(type + '_play', info), {once:true});
+      media.addEventListener('ended', () => track(type + '_complete', info), {once:true});
     }
   }
   function choose(value) {
