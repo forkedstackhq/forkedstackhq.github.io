@@ -7,21 +7,21 @@
   const ui = document.createElement('div');
   ui.innerHTML = `
     <style>
-      #fs-settings {color:inherit;background:none;border:0;text-decoration:underline;cursor:pointer;padding:12px 0}
-      #fs-consent {position:fixed;bottom:12px;right:12px;box-sizing:border-box;width:min(410px, 100% - 24px);z-index:1000;background:#10181b;color:white;padding:18px;border:1px solid #57746a;border-radius:16px;box-shadow:0 10px 40px #0005;font:15px/1.45 system-ui;max-height:80vh;overflow:auto}
-      #fs-consent a {color:#58edbd}
+      #fs-settings {color:inherit;background:none;border:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:10px 0}
+      #fs-consent {position:fixed;bottom:12px;right:12px;box-sizing:border-box;width:min(410px, 100% - 24px);z-index:1000;background:#10181b;color:white;padding:18px;border:1px solid #57746a;border-radius:16px;box-shadow:0 12px 36px #0008;font:15px/1.45 system-ui;max-height:80vh;overflow:auto}
+      #fs-consent a {color:#58edbd;text-underline-offset:3px}
       #fs-consent div {display:flex;gap:12px;margin-top:12px}
-      #fs-consent button {flex:1;background:#cef6e7;color:#091715;border:none;border-radius:8px;padding:10px;font:600 14px system-ui;cursor:pointer}
+      #fs-consent button {flex:1;min-height:40px;background:#cef6e7;color:#091715;border:none;border-radius:8px;padding:10px;font:600 14px system-ui;cursor:pointer}
       @media print {#fs-consent,#fs-settings{display:none}}
     </style>
-    <button id="fs-settings">Privacy &amp; analytics settings</button>
+    <button type="button" id="fs-settings">Privacy &amp; analytics settings</button>
     <section hidden id="fs-consent" aria-label="Analytics cookies">
       <strong>Allow analytics cookies?</strong><br>
       Google Analytics measures visits and traffic sources without analytics cookies. Allow cookies to help us distinguish sessions and measure plays and clicks.
       <a href="/privacy.html" target="_blank" rel="noopener">Privacy details</a>
-      <div><button id="fs-no">Decline</button><button id="fs-yes">Allow</button></div>
+      <div><button type="button" id="fs-no">Decline</button><button type="button" id="fs-yes">Allow</button></div>
     </section>`;
-  (document.querySelector('.site-footer') || document.body).append(ui);
+  (document.querySelector('.site-footer-links') || document.querySelector('.site-footer') || document.body).append(ui);
   const panel = ui.querySelector('#fs-consent');
   const settings = ui.querySelector('#fs-settings');
   settings.onclick = () => {
@@ -51,11 +51,18 @@
     else if (link.pathname.endsWith('/START-HERE.html')) track('guide_open');
     else if (['github.com','huggingface.co','docs.n8n.io'].includes(link.hostname)) track('tool_click', {tool_path:link.pathname});
   });
-  for (const media of document.querySelectorAll('video,audio')) {
-    const info = media.id === 'episode-video' ? {episode:media.querySelector('source').src.endsWith('home-server.mp4') ? '002' : '001'} : {};
-    const type = media.tagName === 'VIDEO' ? 'episode' : 'sample';
-    media.addEventListener('playing', () => track(type + '_play', info), {once:true});
-    media.addEventListener('ended', () => track(type + '_complete', info), {once:true});
+  const seen = new Set();
+  for (const ev of ['playing', 'ended']) {
+    document.addEventListener(ev, event => {
+      const media = event.target;
+      if (!(media instanceof HTMLMediaElement)) return;
+      const ep = media.dataset.episode;
+      const tag = ev + ':' + (ep || 'sample');
+      if (seen.has(tag)) return;
+      seen.add(tag);
+      const prefix = media.tagName === 'VIDEO' ? 'episode_' : 'sample_';
+      track(prefix + (ev === 'playing' ? 'play' : 'complete'), ep ? {episode: ep} : {});
+    }, true);
   }
   function choose(value) {
     document.cookie = key + '=' + value + '; Path=/; Max-Age=' + lifetime + '; SameSite=Lax; Secure';
