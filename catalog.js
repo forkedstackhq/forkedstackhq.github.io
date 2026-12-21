@@ -1,5 +1,16 @@
 window.FORKEDSTACK_TOOLS = [
   {
+    id: "freefall",
+    episode: "003",
+    category: "local-ai",
+    name: "Freefall",
+    license: "MIT",
+    replacesApp: "OpenAI Skydive ($100+/mo)",
+    platforms: "macOS 14+ (Apple Silicon) · Win/Linux Preview",
+    summary: "Open-source voice & screen agent that clicks apps in Background mode or previews every step in Dry-run. Plug in Claude, Gemini, or a $0 local model.",
+    repoUrl: "https://github.com/walidboulanouar/freefall",
+  },
+  {
     id: "kokoro-82m",
     episode: "001",
     category: "local-ai",
@@ -93,7 +104,7 @@ window.FORKEDSTACK_TOOLS = [
   },
   {
     id: "ollama",
-    episode: "003",
+    episode: null,
     category: "local-ai",
     name: "Ollama",
     license: "MIT",
@@ -106,7 +117,7 @@ window.FORKEDSTACK_TOOLS = [
   },
   {
     id: "open-webui",
-    episode: "003",
+    episode: null,
     category: "local-ai",
     name: "Open WebUI",
     license: "BSD-3-Clause",
@@ -119,7 +130,7 @@ window.FORKEDSTACK_TOOLS = [
   },
   {
     id: "immich",
-    episode: "003",
+    episode: null,
     category: "self-hosted",
     name: "Immich",
     license: "AGPL-3.0",
