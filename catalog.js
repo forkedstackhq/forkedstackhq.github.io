@@ -15,6 +15,7 @@ window.FORKEDSTACK_TOOLS = [
   },
   {
     id: "xtts-v2", name: "XTTS-v2", episode: "001", category: "local-ai",
+    nonCommercial: true,
     license: "Coqui Public Model License", replacesApp: "ElevenLabs", platforms: "Python",
     summary: "Multilingual speech synthesis and voice cloning. The public model license limits use to non-commercial purposes.",
     modelUrl: "https://huggingface.co/coqui/XTTS-v2",
@@ -22,6 +23,7 @@ window.FORKEDSTACK_TOOLS = [
   },
   {
     id: "f5-tts", name: "F5-TTS", episode: "001", category: "local-ai",
+    nonCommercial: true,
     license: "CC BY-NC 4.0", replacesApp: "ElevenLabs", platforms: "Python",
     summary: "The code uses the MIT license. The pretrained weights linked here carry a separate non-commercial license.",
     modelUrl: "https://huggingface.co/SWivid/F5-TTS",

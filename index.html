@@ -12,7 +12,7 @@
     />
     <meta name="theme-color" content="#0c0e11" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=ep002" />
-    <link rel="stylesheet" href="./styles.css?v=ep002" />
+    <link rel="stylesheet" href="./styles.css?v=3" />
     <script>
       // Instagram adds these parameters to the profile link on its own.
       (() => {
@@ -23,14 +23,11 @@
             tags.get('utm_content') !== 'link_in_bio') return;
         tags.set('utm_source', 'instagram');
         tags.set('utm_campaign', 'ep002_home_server');
-        tags.set('ep', '002');
         tags.set('utm_content', 'bio');
-        url.hash = 'recovery';
         history.replaceState(history.state, '', url.href);
-        document.addEventListener('DOMContentLoaded', () => document.getElementById('recovery').scrollIntoView());
       })();
     </script>
-    <script defer src="./metrics.js?v=2"></script>
+    <script defer src="./metrics.js?v=3"></script>
   </head>
   <body>
     <div class="shell">
@@ -162,7 +159,7 @@
       </footer>
     </div>
 
-    <script src="./catalog.js?v=ep002"></script>
+    <script src="./catalog.js?v=3"></script>
     <script>
       (function () {
         const tools = window.FORKEDSTACK_TOOLS || [];
@@ -276,7 +273,7 @@
                     <div class="replaces-line">
                       <span class="paid-target"><span class="paid-strike">${escapeHtml(t.replacesApp)}</span></span>
                       <span class="arrow-sep" aria-hidden="true">&rarr;</span>
-                      <span class="free-pill">Alternative</span>
+                      ${t.nonCommercial ? '<span class="non-commercial">Non-commercial</span>' : '<span class="free-pill">Alternative</span>'}
                       <span class="platforms">&bull; ${escapeHtml(t.platforms)}</span>
                     </div>
                     <p class="tool-summary">${escapeHtml(t.summary)}</p>
@@ -308,7 +305,9 @@
         epReset.addEventListener("click", () => {
           activeFilter = "all";
           if (window.history.replaceState) {
-            window.history.replaceState(null, "", window.location.pathname);
+            const url = new URL(window.location.href);
+            url.searchParams.delete("ep");
+            window.history.replaceState(window.history.state, "", url);
           }
           renderTools();
         });

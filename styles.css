@@ -65,7 +65,7 @@
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", Consolas, monospace;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  color-scheme: light;
+  color-scheme: dark;
 }
 
 *,
@@ -445,6 +445,11 @@ input {
 
 .free-pill {
   color: var(--emerald);
+  font-weight: 700;
+}
+
+.non-commercial {
+  color: var(--rose);
   font-weight: 700;
 }
 
