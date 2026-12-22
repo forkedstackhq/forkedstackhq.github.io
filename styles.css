@@ -302,25 +302,51 @@ summary {
 .hero {
   position: relative;
   isolation: isolate;
-  padding: 56px 0 0;
+  padding: 24px 0 0;
+}
+
+/* Calculator: words and chips on the left, the 3D stack with its total on the right */
+.fork {
+  display: grid;
+  grid-template: "head rig" auto "chips rig" auto "prices rig" 1fr / minmax(0, 1fr) 460px;
+  gap: 16px 56px;
+  margin: 40px 0 44px;
 }
 
 .hero-head {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 320px;
-  align-items: end;
-  gap: 48px;
+  grid-area: head;
+  margin-bottom: 12px;
 }
 
 .hero h1 {
-  max-width: 15.5em;
-  font-size: clamp(34px, 5vw, 62px);
-  line-height: 1.16;
+  max-width: 9em;
+  font-size: clamp(38px, 5.6vw, 72px);
+  line-height: 1.1;
   letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+/* Episode views open on the episode itself */
+[data-view]:not([data-view="tools"]) .fork {
+  display: contents;
+}
+
+[data-view]:not([data-view="tools"]) .fork > :not(.hero-head),
+[data-view]:not([data-view="tools"]) .lede {
+  display: none;
+}
+
+[data-view]:not([data-view="tools"]) h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 .lede {
-  padding-bottom: 8px;
+  max-width: 46ch;
+  margin-top: 18px;
   color: var(--ink-2);
   text-wrap: pretty;
 }
@@ -347,6 +373,320 @@ summary {
 .pick i:nth-child(2) { top: -5px; right: -5px; }
 .pick i:nth-child(3) { bottom: -5px; left: -5px; }
 .pick i:nth-child(4) { right: -5px; bottom: -5px; }
+
+.fork > .fold {
+  grid-area: prices;
+  align-self: start;
+}
+
+.chips {
+  display: flex;
+  grid-area: chips;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px 0 11px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  color: var(--ink-2);
+  background: var(--surface);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease, transform 120ms var(--ease);
+}
+
+.chip:active {
+  transform: scale(0.97);
+}
+
+.chip[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--ink);
+  background: var(--raised);
+  box-shadow: var(--shadow-key);
+}
+
+.tick {
+  display: grid;
+}
+
+.tick .i {
+  grid-area: 1 / 1;
+  width: 16px;
+  height: 16px;
+  color: var(--ink-3);
+  transition: opacity 140ms ease, scale 180ms var(--ease);
+}
+
+.chip[aria-pressed="true"] .tick .i {
+  color: var(--accent);
+}
+
+.chip:not([aria-pressed="true"]) .tick .i:last-child,
+.chip[aria-pressed="true"] .tick .i:first-child {
+  opacity: 0;
+  scale: 0.4;
+}
+
+.rig {
+  --pad: 20px;
+  grid-area: rig;
+  align-self: start;
+}
+
+/* The 3D stack. Every slab is dark titanium in front (what you pay) and ceramic behind (what is free),
+   so forking is half a turn. */
+.stage {
+  --s: 390px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: var(--s);
+  margin: calc(-1 * var(--pad)) calc(-1 * var(--pad)) 0;
+  padding-bottom: 84px;
+  overflow: hidden;
+  border-radius: inherit;
+  perspective: 1200px;
+  perspective-origin: 50% 40%;
+  touch-action: pan-y;
+  cursor: grab;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.stage:active {
+  cursor: grabbing;
+}
+
+.stack {
+  --w: 310px;
+  --d: 170px;
+  --gap: 4px;
+  --h: min(46px, calc((var(--s) - 170px) / var(--n) - var(--gap)));
+  position: relative;
+  width: var(--w);
+  height: 0;
+  transform: rotateX(calc(-17deg + var(--tilt-x, 0deg))) rotateY(calc(-27deg + var(--tilt-y, 0deg) + var(--spin, 0deg)));
+  transform-style: preserve-3d;
+  transition: transform 500ms var(--ease);
+}
+
+/* Shadow on the floor */
+.stack::before {
+  content: "";
+  position: absolute;
+  bottom: calc(var(--d) / -2 - 30px);
+  left: -30px;
+  width: calc(100% + 60px);
+  height: calc(var(--d) + 60px);
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.55) 45%, transparent);
+  transform: rotateX(90deg);
+}
+
+:root[data-theme="light"] .stack::before {
+  opacity: 0.45;
+}
+
+.slab {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: var(--h);
+  transform-style: preserve-3d;
+  translate: 0 calc(-1 * var(--i) * (var(--h) + var(--gap)));
+  transition: rotate 760ms cubic-bezier(0.3, 1.25, 0.45, 1) calc(var(--i) * 45ms), translate 460ms var(--ease),
+    height 300ms var(--ease);
+}
+
+.stack.is-forked .slab {
+  rotate: y 180deg;
+}
+
+.stack[data-hold],
+.stack[data-hold] .slab {
+  transition: none;
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  transition: opacity 200ms ease;
+}
+
+/* New slabs land from above, removed ones slide out to the side. Fading the slab itself would flatten it. */
+@starting-style {
+  .slab {
+    translate: 0 calc(-1 * var(--i) * (var(--h) + 34px) - 70px);
+  }
+
+  .face {
+    opacity: 0;
+  }
+}
+
+.slab.is-out {
+  translate: 90px calc(-1 * var(--i) * (var(--h) + var(--gap)));
+}
+
+.slab.is-out .face {
+  opacity: 0;
+}
+
+.front,
+.back {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  padding: 0 0.5em 0 0.9em;
+  border-radius: 3px;
+  font: 700 min(16px, calc(var(--h) * 0.5)) / 1 var(--display);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.front {
+  color: #f8fafc;
+  background: linear-gradient(#4b5464, #353c49 12%, #2a303b);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.09);
+  transform: translateZ(calc(var(--d) / 2));
+}
+
+.back {
+  color: #111318;
+  background: linear-gradient(#fff, #f5f4f0 12%, #e2e0d9);
+  box-shadow: inset 0 0 0 1px rgba(17, 19, 24, 0.12);
+  transform: rotateY(180deg) translateZ(calc(var(--d) / 2));
+}
+
+.face i {
+  width: 0.42em;
+  height: 0.42em;
+  border-radius: 50%;
+}
+
+.face b {
+  margin-left: auto;
+  padding: 0.38em 0.5em;
+  border-radius: 3px;
+  font: 700 0.88em/1 var(--mono);
+}
+
+/* Free, with terms to read first: no green */
+.face i[class=""],
+.face b[class=""] {
+  color: #111318;
+  background: #c4c7cd;
+}
+
+.left,
+.right {
+  right: auto;
+  left: calc(50% - var(--d) / 2);
+  width: var(--d);
+}
+
+.left {
+  background: linear-gradient(90deg, #cfcdc5 50%, #1c2028 50%);
+  transform: rotateY(-90deg) translateZ(calc(var(--w) / 2));
+}
+
+.right {
+  background: linear-gradient(90deg, #1c2028 50%, #cfcdc5 50%);
+  transform: rotateY(90deg) translateZ(calc(var(--w) / 2));
+}
+
+.top {
+  top: calc(50% - var(--d) / 2);
+  bottom: auto;
+  height: var(--d);
+  background: linear-gradient(#fbfaf7 50%, #596274 50%);
+  transform: rotateX(90deg) translateZ(calc(var(--h) / 2));
+}
+
+.bill {
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.sum {
+  margin-top: 4px;
+  font: 700 56px/64px var(--display);
+  letter-spacing: -0.04em;
+}
+
+.sum .good {
+  padding: 0 10px 2px;
+  border-radius: 4px;
+}
+
+.sum-note {
+  min-height: 42px;
+  margin-top: 8px;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 21px;
+  text-wrap: pretty;
+}
+
+.bill .links {
+  margin-top: 14px;
+}
+
+.bill .key {
+  min-height: 44px;
+}
+
+/* Receipt */
+.receipt {
+  width: min(780px, 100% - 24px);
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.receipt[open] {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 28px;
+  animation: rise 220ms var(--ease);
+}
+
+.receipt::backdrop {
+  background: rgba(8, 9, 12, 0.72);
+}
+
+.receipt img {
+  width: auto;
+  height: min(620px, 100dvh - 66px);
+  border-radius: var(--r);
+}
+
+.receipt h2 {
+  font-size: 26px;
+  line-height: 32px;
+  letter-spacing: -0.03em;
+}
+
+.receipt p {
+  margin: 8px 0 18px;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
 
 /* Light Studio only: window shadow falling across the paper */
 :root[data-theme="light"] .gobo {
@@ -417,7 +757,6 @@ summary {
 
 .strip {
   width: fit-content;
-  margin-top: 36px;
 }
 
 /* Keys */
@@ -657,6 +996,10 @@ td {
   font-variant-numeric: tabular-nums;
 }
 
+#prices :is(th, td) {
+  overflow-wrap: break-word;
+}
+
 th:last-child,
 td:last-child {
   padding-right: 0;
@@ -766,7 +1109,7 @@ td:last-child {
 
 /* Tools */
 .tools {
-  scroll-margin-top: 80px;
+  scroll-margin-top: 50px;
   padding-top: 32px;
 }
 
@@ -914,7 +1257,7 @@ td .bad {
 }
 
 .card-text {
-  min-height: 63px;
+  min-height: 42px;
   margin-top: 14px;
   color: var(--ink-2);
   font-size: 14px;
@@ -922,8 +1265,47 @@ td .bad {
   text-wrap: pretty;
 }
 
+.catch {
+  min-height: 0;
+  margin: 8px 0 12px;
+}
+
+.catch b {
+  color: var(--ink);
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin-top: auto;
+  color: var(--ink-2);
+  font: 500 12px/18px var(--mono);
+}
+
+.facts .i {
+  width: 13px;
+  height: 13px;
+  margin-right: 5px;
+  vertical-align: -2px;
+}
+
+.grid-note {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 18px;
+  color: var(--ink-3);
+  font-size: 13.5px;
+}
+
+.grid-note a {
+  color: var(--ink-2);
+  text-underline-offset: 4px;
+}
+
 .platforms {
-  margin: 10px 0 14px;
+  margin: 2px 0 14px;
   color: var(--ink-3);
   font: 500 12px/18px var(--mono);
 }
@@ -932,6 +1314,9 @@ td .bad {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
+}
+
+.ep-card .card-foot {
   margin-top: auto;
 }
 
@@ -1089,6 +1474,11 @@ td .bad {
     color: var(--ink);
   }
 
+  .chip:hover {
+    color: var(--ink);
+  }
+
+  .chip:not([aria-pressed="true"]):hover,
   .key:not(.key--primary):hover {
     border-color: var(--ink-3);
   }
@@ -1134,6 +1524,15 @@ td .bad {
 }
 
 @media (max-width: 1080px) {
+  .fork {
+    grid-template-columns: minmax(0, 1fr) 400px;
+    column-gap: 32px;
+  }
+
+  .stage {
+    --s: 340px;
+  }
+
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1186,24 +1585,96 @@ td .bad {
   }
 
   .hero {
-    padding-top: 28px;
+    padding-top: 10px;
+  }
+
+  .fork {
+    grid-template: "head" "chips" "rig" "prices" / minmax(0, 1fr);
+    gap: 14px;
+    margin: 12px 0 32px;
   }
 
   .hero-head {
-    grid-template-columns: 1fr;
-    gap: 12px;
+    margin-bottom: 0;
   }
 
   .lede {
-    padding: 0;
+    margin-top: 10px;
   }
 
-  [data-view="episode"] .lede {
-    display: none;
+  /* One swipeable row above the stack: always clear of the cookie panel, and the stack stays in view while tapping */
+  .chips {
+    flex-wrap: nowrap;
+    margin: -4px -12px;
+    padding: 4px 32px 4px 12px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent);
+    mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent);
   }
 
-  .strip {
-    margin-top: 20px;
+  .chip {
+    flex: none;
+  }
+
+  .rig {
+    --pad: 16px;
+  }
+
+  /* Total and "Fork it" share a row, clear of the cookie panel on the first screen */
+  .bill {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding-top: 12px;
+  }
+
+  .bill > * {
+    grid-column: 1 / -1;
+  }
+
+  .bill:has(#fork:not([hidden])) > .sum {
+    grid-area: 2 / 1;
+  }
+
+  .bill:has(#fork:not([hidden])) > .links {
+    grid-area: 2 / 2;
+    margin: 0;
+  }
+
+  .sum-note {
+    min-height: 0;
+  }
+
+  .stage {
+    --s: 216px;
+    padding-bottom: 54px;
+  }
+
+  .stack {
+    --w: 236px;
+    --d: 120px;
+    --h: min(34px, calc((var(--s) - 104px) / var(--n) - var(--gap)));
+  }
+
+  .sum {
+    font-size: 44px;
+    line-height: 50px;
+  }
+
+  .receipt[open] {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 16px;
+    padding: 14px;
+  }
+
+  .receipt img {
+    height: 52dvh;
+  }
+
+  .receipt-side {
+    width: 100%;
   }
 
   /* Rows bleed to the screen edge so a cut-off pill shows there is more */

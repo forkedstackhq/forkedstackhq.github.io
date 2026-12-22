@@ -54,6 +54,7 @@
   const track = (name, data = {}) => {
     if (active && pref() === 'yes') gtag('event', name, data);
   };
+  document.addEventListener('fs:track', event => track(event.detail.name, event.detail.data));
   document.addEventListener('click', event => {
     const link = event.target.closest('a');
     if (!link) return;

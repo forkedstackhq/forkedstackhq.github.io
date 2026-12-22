@@ -8,7 +8,7 @@
     <title>ForkedStack — AI tools &amp; open-source alternatives</title>
     <meta
       name="description"
-      content="Compare OpenAI Skydive vs. Freefall, test a Vaultwarden home server backup, or check AI voice model licenses. Open-source alternatives with verified terms."
+      content="Add up what your subscriptions cost a year and see the free tool behind each one. 18 open-source and free alternatives with the license checked and the catch spelled out."
     />
     <meta name="theme-color" content="#0e1015" />
     <meta property="og:type" content="website" />
@@ -16,7 +16,7 @@
     <meta property="og:title" content="ForkedStack — Better tools. Fewer subscriptions." />
     <meta
       property="og:description"
-      content="Compare OpenAI Skydive vs. Freefall, test a home server backup, and browse 18 open-source alternatives with verified licenses."
+      content="Tap your subscriptions, see what they cost a year, and get the free tool behind each one."
     />
     <meta property="og:url" content="https://forkedstackhq.github.io/" />
     <meta property="og:image" content="https://forkedstackhq.github.io/media/og-cover.jpg" />
@@ -30,7 +30,7 @@
     <meta name="twitter:title" content="ForkedStack — Better tools. Fewer subscriptions." />
     <meta
       name="twitter:description"
-      content="Compare OpenAI Skydive vs. Freefall, test a home server backup, and browse 18 open-source alternatives with verified licenses."
+      content="Tap your subscriptions, see what they cost a year, and get the free tool behind each one."
     />
     <meta name="twitter:image" content="https://forkedstackhq.github.io/media/og-cover.jpg" />
     <script>
@@ -42,8 +42,8 @@
       } catch {}
     </script>
     <link rel="preload" href="./fonts/space-grotesk-700.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=7" />
-    <link rel="stylesheet" href="./styles.css?v=7" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=8" />
+    <link rel="stylesheet" href="./styles.css?v=8" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -93,7 +93,8 @@
         history.replaceState(history.state, "", url.href);
       })();
     </script>
-    <script defer src="./metrics.js?v=7"></script>
+    <noscript><style>.rig, .chips, .fork .fold { display: none !important; }</style></noscript>
+    <script defer src="./metrics.js?v=8"></script>
   </head>
   <body>
     <svg width="0" height="0" style="position: absolute" aria-hidden="true">
@@ -109,6 +110,10 @@
       <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
       <symbol id="download" viewBox="0 0 24 24"><path d="M12 15V3" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /></symbol>
       <symbol id="play" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></symbol>
+      <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14" /><path d="M12 5v14" /></symbol>
+      <symbol id="star" viewBox="0 0 24 24"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z" /></symbol>
+      <symbol id="git-fork" viewBox="0 0 24 24"><circle cx="12" cy="18" r="3" /><circle cx="6" cy="6" r="3" /><circle cx="18" cy="6" r="3" /><path d="M18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9" /><path d="M12 12v3" /></symbol>
+      <symbol id="share" viewBox="0 0 24 24"><path d="M12 2v13" /><path d="m16 6-4-4-4 4" /><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" /></symbol>
     </svg>
     <a class="skip-link" href="#tools">Skip to tools</a>
 
@@ -132,18 +137,36 @@
       <section class="hero">
         <div class="gobo" aria-hidden="true"></div>
         <div class="wrap">
-          <div class="hero-head">
-            <h1>
-              Open-source tools replacing
-              <span class="pick">expensive<i></i><i></i><i></i><i></i></span> subscriptions.
-            </h1>
-            <p class="lede">
-              Every tool has its license checked and sits next to the paid app it replaces. Non-commercial ones are marked
-              in red, so you know before you publish.
-            </p>
+          <nav class="tray strip" id="strip" aria-label="Episodes"></nav>
+
+          <div class="fork">
+            <div class="hero-head">
+              <h1>What are you still <span class="pick">paying<i></i><i></i><i></i><i></i></span> for?</h1>
+              <p class="lede">
+                Tap your subscriptions and see the free tool behind each one, catch included.
+              </p>
+            </div>
+            <div class="chips" id="chips" role="group" aria-label="Subscriptions you pay for"></div>
+            <div class="panel rig">
+              <div class="stage" id="stage" aria-hidden="true"><div class="stack" id="stack"></div></div>
+              <div class="bill">
+                <p class="meta" id="sum-label"></p>
+                <p class="sum"><span id="sum"></span></p>
+                <p class="sum-note" id="sum-note"></p>
+                <div class="links">
+                  <button class="key key--primary" type="button" id="fork"><svg class="i" aria-hidden="true"><use href="#git-fork" /></svg>Fork it</button>
+                  <button class="key key--primary" type="button" id="receipt-open" hidden><svg class="i" aria-hidden="true"><use href="#share" /></svg>Share receipt</button>
+                  <button class="key" type="button" id="see-tools" hidden></button>
+                  <button class="key key--quiet" type="button" id="unfork" hidden>Undo</button>
+                </div>
+              </div>
+            </div>
+            <details class="fold">
+              <summary><span>Prices and sources</span><svg class="i" aria-hidden="true"><use href="#down" /></svg></summary>
+              <div class="fold-body" id="prices"></div>
+            </details>
           </div>
 
-          <nav class="tray strip" id="strip" aria-label="Episodes"></nav>
           <section id="spotlight" aria-label="Episode" hidden></section>
 
           <div class="filters">
@@ -182,6 +205,10 @@
           <button class="key" type="button" data-go="tools">Show all tools</button>
         </div>
         <noscript><p class="empty">Turn on JavaScript to browse the tools.</p></noscript>
+        <p class="grid-note">
+          <span id="checked"></span>
+          <a href="https://github.com/forkedstackhq/forkedstackhq.github.io/issues/new?title=Suggest%20a%20tool" target="_blank" rel="noopener">Suggest a missing tool on GitHub</a>
+        </p>
       </section>
 
       <section class="wrap" aria-labelledby="offer-title">
@@ -216,7 +243,22 @@
 
     <p class="sr-only" id="announce" role="status"></p>
 
-    <script src="./catalog.js?v=7"></script>
+    <dialog class="receipt" id="receipt" aria-labelledby="receipt-title">
+      <img id="receipt-image" alt="" width="1080" height="1920" />
+      <div class="receipt-side">
+        <h2 id="receipt-title">Your receipt</h2>
+        <p>Made for your story. You can also press and hold the image to save it. The link opens this exact stack.</p>
+        <div class="term"><code id="receipt-link" tabindex="0"></code><button class="copy" type="button" aria-label="Copy the link to this stack"><svg class="i" aria-hidden="true"><use href="#copy" /></svg><span>Copy</span></button></div>
+        <form class="links" method="dialog">
+          <button class="key key--primary" type="button" id="receipt-share"><svg class="i" aria-hidden="true"><use href="#share" /></svg>Share</button>
+          <a class="key" id="receipt-save" href="#" download="forkedstack-receipt.png"><svg class="i" aria-hidden="true"><use href="#download" /></svg>Save image</a>
+          <button class="key key--quiet">Close</button>
+        </form>
+      </div>
+    </dialog>
+
+    <script src="./catalog.js?v=8"></script>
+    <script src="./stack.js?v=8"></script>
     <script>
       (() => {
         const tools = window.FORKEDSTACK_TOOLS;
@@ -238,8 +280,16 @@
 
         let view = "tools"; // "tools", "episodes" or an episode number
         let category = "all";
+        let mine = null; // tool ids sent over by the calculator
 
         /* ---------- Rendering ---------- */
+
+        const today = new Date(`${window.FORKEDSTACK_CHECKED}T12:00:00`);
+        const activity = (month) => {
+          const date = new Date(`${month}-01T12:00:00`);
+          const quiet = (today.getFullYear() - date.getFullYear()) * 12 + today.getMonth() - date.getMonth() >= 12;
+          return `${quiet ? "No updates since" : "Updated"} ${date.toLocaleDateString("en-US", { month: "short", year: "numeric" })}`;
+        };
 
         const toolCard = (tool) => {
           const badge = tool.nonCommercial
@@ -255,6 +305,8 @@
               <div class="card-head"><h3>${tool.name}</h3>${badge}</div>
               <div class="swap"><span class="sr-only">Replaces</span><s>${tool.replacesApp}</s>${icon("right")}${verdict}</div>
               <p class="card-text">${tool.summary}</p>
+              <p class="card-text catch"><b>Catch:</b> ${tool.catch}</p>
+              <p class="facts"><span>${icon("star")}${tool.stars < 1000 ? tool.stars : `${(tool.stars / 1000).toFixed(1)}k`}<span class="sr-only"> stars on GitHub</span></span><span>${activity(tool.updated)}</span></p>
               <p class="platforms">${tool.nonCommercial ? `${tool.license} · ` : ""}${tool.platforms}</p>
               <div class="card-foot">
                 ${
@@ -357,13 +409,14 @@
           const listing = view === "episodes" && !query && category === "all";
           // An episode narrows the grid only until the visitor searches or picks a category
           const epOnly = ep && !query && category === "all";
+          const only = mine || (epOnly && ep.toolIds);
           const list = tools.filter((tool) =>
-            epOnly
-              ? ep.toolIds.includes(tool.id)
+            only
+              ? only.includes(tool.id)
               : (category === "all" || tool.category === category) &&
                 [tool.name, tool.replacesApp, tool.summary, tool.license].join(" ").toLowerCase().includes(query),
           );
-          if (epOnly) list.sort((a, b) => ep.toolIds.indexOf(a.id) - ep.toolIds.indexOf(b.id));
+          if (only) list.sort((a, b) => only.indexOf(a.id) - only.indexOf(b.id));
 
           $("grid").classList.toggle("grid--episodes", listing);
           $("grid").innerHTML = listing ? Object.entries(episodes).map(episodeCard).join("") : list.map(toolCard).join("");
@@ -373,15 +426,17 @@
           const scope = category === "all" ? "" : ` in ${categories[category]}`;
           $("result-title").textContent = listing
             ? "All episodes"
-            : query
-              ? `${plural(list.length)} for “${input.value.trim()}”${scope}`
-              : epOnly
-                ? ep.toolsLabel || `${plural(list.length)} from episode ${view}`
-                : `${plural(list.length)}${scope}`;
+            : mine
+              ? `${plural(list.length)} for this stack`
+              : query
+                ? `${plural(list.length)} for “${input.value.trim()}”${scope}`
+                : epOnly
+                  ? ep.toolsLabel || `${plural(list.length)} from episode ${view}`
+                  : `${plural(list.length)}${scope}`;
           $("show-all").hidden = !list.length || (list.length === tools.length && !ep);
 
           for (const button of $("categories").children)
-            button.setAttribute("aria-pressed", String(button.dataset.category === category));
+            button.setAttribute("aria-pressed", String(!mine && button.dataset.category === category));
         }
 
         function render(animate = false) {
@@ -399,14 +454,14 @@
 
         /* ---------- Address bar: only ep, view and filter are ours; utm_* always stays ---------- */
 
-        function writeUrl() {
+        function writeUrl(method = "replaceState") {
           const url = new URL(location.href);
           for (const name of ["ep", "view", "filter"]) url.searchParams.delete(name);
           if (episodes[view]) url.searchParams.set("ep", view);
           else if (view === "episodes") url.searchParams.set("view", view);
           if (category !== "all") url.searchParams.set("filter", category);
           url.hash = "";
-          history.replaceState(history.state, "", url.href.replace(/#$/, ""));
+          history[method](history.state, "", url.href.replace(/#$/, ""));
         }
 
         function readUrl() {
@@ -422,8 +477,9 @@
         function go(next) {
           view = next;
           category = "all";
+          mine = null;
           input.value = "";
-          writeUrl();
+          writeUrl("pushState"); // so Back returns to the previous view, not out of the site
           render(true);
           scrollTo({ top: 0, behavior: reduced.matches ? "auto" : "smooth" });
         }
@@ -440,10 +496,10 @@
           try {
             await navigator.clipboard.writeText(code.textContent);
           } catch {
-            // Some in-app browsers block the clipboard: leave the command selected for a manual copy
+            // Some in-app browsers block the clipboard: leave the text selected for a manual copy
             getSelection().selectAllChildren(code);
             if (!document.execCommand("copy")) {
-              $("announce").textContent = "Command selected. Copy it from the menu.";
+              $("announce").textContent = "Text selected. Copy it from the menu.";
               return;
             }
           }
@@ -511,6 +567,7 @@
           const button = event.target.closest("button");
           if (!button) return;
           category = button.dataset.category;
+          mine = null;
           writeUrl();
           renderGrid();
         });
@@ -537,7 +594,21 @@
             card.style.setProperty("--my", `${event.clientY - box.top}px`);
           });
 
-        input.addEventListener("input", renderGrid);
+        // "See 5 tools" in the calculator
+        document.addEventListener("fs:tools", (event) => {
+          category = "all";
+          input.value = "";
+          mine = event.detail;
+          writeUrl();
+          renderGrid();
+          $("tools").focus({ preventScroll: true });
+          $("tools").scrollIntoView({ behavior: reduced.matches ? "auto" : "smooth" });
+        });
+
+        input.addEventListener("input", () => {
+          mine = null;
+          renderGrid();
+        });
         $("search-clear").addEventListener("click", () => {
           input.value = "";
           renderGrid();
@@ -561,6 +632,7 @@
           Object.entries(episodes)
             .map(([id, ep]) => `<a class="pill" href="?ep=${id}" data-go="${id}">Ep ${id} · ${ep.label}</a>`)
             .join("");
+        $("checked").textContent = `GitHub stars and activity read on ${today.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}.`;
         paintToggle();
         readUrl();
         render();
