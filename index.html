@@ -10,7 +10,7 @@
       name="description"
       content="Compare OpenAI Skydive vs. Freefall, test a Vaultwarden home server backup, or check AI voice model licenses. Open-source alternatives with verified terms."
     />
-    <meta name="theme-color" content="#0a0d12" />
+    <meta name="theme-color" content="#0e1015" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="ForkedStack" />
     <meta property="og:title" content="ForkedStack — Better tools. Fewer subscriptions." />
@@ -33,9 +33,17 @@
       content="Compare OpenAI Skydive vs. Freefall, test a home server backup, and browse 18 open-source alternatives with verified licenses."
     />
     <meta name="twitter:image" content="https://forkedstackhq.github.io/media/og-cover.jpg" />
+    <script>
+      try {
+        if (localStorage.getItem("forkedstack-theme") === "light") {
+          document.documentElement.dataset.theme = "light";
+          document.querySelector('meta[name="theme-color"]').content = "#f5f4f0";
+        }
+      } catch {}
+    </script>
     <link rel="preload" href="./fonts/space-grotesk-700.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=5" />
-    <link rel="stylesheet" href="./styles.css?v=5" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=7" />
+    <link rel="stylesheet" href="./styles.css?v=7" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -66,7 +74,6 @@
       }
     </script>
     <script>
-      // Instagram adds its own profile link parameters; map them to the current bio campaign.
       (() => {
         const url = new URL(location.href);
         const tags = url.searchParams;
@@ -86,938 +93,477 @@
         history.replaceState(history.state, "", url.href);
       })();
     </script>
-    <script defer src="./metrics.js?v=5"></script>
+    <script defer src="./metrics.js?v=7"></script>
   </head>
   <body>
-    <div class="studio-grid" aria-hidden="true"></div>
-    <a class="skip-link" href="#main">Skip to main content</a>
-    <div class="shell">
-      <header class="topbar">
-        <a class="brand" href="./">
-          <img class="brand-mark" src="./favicon.svg" alt="" width="34" height="34" />
-          <span class="brand-name">ForkedStack</span>
-        </a>
-        <nav class="social-links" aria-label="Site and social links">
-          <a href="#tools">Directory</a>
-          <a href="https://www.youtube.com/@forkedstack" target="_blank" rel="noopener">YouTube</a>
-          <a href="https://www.instagram.com/forkedstackhq/" target="_blank" rel="noopener">Instagram</a>
-          <a href="https://www.tiktok.com/@forkedstack" target="_blank" rel="noopener">TikTok</a>
-          <a href="https://www.facebook.com/profile.php?id=61597605113251" target="_blank" rel="noopener">Facebook</a>
-          <a href="https://www.pinterest.com/forkedstack/" target="_blank" rel="noopener">Pinterest</a>
-          <a class="nav-cta" href="#pilot-video">Work with us</a>
-        </nav>
-      </header>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <!-- Lucide -->
+      <symbol id="search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></symbol>
+      <symbol id="x" viewBox="0 0 24 24"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></symbol>
+      <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" /></symbol>
+      <symbol id="moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /></symbol>
+      <symbol id="copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></symbol>
+      <symbol id="check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>
+      <symbol id="out" viewBox="0 0 24 24"><path d="M7 7h10v10" /><path d="M7 17 17 7" /></symbol>
+      <symbol id="right" viewBox="0 0 24 24"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></symbol>
+      <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
+      <symbol id="download" viewBox="0 0 24 24"><path d="M12 15V3" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /></symbol>
+      <symbol id="play" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></symbol>
+    </svg>
+    <a class="skip-link" href="#tools">Skip to tools</a>
 
-      <main id="main">
-        <section class="intro">
-          <div>
-            <h1 class="hero-lead">Better tools.<br /><i>Fewer subscriptions.</i></h1>
-            <p class="intro-copy hero-support">
-              Find AI tools and open-source alternatives from our videos. Check what runs locally and what the license
-              allows.
+    <header class="topbar wrap">
+      <a class="brand" href="./" data-go="tools">ForkedStack</a>
+      <nav class="views" aria-label="Views">
+        <a href="./" data-go="tools">Tools</a>
+        <a href="?view=episodes" data-go="episodes">Episodes</a>
+        <a href="?ep=001" data-go="001" aria-label="Voice Kit"><span><span class="wide">Voice </span>Kit</span></a>
+      </nav>
+      <button class="icon-key" type="button" id="search-open" aria-label="Search tools">
+        <svg class="i"><use href="#search" /></svg><span class="label">Search</span><kbd>/</kbd>
+      </button>
+      <button class="icon-key" type="button" id="theme-toggle">
+        <svg class="i to-dark"><use href="#moon" /></svg><svg class="i to-light"><use href="#sun" /></svg>
+        <span class="label to-dark">Dark</span><span class="label to-light">Light</span>
+      </button>
+    </header>
+
+    <main id="main">
+      <section class="hero">
+        <div class="gobo" aria-hidden="true"></div>
+        <div class="wrap">
+          <div class="hero-head">
+            <h1>
+              Open-source tools replacing
+              <span class="pick">expensive<i></i><i></i><i></i><i></i></span> subscriptions.
+            </h1>
+            <p class="lede">
+              Every tool has its license checked and sits next to the paid app it replaces. Non-commercial ones are marked
+              in red, so you know before you publish.
             </p>
-            <div class="episode hero-console">
-              <div class="ep-switcher" id="ep-switcher" role="group" aria-label="Select episode">
-                <span class="ep-glider" id="ep-glider" aria-hidden="true"></span>
-                <a class="ep-pill" href="?ep=003" data-ep-select="003" aria-current="true">#003 · Freefall</a>
-                <a class="ep-pill" href="?ep=002" data-ep-select="002">#002 · Home server</a>
-                <a class="ep-pill" href="?ep=001" data-ep-select="001">#001 · AI voices</a>
-              </div>
-              <div id="episode-body">
-                <h2>OpenAI Skydive vs. Freefall — can you skip the $100 plan?</h2>
-                <p>
-                  Preview every desktop action in Dry-run or keep your mouse free in Background mode. Check regional
-                  limits, OS support, and local vs. cloud API costs before upgrading.
-                </p>
-                <div class="ep-actions">
-                  <a class="btn btn-primary" href="#freefall-check">
-                    <span>Compare Skydive vs. Freefall</span>
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
-                  </a>
-                  <a
-                    class="ext-link"
-                    href="https://github.com/walidboulanouar/freefall"
-                    target="_blank"
-                    rel="noopener"
-                  >
-                    <span>Freefall on GitHub</span>
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
-                  </a>
-                </div>
-              </div>
-            </div>
           </div>
 
-          <div class="video-chassis">
-            <div class="video-stage" id="video-stage" data-playing="false">
-              <span class="video-meta-pill" id="video-meta-pill" aria-hidden="true">
-                <span class="video-meta-dot"></span>
-                <span id="video-meta-text">EP #003 · 60 FPS · CC</span>
-              </span>
-              <video
-                id="episode-video"
-                data-episode="003"
-                playsinline
-                preload="none"
-                width="720"
-                height="1280"
-                aria-label="OpenAI Skydive vs. Freefall, narrated in English with on-screen captions"
-                poster="./media/freefall.webp"
-              >
-                <source src="./media/freefall.mp4" type="video/mp4" />
-                <track kind="captions" src="./media/freefall.vtt" srclang="en" label="English" />
-                <a href="./media/freefall.mp4">Watch episode 003</a>
-              </video>
-              <button
-                type="button"
-                class="video-cover"
-                id="video-cover"
-                aria-label="Play Episode 003: OpenAI Skydive vs. Freefall (23 seconds)"
-              >
-                <span class="play-badge">
-                  <span class="play-icon-circle" aria-hidden="true">
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l11-6.86a1 1 0 0 0 0-1.7l-11-6.86A1 1 0 0 0 8 5.14z"/></svg>
-                  </span>
-                  <span id="play-badge-label">Play #003 · 0:23</span>
-                </span>
+          <nav class="tray strip" id="strip" aria-label="Episodes"></nav>
+          <section id="spotlight" aria-label="Episode" hidden></section>
+
+          <div class="filters">
+            <div class="search">
+              <svg class="i" aria-hidden="true"><use href="#search" /></svg>
+              <input
+                type="search"
+                id="search-input"
+                placeholder="Tool or paid app, like Adobe"
+                aria-label="Search by tool or the paid app it replaces"
+                autocomplete="off"
+                enterkeyhint="search"
+              />
+              <button class="icon-key" type="button" id="search-clear" aria-label="Clear search" hidden>
+                <svg class="i"><use href="#x" /></svg>
               </button>
             </div>
-          </div>
-        </section>
-
-        <section id="freefall-check" class="callout-sheet" aria-labelledby="freefall-heading">
-          <div class="sheet-header">
-            <div>
-              <h2 id="freefall-heading">Skydive vs. Freefall: check before you let AI click your screen</h2>
-              <p class="sheet-lead">
-                Verified Dec 21, 2026. Pricing, regional availability, and OS support can change.
-              </p>
+            <div class="tray" id="categories" role="group" aria-label="Category">
+              <button class="pill" type="button" data-category="all">All</button>
+              <button class="pill" type="button" data-category="local-ai">Local AI</button>
+              <button class="pill" type="button" data-category="self-hosted">Self-Hosted</button>
+              <button class="pill" type="button" data-category="utilities">Utilities</button>
             </div>
           </div>
-          <div class="compare-grid">
-            <article class="compare-card compare-paid">
-              <div class="compare-card-head">
-                <h3>OpenAI Skydive</h3>
-                <span class="status-chip">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                  <span>EU Pro Blocked</span>
-                </span>
-              </div>
-              <p class="compare-price">$100+/mo on ChatGPT Pro ($120 at 20% VAT)</p>
-              <ul>
-                <li>Runs on macOS and Windows (added Dec 18, 2026).</li>
-                <li>Unavailable on Pro and the Plus trial in the EU/EEA, UK, and Switzerland.</li>
-                <li>Business Premium includes global access at $100/seat/mo billed annually ($125 monthly).</li>
-              </ul>
-            </article>
-            <article class="compare-card compare-free">
-              <div class="compare-card-head">
-                <h3>Freefall</h3>
-                <span class="status-chip">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path pathLength="1" d="M20 6 9 17l-5-5"/></svg>
-                  <span>MIT · Open Source</span>
-                </span>
-              </div>
-              <p class="compare-price">$0 app · local AI or bring your own API key</p>
-              <ul>
-                <li>Full app requires macOS 14+ on Apple Silicon; Windows and Linux builds are in preview.</li>
-                <li>Dry-run previews planned steps first; Background mode clicks apps without hijacking your mouse.</li>
-                <li>$0 API fees with a local model (such as Ollama), or pay per use with Claude or Gemini keys.</li>
-              </ul>
-            </article>
-          </div>
-          <div class="checklist-box" data-checklist>
-            <div class="checklist-head">
-              <span class="checklist-title">PRE-FLIGHT READINESS CHECK</span>
-              <span class="progress-pill" data-progress aria-live="polite">0 / 3 checked</span>
-            </div>
-            <label class="check-row">
-              <input class="sr-check" type="checkbox" />
-              <span class="check-visual" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M20 6 9 17l-5-5"/></svg></span>
-              <span class="check-text">Confirm your OS: macOS 14+ on Apple Silicon for the full app (Win/Linux are preview builds).</span>
-            </label>
-            <label class="check-row">
-              <input class="sr-check" type="checkbox" />
-              <span class="check-visual" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M20 6 9 17l-5-5"/></svg></span>
-              <span class="check-text">Start in Dry-run mode to inspect every step before turning on Background mode.</span>
-            </label>
-            <label class="check-row">
-              <input class="sr-check" type="checkbox" />
-              <span class="check-visual" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M20 6 9 17l-5-5"/></svg></span>
-              <span class="check-text">Pick a local model for $0 API fees, or set a spend cap on your cloud API key first.</span>
-            </label>
-          </div>
-          <div class="sheet-links">
-            <a class="ext-link" href="https://github.com/walidboulanouar/freefall" target="_blank" rel="noopener">
-              <span>Open Freefall on GitHub</span>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
-            </a>
-            <a class="ext-link" href="https://github.com/walidboulanouar/freefall/releases/tag/v0.2.0" target="_blank" rel="noopener">
-              <span>Release v0.2.0 notes</span>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
-            </a>
-          </div>
-        </section>
+        </div>
+      </section>
 
-        <section id="recovery" class="callout-sheet" aria-labelledby="drill" hidden>
-          <div class="sheet-header">
-            <div>
-              <h2 id="drill">Vaultwarden drill: can you restore all three logins?</h2>
-              <p class="sheet-lead">Use a separate test vault. Keep your live vault untouched.</p>
-            </div>
-          </div>
-          <div class="checklist-box" data-checklist>
-            <div class="checklist-head">
-              <span class="checklist-title">RECOVERY DRILL</span>
-              <span class="progress-pill" data-progress aria-live="polite">0 / 4 checked</span>
-            </div>
-            <label class="check-row">
-              <input class="sr-check" type="checkbox" />
-              <span class="check-visual" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M20 6 9 17l-5-5"/></svg></span>
-              <span class="check-text">Choose who will install updates and check backups.</span>
-            </label>
-            <label class="check-row">
-              <input class="sr-check" type="checkbox" />
-              <span class="check-visual" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M20 6 9 17l-5-5"/></svg></span>
-              <span class="check-text">Add three dummy logins to the test vault and back it up.</span>
-            </label>
-            <label class="check-row">
-              <input class="sr-check" type="checkbox" />
-              <span class="check-visual" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M20 6 9 17l-5-5"/></svg></span>
-              <span class="check-text">Restore that backup on a different machine.</span>
-            </label>
-            <label class="check-row">
-              <input class="sr-check" type="checkbox" />
-              <span class="check-visual" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M20 6 9 17l-5-5"/></svg></span>
-              <span class="check-text">Open the restored vault and verify all three entries.</span>
-            </label>
-          </div>
-          <div class="sheet-links">
-            <a class="ext-link" href="https://github.com/dani-garcia/vaultwarden/wiki/Backing-up-your-vault" target="_blank" rel="noopener">
-              <span>Read the Vaultwarden backup and restore guide</span>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
-            </a>
-          </div>
-        </section>
+      <section class="tools wrap" id="tools" tabindex="-1" aria-labelledby="result-title">
+        <div class="result">
+          <h2 id="result-title" aria-live="polite">Tools</h2>
+          <button class="text-btn" type="button" data-go="tools" id="show-all" hidden>Show all tools</button>
+        </div>
+        <div class="grid" id="grid"></div>
+        <div class="empty" id="empty" hidden>
+          <p>Try the name of a paid app, such as Figma or Dropbox.</p>
+          <button class="key" type="button" data-go="tools">Show all tools</button>
+        </div>
+        <noscript><p class="empty">Turn on JavaScript to browse the tools.</p></noscript>
+      </section>
 
-        <section id="models" hidden>
-          <h2 id="models-heading">Tools from this video</h2>
-          <div class="models"></div>
-        </section>
-
-        <section id="starter-kit" aria-labelledby="kit-title" hidden>
+      <section class="wrap" aria-labelledby="offer-title">
+        <div class="offer" id="pilot-video">
           <div>
-            <h2 id="kit-title">Free AI Voice <i>Starter Kit</i></h2>
+            <h2 id="offer-title">Want a video like this for your product?</h2>
             <p>
-              Turn a few lines of English into a WAV file on your computer. Get a Kokoro setup guide, editable Python
-              example, sample audio, and a printable license checklist.
-            </p>
-            <div class="ep-actions">
-              <a class="btn btn-primary" href="./ForkedStack-Voice-Kit.zip" download>
-                <span>Download ZIP</span>
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
-              </a>
-              <a class="btn btn-secondary" href="./voice-kit/START-HERE.html">Read the setup guide</a>
-            </div>
-            <small>
-              Extract the ZIP and open START-HERE.html. Setup needs Python 3.12, packages, and two separate model files
-              (206 MB).
-            </small>
-          </div>
-          <div class="listen">
-            <strong>Listen to Kokoro · 7 sec</strong>
-            <audio controls preload="none" aria-label="English voiceover using Kokoro" src="./voice-kit/example.wav"></audio>
-            <p>
-              “Before you publish your next video, check two licenses. One covers the code. The other covers the model
-              weights.”
+              We make vertical product videos for AI and developer tools. Send your product URL and the one feature to
+              show. You get the scope, price and delivery date before any work starts.
             </p>
           </div>
-        </section>
-
-        <div class="directory" id="tools">
-          <h2>Tool directory</h2>
-          <span id="tool-count">18 tools</span>
+          <a class="key" href="https://ig.me/m/forkedstackhq" target="_blank" rel="noopener">
+            Message us on Instagram<svg class="i" aria-hidden="true"><use href="#out" /></svg>
+          </a>
         </div>
+      </section>
+    </main>
 
-        <section class="controls" aria-label="Filter tools">
-          <div class="search-row">
-            <svg
-              class="search-icon"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.75"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <circle cx="11" cy="11" r="7"></circle>
-              <path d="m20 20-3.5-3.5"></path>
-            </svg>
-            <input
-              id="search-input"
-              class="search-input"
-              type="search"
-              placeholder="Search by tool, paid app, platform, or license"
-              autocomplete="off"
-              aria-label="Search tools"
-            />
-            <button type="button" id="search-clear" class="search-clear" aria-label="Clear search" hidden>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-            </button>
-            <span class="kbd-hint" aria-hidden="true">/</span>
-          </div>
+    <footer class="site-footer wrap">
+      <div class="site-footer-links">
+        <a href="https://www.youtube.com/@forkedstack" target="_blank" rel="noopener">YouTube</a>
+        <a href="https://www.instagram.com/forkedstackhq/" target="_blank" rel="noopener">Instagram</a>
+        <a href="https://www.tiktok.com/@forkedstack" target="_blank" rel="noopener">TikTok</a>
+        <a href="https://www.facebook.com/profile.php?id=61597605113251" target="_blank" rel="noopener">Facebook</a>
+        <a href="https://www.pinterest.com/forkedstack/" target="_blank" rel="noopener">Pinterest</a>
+        <a href="?ep=001" data-go="001">Voice Starter Kit</a>
+        <a href="?ep=002" data-go="002">Vaultwarden Drill</a>
+        <a href="./privacy.html">Privacy</a>
+      </div>
+      <p>&copy; 2026 ForkedStack. Check licenses and prices yourself before commercial use.</p>
+    </footer>
 
-          <div class="filter-bar" id="filter-bar" role="group" aria-label="Categories">
-            <span class="filter-glider" id="filter-glider" aria-hidden="true"></span>
-            <button type="button" class="filter-tab" data-filter="all" data-label="All Tools" aria-pressed="true">All Tools (18)</button>
-            <button type="button" class="filter-tab" data-filter="ep:003" data-label="Episode #003" aria-pressed="false">Episode #003 (1)</button>
-            <button type="button" class="filter-tab" data-filter="ep:002" data-label="Episode #002" aria-pressed="false">Episode #002 (3)</button>
-            <button type="button" class="filter-tab" data-filter="ep:001" data-label="Episode #001" aria-pressed="false">Episode #001 (3)</button>
-            <button type="button" class="filter-tab" data-filter="local-ai" data-label="Local AI" aria-pressed="false">Local AI</button>
-            <button type="button" class="filter-tab" data-filter="self-hosted" data-label="Self-Hosted" aria-pressed="false">Self-Hosted</button>
-            <button type="button" class="filter-tab" data-filter="utilities" data-label="Desktop &amp; LAN" aria-pressed="false">Desktop &amp; LAN</button>
-          </div>
-        </section>
+    <p class="sr-only" id="announce" role="status"></p>
 
-        <div id="ep-banner" class="ep-banner" hidden>
-          <span id="ep-banner-text">Showing tools featured in Episode #003.</span>
-          <button type="button" id="ep-reset" class="ep-reset">Show all 18 tools</button>
-        </div>
-
-        <section class="ledger" id="ledger" aria-live="polite"></section>
-        <div id="empty-state" class="empty-state" hidden>
-          <p>No matching tools found.</p>
-          <button type="button" id="empty-reset" class="ep-reset">Reset search &amp; filters</button>
-        </div>
-
-        <section class="pilot-section" id="pilot-video" aria-labelledby="pilot-heading">
-          <div class="pilot-head">
-            <div>
-              <h2 id="pilot-heading">Want a video like this for your product?</h2>
-              <p>
-                We produce high-retention vertical product videos for AI and developer tool teams. Pick one core feature
-                or workflow you want users to grasp in under 30 seconds.
-              </p>
-            </div>
-          </div>
-
-          <div class="deliverables-grid">
-            <div class="deliverable-item">
-              <span class="deliverable-icon" aria-hidden="true">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/></svg>
-              </span>
-              <h3>Tailored Script</h3>
-              <p>Hook, contrast, and workflow written specifically for your product and technical audience.</p>
-            </div>
-            <div class="deliverable-item">
-              <span class="deliverable-icon" aria-hidden="true">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect width="15" height="14" x="1" y="5" rx="2"/></svg>
-              </span>
-              <h3>60fps Motion &amp; Audio</h3>
-              <p>Vertical 1080×1920 render with custom 3D/UI motion graphics, English narration, and synced captions.</p>
-            </div>
-            <div class="deliverable-item">
-              <span class="deliverable-icon" aria-hidden="true">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
-              </span>
-              <h3>Revision Included</h3>
-              <p>One structured revision round with scope, pricing, and timeline confirmed upfront before production.</p>
-            </div>
-          </div>
-
-          <div class="pilot-footer">
-            <div class="pilot-cta-group">
-              <a class="btn btn-primary" href="https://ig.me/m/forkedstackhq" target="_blank" rel="noopener">
-                <span>Message us on Instagram</span>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
-              </a>
-              <p class="pilot-contact">
-                DM <strong>@forkedstackhq</strong> with your product URL and the feature you want to showcase.
-              </p>
-            </div>
-            <a class="ext-link up-link" href="#video-stage">
-              <span>Watch current episode</span>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
-            </a>
-          </div>
-        </section>
-      </main>
-
-      <footer class="site-footer">
-        <div class="site-footer-links">
-          <a href="?ep=001#starter-kit" data-ep-jump="001">Free AI Voice Starter Kit</a>
-          <a href="?ep=002#recovery" data-ep-jump="002">Vaultwarden Backup Checklist</a>
-          <a href="./privacy.html">Privacy</a>
-        </div>
-        <p>&copy; 2026 ForkedStack. AI tools &amp; open-source alternatives. Verify licenses and pricing before commercial use.</p>
-      </footer>
-    </div>
-
-    <script src="./catalog.js?v=5"></script>
+    <script src="./catalog.js?v=7"></script>
     <script>
-      (function () {
-        const tools = window.FORKEDSTACK_TOOLS || [];
-        const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-        const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
-        const ledger = document.getElementById("ledger");
-        const emptyState = document.getElementById("empty-state");
-        const emptyReset = document.getElementById("empty-reset");
-        const searchInput = document.getElementById("search-input");
-        const searchClear = document.getElementById("search-clear");
-        const filterBar = document.getElementById("filter-bar");
-        const filterGlider = document.getElementById("filter-glider");
-        const tabs = Array.from(document.querySelectorAll(".filter-tab"));
-        const epSwitcher = document.getElementById("ep-switcher");
-        const epGlider = document.getElementById("ep-glider");
-        const epPills = Array.from(document.querySelectorAll("[data-ep-select]"));
-        const epBody = document.getElementById("episode-body");
-        const videoStage = document.getElementById("video-stage");
-        const videoCover = document.getElementById("video-cover");
-        const playBadgeLabel = document.getElementById("play-badge-label");
-        const videoMetaText = document.getElementById("video-meta-text");
-        const epVideo = document.getElementById("episode-video");
-        const freefallSection = document.getElementById("freefall-check");
-        const recoverySection = document.getElementById("recovery");
-        const modelsSection = document.getElementById("models");
-        const modelsGrid = modelsSection.querySelector(".models");
-        const starterKitSection = document.getElementById("starter-kit");
-        const epBanner = document.getElementById("ep-banner");
-        const epBannerText = document.getElementById("ep-banner-text");
-        const epReset = document.getElementById("ep-reset");
-        const toolCountEl = document.getElementById("tool-count");
+      (() => {
+        const tools = window.FORKEDSTACK_TOOLS;
+        const episodes = window.FORKEDSTACK_EPISODES;
+        const categories = { "local-ai": "Local AI", "self-hosted": "Self-Hosted", utilities: "Utilities" };
+        // Links from older posts: section anchors and campaign tags
+        const legacyHash = { "starter-kit": "001", recovery: "002", "freefall-check": "003" };
+        const legacyCampaign = { ep001_voice_kit: "001", ep002_home_server: "002" };
 
-        const EPISODES = {
-          "003": {
-            order: 3,
-            duration: "0:23",
-            meta: "EP #003 · 60 FPS · CC",
-            heading: "OpenAI Skydive vs. Freefall — can you skip the $100 plan?",
-            summary:
-              "Preview every desktop action in Dry-run or keep your mouse free in Background mode. Check regional limits, OS support, and local vs. cloud API costs before upgrading.",
-            primaryHref: "#freefall-check",
-            primaryLabel: "Compare Skydive vs. Freefall",
-            secondaryHref: "https://github.com/walidboulanouar/freefall",
-            secondaryLabel: "Freefall on GitHub",
-            externalSecondary: true,
-            videoSrc: "./media/freefall.mp4",
-            poster: "./media/freefall.webp",
-            captions: "./media/freefall.vtt",
-            width: 720,
-            height: 1280,
-            ariaLabel: "OpenAI Skydive vs. Freefall, narrated in English with on-screen captions",
-            playAria: "Play Episode 003: OpenAI Skydive vs. Freefall (23 seconds)",
-          },
-          "002": {
-            order: 2,
-            duration: "0:38",
-            meta: "EP #002 · 60 FPS · CC",
-            heading: "Your home server dies. Can you recover your passwords?",
-            summary:
-              "See how n8n, AFFiNE, and Vaultwarden work on a home server. Then test a backup with dummy logins before you trust it with real accounts.",
-            primaryHref: "#recovery",
-            primaryLabel: "Try the recovery checklist",
-            secondaryHref: "#models",
-            secondaryLabel: "3 tools from #002",
-            externalSecondary: false,
-            videoSrc: "./media/home-server.mp4",
-            poster: "./media/home-server.webp",
-            captions: "./media/home-server.vtt",
-            width: 720,
-            height: 1280,
-            ariaLabel: "Home server recovery, narrated in English with on-screen captions",
-            playAria: "Play Episode 002: Home server recovery (38 seconds)",
-          },
-          "001": {
-            order: 1,
-            duration: "0:29",
-            meta: "EP #001 · 60 FPS · CC",
-            heading: "Can you use a free AI voice in a monetized video?",
-            summary:
-              "Check both the code and the model weights. Open-source speech code can still ship with non-commercial pretrained weights.",
-            primaryHref: "#models",
-            primaryLabel: "Compare the 3 voice models",
-            secondaryHref: "#starter-kit",
-            secondaryLabel: "Get the free voice kit",
-            externalSecondary: false,
-            videoSrc: "./media/frankenstein.mp4",
-            poster: "./media/free-ai-voice.webp",
-            captions: "./media/frankenstein.vtt",
-            width: 1080,
-            height: 1920,
-            ariaLabel: "Free AI voice licenses, narrated in English with on-screen captions",
-            playAria: "Play Episode 001: Free AI voice licenses (29 seconds)",
-          },
+        const $ = (id) => document.getElementById(id);
+        const root = document.documentElement;
+        const input = $("search-input");
+        const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+        const icon = (name) => `<svg class="i" aria-hidden="true"><use href="#${name}"/></svg>`;
+        const plural = (n) => `${n} ${n === 1 ? "tool" : "tools"}`;
+        const markCurrent = (link, on) => (on ? link.setAttribute("aria-current", "true") : link.removeAttribute("aria-current"));
+        const outLink = (label, url, style = "") =>
+          `<a class="key ${style}" href="${url}" target="_blank" rel="noopener">${label}${icon("out")}</a>`;
+
+        let view = "tools"; // "tools", "episodes" or an episode number
+        let category = "all";
+
+        /* ---------- Rendering ---------- */
+
+        const toolCard = (tool) => {
+          const badge = tool.nonCommercial
+            ? `<span class="badge badge--bad">Non-commercial</span>`
+            : `<span class="badge ${tool.terms ? "" : "badge--good"}">${tool.license}</span>`;
+          const verdict = tool.nonCommercial
+            ? `<span class="verdict bad">Not for paid work</span>`
+            : tool.terms
+              ? `<span class="verdict">${tool.limit}</span>`
+              : `<span class="verdict good">$0</span>`;
+          return `
+            <article class="panel card" data-tool="${tool.id}">
+              <div class="card-head"><h3>${tool.name}</h3>${badge}</div>
+              <div class="swap"><span class="sr-only">Replaces</span><s>${tool.replacesApp}</s>${icon("right")}${verdict}</div>
+              <p class="card-text">${tool.summary}</p>
+              <p class="platforms">${tool.nonCommercial ? `${tool.license} · ` : ""}${tool.platforms}</p>
+              <div class="card-foot">
+                ${
+                  tool.installCmd
+                    ? `<div class="term"><code tabindex="0">${tool.installCmd}</code><button class="copy" type="button" aria-label="Copy install command for ${tool.name}">${icon("copy")}<span>Copy</span></button></div>`
+                    : ""
+                }
+                <div class="actions">
+                  ${outLink("GitHub Repo", tool.repoUrl)}
+                  ${tool.guideUrl ? outLink(tool.guideLabel || "Guide", tool.guideUrl, "key--quiet") : ""}
+                  ${tool.modelUrl ? outLink("Model Card", tool.modelUrl, "key--quiet") : ""}
+                </div>
+              </div>
+            </article>`;
         };
 
-        const ICONS = {
-          github:
-            '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>',
-          copy:
-            '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
-          check:
-            '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path pathLength="1" d="M20 6 9 17l-5-5"/></svg>',
-          arrowUpRight:
-            '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>',
-          arrowDown:
-            '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>',
+        const episodeCard = ([id, ep]) => `
+          <article class="panel card ep-card">
+            <p class="meta"><span>Episode ${id}</span><span>Checked ${ep.verified}</span></p>
+            <h3>${ep.title}</h3>
+            <p class="card-text">${ep.summary}</p>
+            <div class="card-foot"><div class="actions">
+              <a class="key" href="?ep=${id}" data-go="${id}">Open episode ${id}${icon("right")}</a>
+            </div></div>
+          </article>`;
+
+        const fold = (title, body, open, aside = "") => `
+          <details class="fold" ${open ? "open" : ""}>
+            <summary><span>${title}</span>${aside}${icon("down")}</summary>
+            <div class="fold-body">${body}</div>
+          </details>`;
+
+        const compareTable = ({ head, rows }) => {
+          const cell = (value) =>
+            Array.isArray(value) ? `<td><span class="${value[1]}">${value[0]}</span></td>` : `<td>${value}</td>`;
+          return `<table>
+            <thead><tr><td></td>${head.map((name) => `<th scope="col">${name}</th>`).join("")}</tr></thead>
+            <tbody>${rows.map(([name, ...cells]) => `<tr><th scope="row">${name}</th>${cells.map(cell).join("")}</tr>`).join("")}</tbody>
+          </table>`;
         };
 
-        function escapeHtml(str) {
-          return String(str)
-            .replace(/&/g, "&amp;")
-            .replace(/</g, "&lt;")
-            .replace(/>/g, "&gt;")
-            .replace(/"/g, "&quot;");
-        }
-
-        function syncGlider(container, glider, items, activeItem) {
-          if (!container || !glider || !activeItem) return;
-          items.forEach((el) => el.setAttribute("data-glider-ready", "true"));
-          const x = activeItem.offsetLeft;
-          const y = activeItem.offsetTop;
-          const w = activeItem.offsetWidth;
-          const h = activeItem.offsetHeight;
-          glider.style.width = w + "px";
-          glider.style.height = h + "px";
-          glider.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-          glider.style.opacity = "1";
-        }
-
-        function countForFilter(filter) {
-          if (filter === "all") return tools.length;
-          if (filter.startsWith("ep:")) return tools.filter((t) => t.episode === filter.slice(3)).length;
-          return tools.filter((t) => t.category === filter).length;
-        }
-
-        tabs.forEach((btn) => {
-          const filter = btn.dataset.filter || "all";
-          const label = btn.dataset.label || btn.textContent;
-          btn.textContent = `${label} (${countForFilter(filter)})`;
-        });
-        epReset.textContent = `Show all ${tools.length} tools`;
-
-        const params = new URLSearchParams(window.location.search);
-        const rawHash = window.location.hash.replace("#", "").trim();
-        const campaign = params.get("utm_campaign") || "";
-        const explicitEp = params.get("ep") || (/^\d{3}$/.test(rawHash) ? rawHash : null);
-
-        let currentEp = "003";
-        if (explicitEp && EPISODES[explicitEp]) {
-          currentEp = explicitEp;
-        } else if (rawHash === "starter-kit" || campaign === "ep001_voice_kit") {
-          currentEp = "001";
-        } else if (rawHash === "recovery" || campaign === "ep002_home_server") {
-          currentEp = "002";
-        }
-
-        let activeFilter = explicitEp && EPISODES[explicitEp] ? "ep:" + explicitEp : "all";
-        let query = "";
-        let epBodyAnim = null;
-        let stageAnim = null;
-        let rowAnims = [];
-
-        function animateSwap(el, prevAnim, dirX) {
-          if (prevAnim) prevAnim.cancel();
-          if (!el || !el.animate || reduceMotion.matches) return null;
-          return el.animate(
-            [
-              { opacity: 0, filter: "blur(3px)", transform: `translate3d(${dirX}px, 0, 0)` },
-              { opacity: 1, filter: "blur(0px)", transform: "translate3d(0, 0, 0)" },
-            ],
-            { duration: 210, easing: "cubic-bezier(0.23, 1, 0.32, 1)" }
-          );
-        }
-
-        function setPlayingState(isPlaying) {
-          videoStage.dataset.playing = String(isPlaying);
-          if (isPlaying) epVideo.setAttribute("controls", "");
-          else epVideo.removeAttribute("controls");
-        }
-
-        videoCover.addEventListener("click", () => {
-          setPlayingState(true);
-          const p = epVideo.play();
-          if (p && typeof p.catch === "function") {
-            p.catch(() => {});
-          }
-        });
-
-        epVideo.addEventListener("ended", () => {
-          setPlayingState(false);
-        });
-
-        function renderEpisode(epId, updateUrl, animate) {
-          const ep = EPISODES[epId] ? epId : "003";
-          const prevOrder = EPISODES[currentEp] ? EPISODES[currentEp].order : 3;
-          const nextOrder = EPISODES[ep].order;
-          const dirX = nextOrder < prevOrder ? 10 : nextOrder > prevOrder ? -10 : 0;
-          const changed = epVideo.dataset.episode !== ep;
-          currentEp = ep;
-          const data = EPISODES[ep];
-
-          let activePill = null;
-          epPills.forEach((pill) => {
-            if (pill.dataset.epSelect === ep) {
-              pill.setAttribute("aria-current", "true");
-              activePill = pill;
-            } else {
-              pill.removeAttribute("aria-current");
+        function renderSpotlight(animate) {
+          const box = $("spotlight");
+          const ep = episodes[view];
+          box.hidden = !ep;
+          box.innerHTML = "";
+          if (!ep) return;
+          const { video, compare, checklist, kit } = ep;
+          const wide = matchMedia("(min-width: 761px)").matches;
+          box.className = `panel spot${video ? "" : " spot--wide"}`;
+          box.toggleAttribute("data-enter", animate);
+          box.innerHTML = `
+            ${
+              video
+                ? `<div class="spot-media">
+                    <video data-episode="${view}" src="${video.src}" poster="${video.poster}" preload="none" playsinline aria-label="Episode ${view}: ${ep.title}">
+                      <track kind="captions" srclang="en" label="English" src="${video.vtt}" />
+                    </video>
+                    <button class="spot-play" type="button" aria-label="Play episode ${view} with sound, ${video.length}"><span>${icon("play")}${video.length}</span></button>
+                  </div>`
+                : ""
             }
-          });
-          syncGlider(epSwitcher, epGlider, epPills, activePill);
-
-          const extAttrs = data.externalSecondary ? ' target="_blank" rel="noopener"' : "";
-          const secIcon = data.externalSecondary ? ICONS.arrowUpRight : ICONS.arrowDown;
-          const secClass = data.externalSecondary ? "ext-link" : "ext-link down-link";
-          epBody.innerHTML = `
-            <h2>${escapeHtml(data.heading)}</h2>
-            <p>${escapeHtml(data.summary)}</p>
-            <div class="ep-actions">
-              <a class="btn btn-primary" href="${escapeHtml(data.primaryHref)}">
-                <span>${escapeHtml(data.primaryLabel)}</span>
-                ${ICONS.arrowDown}
-              </a>
-              <a class="${secClass}" href="${escapeHtml(data.secondaryHref)}"${extAttrs}>
-                <span>${escapeHtml(data.secondaryLabel)}</span>
-                ${secIcon}
-              </a>
+            <div class="spot-main">
+              <div class="spot-title">
+                <p class="meta"><span>Episode ${view}</span><span>Checked ${ep.verified}</span></p>
+                <h2>${ep.title}</h2>
+              </div>
+              <p>${ep.summary}</p>
+              <div class="links">${ep.links.map((link, i) => outLink(link.label, link.url, i ? "" : "key--primary")).join("")}</div>
+            </div>
+            <div class="spot-side">
+              ${
+                kit
+                  ? `<div class="kit"><h3>${kit.title}</h3><p>${kit.note}</p>
+                      <audio controls preload="none" src="${kit.audio}" aria-label="English voice sample made with Kokoro"></audio>
+                      <div class="links">
+                        <a class="key" href="${kit.zip}" download>${icon("download")}Download ZIP</a>
+                        <a class="key key--quiet" href="${kit.guide}">Setup guide${icon("right")}</a>
+                      </div></div>`
+                  : ""
+              }
+              ${compare ? fold(compare.title, compareTable(compare), wide || !video) : ""}
+              ${
+                checklist
+                  ? fold(
+                      checklist.title,
+                      (checklist.note ? `<p>${checklist.note}</p>` : "") +
+                        checklist.items.map((item) => `<label class="check"><input type="checkbox" /><span>${item}</span></label>`).join(""),
+                      wide && !compare,
+                      `<span class="count">0/${checklist.items.length}</span>`,
+                    )
+                  : ""
+              }
             </div>`;
-
-          playBadgeLabel.textContent = `Play #${ep} · ${data.duration}`;
-          videoMetaText.textContent = data.meta;
-          videoCover.setAttribute("aria-label", data.playAria);
-
-          if (changed) {
-            epVideo.pause();
-            setPlayingState(false);
-            epVideo.dataset.episode = ep;
-            epVideo.poster = data.poster;
-            epVideo.width = data.width;
-            epVideo.height = data.height;
-            epVideo.setAttribute("aria-label", data.ariaLabel);
-            const srcEl = epVideo.querySelector("source");
-            const trackEl = epVideo.querySelector("track");
-            const fallbackLink = epVideo.querySelector("a");
-            if (srcEl) srcEl.src = data.videoSrc;
-            if (trackEl) trackEl.src = data.captions;
-            if (fallbackLink) {
-              fallbackLink.href = data.videoSrc;
-              fallbackLink.textContent = `Watch episode ${ep}`;
-            }
-            epVideo.load();
-          }
-
-          freefallSection.hidden = ep !== "003";
-          recoverySection.hidden = ep !== "002";
-          starterKitSection.hidden = ep !== "001";
-
-          if (ep === "001" || ep === "002") {
-            modelsSection.hidden = false;
-            modelsGrid.innerHTML = tools
-              .filter((t) => t.episode === ep)
-              .map(
-                (t) => `<article>
-                  <h3>${escapeHtml(t.name)}</h3>
-                  <strong class="${t.nonCommercial ? "non-commercial" : ""}">${escapeHtml(t.license)}</strong>
-                  <p>${escapeHtml(t.summary)}</p>
-                  <a class="ext-link" href="${escapeHtml(t.guideUrl || t.modelUrl || t.repoUrl)}" target="_blank" rel="noopener">
-                    <span>${ep === "001" ? "Model card &amp; license" : "Read the guide"}</span>
-                    ${ICONS.arrowUpRight}
-                  </a>
-                </article>`
-              )
-              .join("");
-          } else {
-            modelsSection.hidden = true;
-            modelsGrid.innerHTML = "";
-          }
-
-          if (animate) {
-            epBodyAnim = animateSwap(epBody, epBodyAnim, dirX);
-            if (changed) stageAnim = animateSwap(videoStage, stageAnim, dirX * 0.6);
-          }
-
-          if (updateUrl && window.history.replaceState) {
-            const url = new URL(window.location.href);
-            if (ep === "003") url.searchParams.delete("ep");
-            else url.searchParams.set("ep", ep);
-            url.hash = "";
-            window.history.replaceState(window.history.state, "", url);
-          }
         }
 
-        function renderTools(animateList) {
-          const q = query.trim().toLowerCase();
-          searchClear.hidden = query.length === 0;
+        function renderGrid() {
+          const query = input.value.trim().toLowerCase();
+          const ep = episodes[view];
+          const listing = view === "episodes" && !query && category === "all";
+          // An episode narrows the grid only until the visitor searches or picks a category
+          const epOnly = ep && !query && category === "all";
+          const list = tools.filter((tool) =>
+            epOnly
+              ? ep.toolIds.includes(tool.id)
+              : (category === "all" || tool.category === category) &&
+                [tool.name, tool.replacesApp, tool.summary, tool.license].join(" ").toLowerCase().includes(query),
+          );
+          if (epOnly) list.sort((a, b) => ep.toolIds.indexOf(a.id) - ep.toolIds.indexOf(b.id));
 
-          const filtered = tools.filter((t) => {
-            const matchesTab =
-              activeFilter === "all" ||
-              (activeFilter.startsWith("ep:") && t.episode === activeFilter.slice(3)) ||
-              t.category === activeFilter;
-            if (!matchesTab) return false;
-            if (!q) return true;
-            const hay = `${t.name} ${t.replacesApp} ${t.summary} ${t.platforms} ${t.episode ? "#" + t.episode : ""} ${t.license}`.toLowerCase();
-            return hay.includes(q);
-          });
+          $("grid").classList.toggle("grid--episodes", listing);
+          $("grid").innerHTML = listing ? Object.entries(episodes).map(episodeCard).join("") : list.map(toolCard).join("");
+          $("empty").hidden = listing || list.length > 0;
+          $("search-clear").hidden = !input.value;
 
-          toolCountEl.textContent = `${filtered.length} tool${filtered.length === 1 ? "" : "s"}`;
+          const scope = category === "all" ? "" : ` in ${categories[category]}`;
+          $("result-title").textContent = listing
+            ? "All episodes"
+            : query
+              ? `${plural(list.length)} for “${input.value.trim()}”${scope}`
+              : epOnly
+                ? ep.toolsLabel || `${plural(list.length)} from episode ${view}`
+                : `${plural(list.length)}${scope}`;
+          $("show-all").hidden = !list.length || (list.length === tools.length && !ep);
 
-          let activeTabEl = null;
-          tabs.forEach((btn) => {
-            const isPressed = btn.dataset.filter === activeFilter;
-            btn.setAttribute("aria-pressed", String(isPressed));
-            if (isPressed) activeTabEl = btn;
-          });
-          syncGlider(filterBar, filterGlider, tabs, activeTabEl);
-
-          if (activeFilter.startsWith("ep:")) {
-            const epNum = activeFilter.slice(3);
-            epBanner.hidden = false;
-            epBannerText.textContent = `Showing ${filtered.length} tool${filtered.length === 1 ? "" : "s"} featured in Episode #${epNum}.`;
-          } else {
-            epBanner.hidden = true;
-          }
-
-          rowAnims.forEach((a) => a.cancel());
-          rowAnims = [];
-
-          if (filtered.length === 0) {
-            ledger.hidden = true;
-            emptyState.hidden = false;
-            return;
-          }
-
-          ledger.hidden = false;
-          emptyState.hidden = true;
-
-          ledger.innerHTML = filtered
-            .map((t) => {
-              return `
-                <article class="tool-row" id="${escapeHtml(t.id)}">
-                  <span class="row-spotlight" aria-hidden="true"></span>
-                  <div class="tool-main">
-                    <div class="tool-title-line">
-                      <h3 class="tool-name">${escapeHtml(t.name)}</h3>
-                      ${t.episode ? `<button type="button" class="badge badge-ep" data-ep-badge="${escapeHtml(t.episode)}" title="Watch Episode #${escapeHtml(t.episode)}">Ep #${escapeHtml(t.episode)}</button>` : ""}
-                      <span class="badge">${escapeHtml(t.license)}</span>
-                    </div>
-                    <div class="replaces-line">
-                      <span class="paid-target"><span class="paid-strike">${escapeHtml(t.replacesApp)}</span></span>
-                      <span class="arrow-sep" aria-hidden="true">&rarr;</span>
-                      ${t.nonCommercial ? '<span class="non-commercial">Non-commercial</span>' : '<span class="free-pill">Alternative</span>'}
-                      <span class="platforms">&bull; ${escapeHtml(t.platforms)}</span>
-                    </div>
-                    <p class="tool-summary">${escapeHtml(t.summary)}</p>
-                    ${t.modelUrl ? `<a class="ext-link" href="${escapeHtml(t.modelUrl)}" target="_blank" rel="noopener"><span>Model card &amp; license</span>${ICONS.arrowUpRight}</a>` : ""}
-                    ${
-                      t.installCmd
-                        ? `<div class="cmd-bar">
-                      <code class="cmd-text">${escapeHtml(t.installCmd)}</code>
-                      <button type="button" class="copy-btn" data-cmd="${escapeHtml(t.installCmd)}" aria-label="Copy install command for ${escapeHtml(t.name)}">
-                        <span class="copy-btn-inner">${ICONS.copy}<span>Copy</span></span>
-                      </button>
-                    </div>`
-                        : t.modelUrl
-                          ? ""
-                          : `<a class="ext-link" href="${escapeHtml(t.guideUrl || t.repoUrl + "#readme")}" target="_blank" rel="noopener"><span>Read the setup guide</span>${ICONS.arrowUpRight}</a>`
-                    }
-                  </div>
-                  <div class="tool-actions">
-                    <a class="btn btn-primary" href="${escapeHtml(t.repoUrl)}" target="_blank" rel="noopener">
-                      ${ICONS.github}<span>GitHub Repo</span>
-                    </a>
-                  </div>
-                </article>`;
-            })
-            .join("");
-
-          if (animateList && !reduceMotion.matches) {
-            // Non-uniform shrinking delays capped to first 6 items (< 260ms total)
-            const delays = [0, 26, 48, 66, 80, 90];
-            const rows = ledger.querySelectorAll(".tool-row");
-            rows.forEach((row, idx) => {
-              if (!row.animate) return;
-              const delay = delays[Math.min(idx, delays.length - 1)];
-              const anim = row.animate(
-                [
-                  { opacity: 0, transform: "translate3d(0, 6px, 0)" },
-                  { opacity: 1, transform: "translate3d(0, 0, 0)" },
-                ],
-                { duration: 175, delay, easing: "cubic-bezier(0.23, 1, 0.32, 1)", fill: "backwards" }
-              );
-              rowAnims.push(anim);
-            });
-          }
+          for (const button of $("categories").children)
+            button.setAttribute("aria-pressed", String(button.dataset.category === category));
         }
 
-        // Interactive checklist progress counters
-        document.querySelectorAll("[data-checklist]").forEach((box) => {
-          const inputs = Array.from(box.querySelectorAll(".sr-check"));
-          const pill = box.querySelector("[data-progress]");
-          if (!pill || inputs.length === 0) return;
-          const update = () => {
-            const done = inputs.filter((i) => i.checked).length;
-            const allDone = done === inputs.length;
-            pill.dataset.complete = String(allDone);
-            pill.textContent = allDone ? `${done} / ${inputs.length} ready` : `${done} / ${inputs.length} checked`;
-          };
-          box.addEventListener("change", update);
-          update();
-        });
-
-        // Subtle pointer-tracked spotlight on desktop tool rows (updates dedicated child, never parent CSS vars)
-        ledger.addEventListener("pointermove", (e) => {
-          if (!finePointer.matches) return;
-          const row = e.target.closest(".tool-row");
-          if (!row) return;
-          const spot = row.querySelector(".row-spotlight");
-          if (!spot) return;
-          const rect = row.getBoundingClientRect();
-          const x = Math.round(e.clientX - rect.left);
-          const y = Math.round(e.clientY - rect.top);
-          spot.style.background = `radial-gradient(360px circle at ${x}px ${y}px, rgba(52, 211, 153, 0.075), transparent 70%)`;
-        });
-
-        epPills.forEach((pill) => {
-          pill.addEventListener("click", (e) => {
-            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-            e.preventDefault();
-            const nextEp = pill.dataset.epSelect || "003";
-            if (nextEp === currentEp) return;
-            renderEpisode(nextEp, true, true);
-          });
-        });
-
-        document.querySelectorAll("[data-ep-jump]").forEach((link) => {
-          link.addEventListener("click", (e) => {
-            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-            e.preventDefault();
-            const ep = link.getAttribute("data-ep-jump") || "003";
-            const targetHash = link.getAttribute("href").split("#")[1];
-            renderEpisode(ep, true, true);
-            const targetEl = targetHash ? document.getElementById(targetHash) : null;
-            if (targetEl) targetEl.scrollIntoView({ behavior: reduceMotion.matches ? "auto" : "smooth" });
-          });
-        });
-
-        tabs.forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const nextFilter = btn.dataset.filter || "all";
-            if (nextFilter === activeFilter) return;
-            activeFilter = nextFilter;
-            if (activeFilter.startsWith("ep:")) {
-              renderEpisode(activeFilter.slice(3), false, true);
-            }
-            renderTools(true);
-          });
-        });
-
-        function resetAllFilters(animate) {
-          activeFilter = "all";
-          query = "";
-          searchInput.value = "";
-          if (window.history.replaceState) {
-            const url = new URL(window.location.href);
-            url.searchParams.delete("ep");
-            window.history.replaceState(window.history.state, "", url);
+        function render(animate = false) {
+          document.body.dataset.view = episodes[view] ? "episode" : view;
+          for (const link of $("strip").children) {
+            const active = link.dataset.go === view;
+            markCurrent(link, active);
+            if (active) $("strip").scrollLeft = link.offsetLeft - ($("strip").clientWidth - link.offsetWidth) / 2;
           }
-          renderTools(animate);
+          const tab = view === "tools" || view === "001" ? view : "episodes";
+          for (const link of document.querySelectorAll(".views a")) markCurrent(link, link.dataset.go === tab);
+          renderSpotlight(animate);
+          renderGrid();
         }
 
-        epReset.addEventListener("click", () => resetAllFilters(true));
-        emptyReset.addEventListener("click", () => {
-          resetAllFilters(true);
-          searchInput.focus();
-        });
+        /* ---------- Address bar: only ep, view and filter are ours; utm_* always stays ---------- */
 
-        searchClear.addEventListener("click", () => {
-          query = "";
-          searchInput.value = "";
-          renderTools(false);
-          searchInput.focus();
-        });
+        function writeUrl() {
+          const url = new URL(location.href);
+          for (const name of ["ep", "view", "filter"]) url.searchParams.delete(name);
+          if (episodes[view]) url.searchParams.set("ep", view);
+          else if (view === "episodes") url.searchParams.set("view", view);
+          if (category !== "all") url.searchParams.set("filter", category);
+          url.hash = "";
+          history.replaceState(history.state, "", url.href.replace(/#$/, ""));
+        }
 
-        searchInput.addEventListener("input", (e) => {
-          query = e.target.value || "";
-          renderTools(false);
-        });
+        function readUrl() {
+          const params = new URLSearchParams(location.search);
+          const hash = location.hash.slice(1);
+          const oldLink = legacyHash[hash] || (episodes[hash] && hash);
+          const ep = params.get("ep") || oldLink || legacyCampaign[params.get("utm_campaign")];
+          view = episodes[ep] ? ep : params.get("view") === "episodes" ? "episodes" : "tools";
+          category = categories[params.get("filter")] ? params.get("filter") : "all";
+          if (oldLink) writeUrl();
+        }
 
-        searchInput.addEventListener("keydown", (e) => {
-          if (e.key === "Escape" && searchInput.value) {
-            e.preventDefault();
-            query = "";
-            searchInput.value = "";
-            renderTools(false);
-          }
-        });
+        function go(next) {
+          view = next;
+          category = "all";
+          input.value = "";
+          writeUrl();
+          render(true);
+          scrollTo({ top: 0, behavior: reduced.matches ? "auto" : "smooth" });
+        }
 
-        // Keyboard shortcut "/" focuses search immediately with zero animation
-        document.addEventListener("keydown", (e) => {
-          const tag = (e.target && e.target.tagName) || "";
-          if (
-            e.key === "/" &&
-            document.activeElement !== searchInput &&
-            !/^(INPUT|TEXTAREA|SELECT)$/.test(tag) &&
-            !e.metaKey &&
-            !e.ctrlKey &&
-            !e.altKey
-          ) {
-            e.preventDefault();
-            searchInput.focus();
-          }
-        });
+        function focusSearch() {
+          input.focus({ preventScroll: true });
+          input.scrollIntoView({ block: "center", behavior: reduced.matches ? "auto" : "smooth" });
+        }
 
-        ledger.addEventListener("click", async (e) => {
-          const epBadge = e.target.closest("[data-ep-badge]");
-          if (epBadge) {
-            const ep = epBadge.getAttribute("data-ep-badge") || "003";
-            renderEpisode(ep, true, true);
-            epSwitcher.scrollIntoView({ behavior: reduceMotion.matches ? "auto" : "smooth", block: "center" });
-            return;
-          }
+        /* ---------- Actions ---------- */
 
-          const btn = e.target.closest(".copy-btn");
-          if (!btn) return;
-          const cmd = btn.getAttribute("data-cmd") || "";
-          const bar = btn.closest(".cmd-bar");
-          const inner = btn.querySelector(".copy-btn-inner");
+        async function copy(button) {
+          const code = button.previousElementSibling;
           try {
-            await navigator.clipboard.writeText(cmd);
-            btn.dataset.morph = "true";
-            btn.dataset.copied = "true";
-            if (bar) bar.dataset.copied = "true";
-            if (inner) inner.innerHTML = `${ICONS.check}<span>Copied</span>`;
-            setTimeout(() => {
-              btn.dataset.morph = "false";
-            }, 130);
-            setTimeout(() => {
-              btn.dataset.morph = "true";
-              btn.dataset.copied = "false";
-              if (bar) bar.dataset.copied = "false";
-              if (inner) inner.innerHTML = `${ICONS.copy}<span>Copy</span>`;
-              setTimeout(() => {
-                btn.dataset.morph = "false";
-              }, 130);
-            }, 1650);
-          } catch (_) {}
+            await navigator.clipboard.writeText(code.textContent);
+          } catch {
+            // Some in-app browsers block the clipboard: leave the command selected for a manual copy
+            getSelection().selectAllChildren(code);
+            if (!document.execCommand("copy")) {
+              $("announce").textContent = "Command selected. Copy it from the menu.";
+              return;
+            }
+          }
+          button.dataset.done = "";
+          button.innerHTML = `${icon("check")}<span>Copied</span>`;
+          $("announce").textContent = "Copied";
+          clearTimeout(button.timer);
+          button.timer = setTimeout(() => {
+            delete button.dataset.done;
+            button.innerHTML = `${icon("copy")}<span>Copy</span>`;
+            $("announce").textContent = "";
+          }, 1800);
+        }
+
+        function paintToggle() {
+          const next = root.dataset.theme === "light" ? "dark" : "light";
+          $("theme-toggle").setAttribute("aria-label", `Switch to ${next} theme`);
+        }
+
+        function switchTheme(event) {
+          const apply = () => {
+            const theme = root.dataset.theme === "light" ? "dark" : "light";
+            root.dataset.theme = theme;
+            document.querySelector('meta[name="theme-color"]').content = theme === "light" ? "#f5f4f0" : "#0e1015";
+            try {
+              localStorage.setItem("forkedstack-theme", theme);
+            } catch {}
+            paintToggle();
+          };
+          if (!document.startViewTransition || reduced.matches) return apply();
+          const box = event.currentTarget.getBoundingClientRect();
+          const at = `${box.left + box.width / 2}px ${box.top + box.height / 2}px`;
+          document
+            .startViewTransition(apply)
+            .ready.then(() =>
+              root.animate(
+                { clipPath: [`circle(0% at ${at})`, `circle(150% at ${at})`] },
+                { duration: 480, easing: "cubic-bezier(0.65, 0, 0.35, 1)", pseudoElement: "::view-transition-new(root)" },
+              ),
+            )
+            .catch(() => {}); // a second click skips the first wipe; the theme itself is already applied
+        }
+
+        document.addEventListener("click", (event) => {
+          const target = event.target.closest("[data-go], .copy, .spot-play");
+          if (!target) return;
+          if (target.matches(".copy")) return copy(target);
+          if (target.matches(".spot-play")) {
+            const video = target.previousElementSibling;
+            target.remove();
+            video.controls = true;
+            $("spotlight").classList.add("is-playing");
+            video.play().catch(() => {}); // native controls are showing, so the visitor can press play
+            video.focus();
+            return;
+          }
+          if (event.ctrlKey || event.metaKey || event.shiftKey) return; // let the browser open a new tab
+          event.preventDefault();
+          go(target.dataset.go);
+          // The clicked control is gone from the page, so hand focus to the active pill
+          if (target.closest("#tools")) $("strip").querySelector("[aria-current]")?.focus({ preventScroll: true });
         });
 
-        function refreshAllGliders() {
-          const activePill = epPills.find((p) => p.getAttribute("aria-current") === "true");
-          const activeTab = tabs.find((b) => b.getAttribute("aria-pressed") === "true");
-          syncGlider(epSwitcher, epGlider, epPills, activePill);
-          syncGlider(filterBar, filterGlider, tabs, activeTab);
-        }
+        $("categories").addEventListener("click", (event) => {
+          const button = event.target.closest("button");
+          if (!button) return;
+          category = button.dataset.category;
+          writeUrl();
+          renderGrid();
+        });
 
-        window.addEventListener("resize", refreshAllGliders);
-        if (document.fonts && document.fonts.ready) {
-          document.fonts.ready.then(refreshAllGliders);
-        }
+        $("spotlight").addEventListener("change", (event) => {
+          const list = event.target.closest(".fold");
+          const boxes = [...list.querySelectorAll("input")];
+          list.querySelector(".count").textContent = `${boxes.filter((box) => box.checked).length}/${boxes.length}`;
+        });
 
-        renderEpisode(currentEp, false, false);
-        renderTools(false);
+        // One thing plays at a time
+        document.addEventListener(
+          "play",
+          (event) => document.querySelectorAll("video, audio").forEach((media) => media !== event.target && media.pause()),
+          true,
+        );
+
+        if (matchMedia("(hover: hover) and (pointer: fine)").matches && !reduced.matches)
+          $("grid").addEventListener("pointermove", (event) => {
+            const card = event.target.closest(".card");
+            if (!card) return;
+            const box = card.getBoundingClientRect();
+            card.style.setProperty("--mx", `${event.clientX - box.left}px`);
+            card.style.setProperty("--my", `${event.clientY - box.top}px`);
+          });
+
+        input.addEventListener("input", renderGrid);
+        $("search-clear").addEventListener("click", () => {
+          input.value = "";
+          renderGrid();
+          input.focus();
+        });
+        $("search-open").addEventListener("click", focusSearch);
+        $("theme-toggle").addEventListener("click", switchTheme);
+        document.addEventListener("keydown", (event) => {
+          if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey || event.target.closest("input, textarea")) return;
+          event.preventDefault();
+          focusSearch();
+        });
+        for (const name of ["popstate", "hashchange"])
+          addEventListener(name, () => {
+            readUrl();
+            render();
+          });
+
+        $("strip").innerHTML =
+          `<a class="pill" href="./" data-go="tools">All Tools</a>` +
+          Object.entries(episodes)
+            .map(([id, ep]) => `<a class="pill" href="?ep=${id}" data-go="${id}">Ep ${id} · ${ep.label}</a>`)
+            .join("");
+        paintToggle();
+        readUrl();
+        render();
       })();
     </script>
   </body>
