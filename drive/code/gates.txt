@@ -1,0 +1,141 @@
+import * as T from "three";
+import type {Gate, Stage, World} from "./rig";
+import {VERSIONS} from "./versions";
+
+export const FRAMES = 1536;                                // one loop of the street, 720 m
+export const FIRST = 96, STEP = 64;                        // the back of the car passes gate k at frame FIRST+k*STEP
+export const LABELS = ["Rectangles","Color","3D","Real car","City","Shadows","Night","Street lights","Fog","Texture","Wet road","Rain","Neon","Glow","Car paint","Traffic","Spray","Motion blur","Film look","Camera move"];
+
+const LOOP = 720, SPEED = LOOP/FRAMES, REAR = 2.25;
+const HALF = 4.85, HIGH = 6;                               // the opening
+const PASSED = 14.4;                                       // frames until a gate is behind the camera as well
+const GROW = 12;                                           // frames a gate needs to open
+const ORANGE = new T.Color(1,.074,.002);
+const clamp = (x:number) => Math.min(1,Math.max(0,x));
+const name = (k:number) => `${String(k+1).padStart(2,"0")}   ${LABELS[k].toUpperCase()}`;
+
+/** Which version the car is in at frame f, 0 to 19. */
+export const at = (f:number) => f<FIRST ? 19 : Math.min(19,Math.floor((f-FIRST)/STEP));
+// The one around the camera, a moment later.
+const around = (f:number) => at(f-PASSED<0 ? 0 : f-PASSED);
+const place = (k:number,f:number) => (REAR+SPEED*(f-FIRST-STEP*k)-40)%LOOP;     // 40 m behind us a gate is ahead again
+const z = (k:number,f:number) => {const p = place(k,f); return (p>0 ? p-LOOP : p)+40;};
+// The first gate opens while you look at the finished drive, the others as soon as the one before is behind us.
+const open = (k:number,f:number) => clamp((f-(k ? FIRST+STEP*(k-1)+PASSED : 22))/GROW);
+
+const uniforms = {
+  gateInv:{value:new T.Matrix4()}, gateEye:{value:new T.Vector3()}, gateBox:{value:new T.Vector4()},
+  gateZ:{value:0}, gateSide:{value:0}, gateRes:{value:new T.Vector2()},
+};
+// Every material of a version draws only its own side of the gate. Beyond the gate, the line of sight decides:
+// through the opening you see the next version, past it the present one. In the mirror pass the eye is under the road.
+const CUT = /* glsl */`
+  uniform mat4 gateInv; uniform vec3 gateEye; uniform vec4 gateBox; uniform float gateZ,gateSide; uniform vec2 gateRes;
+  bool cut_(float depth,out vec3 p){
+    vec4 q=gateInv*vec4(gl_FragCoord.xy/gateRes*2.-1.,depth*2.-1.,1.); p=q.xyz/q.w;
+    if(gateSide==0.) return false;
+    vec3 d=p-gateEye; bool beyond=p.z<gateZ;
+    if(beyond&&gateEye.z>gateZ){
+      vec2 a=gateEye.xy+d.xy*(gateZ-gateEye.z)/d.z; a.y=abs(a.y);
+      beyond=a.x>gateBox.x&&a.x<gateBox.z&&a.y>gateBox.y&&a.y<gateBox.w;
+    }
+    return gateSide>0.?beyond:!beyond;
+  }
+  // A line of light where the gate touches the road and the car, but not a flash over a whole flat front.
+  void line_(vec3 p){
+    float w=.035+.0035*distance(p,gateEye), s=(p.z-gateZ)/w;
+    if(gateSide!=0.&&abs(p.x)<${HALF}) gl_FragColor.rgb+=vec3(1.,.10,.004)*5.*exp(-s*s)*smoothstep(.0005,.0015,fwidth(p.z));
+  }
+  void scene_(){`;
+const split = (world:World) => {
+  world.scene.traverse(o => {
+    const m = (o as T.Mesh).material;
+    for (const one of Array.isArray(m) ? m : m ? [m] : []) one.onBeforeCompile = s => {
+      const deep = s.fragmentShader.includes("gl_FragDepth"), body = s.fragmentShader.replace(/void main\(\s*\)\s*\{/,() => CUT);
+      if (body===s.fragmentShader) throw new Error("A shader without main cannot be cut by a gate");
+      Object.assign(s.uniforms,uniforms);
+      s.fragmentShader = `${body}\nvoid main(){vec3 p; ${deep ? "scene_(); if(cut_(gl_FragDepth,p)) discard;" : "if(cut_(gl_FragCoord.z,p)) discard; scene_();"} ${one.transparent ? "" : "line_(p);"}}`;
+    };
+  });
+  return world;
+};
+const drop = (world:World) => world.scene.traverse(o => {
+  const {geometry,material} = o as T.Mesh;
+  geometry?.dispose();
+  for (const m of Array.isArray(material) ? material : material ? [material] : []) {
+    for (const u of Object.values((m as T.ShaderMaterial).uniforms ?? {})) (u.value as T.Texture|null)?.dispose?.();
+    m.dispose();
+  }
+});
+
+const frame = (k:number) => {
+  const group = new T.Group(), all:T.MeshBasicMaterial[] = [];
+  const material = (p:T.MeshBasicMaterialParameters) => {const m = new T.MeshBasicMaterial({transparent:true,...p}); all.push(m); return m;};
+  const box = (m:T.Material,w:number,h:number,d:number,x:number,y:number,front=0) => {
+    const b = new T.Mesh(new T.BoxGeometry(w,h,d),m); b.position.set(x,y,front); group.add(b); return b;
+  };
+  const body = material({color:new T.Color(.012,.013,.016)}), led = material({color:ORANGE.clone().multiplyScalar(4)});
+  for (const side of [-1,1]) {
+    box(body,.34,HIGH+1.05,.5,side*(HALF+.17),(HIGH+1.05)/2);
+    box(led,.07,HIGH,.06,side*(HALF+.035),HIGH/2,.25);
+  }
+  box(body,2*HALF+.68,1.05,.5,0,HIGH+.525);
+  box(led,2*HALF+.14,.07,.06,0,HIGH+.035,.25);
+  const c = document.createElement("canvas"), g = c.getContext("2d")!;
+  c.width = 1280; c.height = 112;
+  g.fillStyle = "#fff"; g.font = "700 100px Electric, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+  g.fillText(name(k),640,60);
+  const map = new T.CanvasTexture(c); map.anisotropy = 8; map.colorSpace = T.SRGBColorSpace;
+  const label = new T.Mesh(new T.PlaneGeometry(9.2,.805),material({map,color:new T.Color(1.6,1.6,1.6)}));
+  label.position.set(0,HIGH+.57,.27);
+  group.add(label);
+  const edges = [box(led,2*HALF,.05,.05,0,0),box(led,2*HALF,.05,.05,0,0)];
+  return {group,all,edges,label:label.material};
+};
+
+/** The whole drive: gives the rig the one or two versions that frame f needs, and the gates between them. */
+export const drive = () => {
+  const worlds = new Map<number,World>(), frames = new T.Scene(), gates = VERSIONS.map((_,k)=>frame(k));
+  gates.forEach(g=>frames.add(g.group));
+  const world = (k:number) => {
+    let w = worlds.get(k);
+    if (!w) {
+      w = split(VERSIONS[k]());
+      for (const [old,gone] of worlds) if (worlds.size>2) {drop(gone); worlds.delete(old);}
+      worlds.set(k,w);
+    }
+    return w;
+  };
+  let next = 0;
+  const inverse = uniforms.gateInv.value;
+  const gate:Gate = {
+    frames,
+    update(f) {
+      const o = open(next,f);
+      uniforms.gateZ.value = z(next,f);
+      uniforms.gateBox.value.set(-HALF,o<1 ? HIGH/2*(1-o) : -1,HALF,HIGH/2*(1+o));
+      gates.forEach(({group,all,edges,label},k) => {
+        const p = z(k,f), far = 9-p, fade = clamp((190-far)/70)*Math.exp(-.005*Math.max(0,far-25));
+        group.visible = p<9 && fade>0;
+        group.position.z = p;
+        all.forEach(m=>{m.opacity = fade;});
+        label.opacity *= clamp((far-20)/5);                // gone before it flies through the title
+        edges.forEach((e,i)=>{e.visible = k===next && o>0 && o<1; e.position.y = HIGH/2*(1+(i ? o : -o));});
+      });
+    },
+    cut(side,camera,target) {
+      uniforms.gateSide.value = side;
+      if (!camera || !target) return;
+      uniforms.gateEye.value.setFromMatrixPosition(camera.matrixWorld);
+      inverse.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).invert();
+      uniforms.gateRes.value.set(target.width,target.height);
+    },
+  };
+  return (f:number):Stage => {
+    const here = around(f);
+    next = (here+1)%20;
+    const far = z(next,f)>-60 && open(next,f)>0 ? world(next) : undefined;
+    const near = world(here);
+    return {near,far,gate,view:far && at(f)===next ? far : near};
+  };
+};

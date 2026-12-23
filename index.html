@@ -339,6 +339,7 @@
         <div>
           <p class="coord">Resources</p>
           <div class="footer-links site-footer-links">
+            <a href="./drive/">Night drive code</a>
             <a href="?ep=001" data-go="001">Voice Starter Kit</a>
             <a href="?ep=002" data-go="002">Vaultwarden Drill</a>
             <a href="./privacy.html">Privacy</a>
@@ -781,6 +782,7 @@
 
         $("strip").innerHTML =
           `<a class="cart" href="./" data-go="tools" data-sfx="key"><i class="cart-led" aria-hidden="true"></i><b>ALL</b><span>All tools</span></a>` +
+          `<a class="cart" href="./drive/"><i class="cart-led" aria-hidden="true"></i><b>EP 009</b><span>Night drive, code</span></a>` +
           Object.entries(episodes)
             .map(([id, ep]) => `<a class="cart" href="?ep=${id}" data-go="${id}" data-sfx="key"><i class="cart-led" aria-hidden="true"></i><b>EP ${id}</b><span>${ep.label}</span></a>`)
             .join("");

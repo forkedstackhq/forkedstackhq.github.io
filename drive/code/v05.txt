@@ -1,0 +1,468 @@
+import * as T from "three";
+import {NO_LENS, shared, type World} from "../rig";
+
+// The street repeats every 720 m, so the last frame flows into the first one.
+const LOOP = 720, FRAMES = 1536;
+const PLAIN = 0, WALL = 1, SHOP = 2, LIT = 3, PRINT = 4;
+const WALLS = ["#5f6878","#80624c","#486874","#847a6a","#4c5470","#8e6654","#3f4654"];
+const SHOPS = ["#ffcf90","#d8eeff","#ffa75a","#b5e2ff","#ffe0b8","#ff8fb4","#9dffe0"];
+const TALL = ["HOTEL 404","SUDO SUSHI","NULL BAR","RAMEN","KARAOKE","CACHE ONLY","NaN BREAD","24H"];
+const WIDE = ["BYTE BURGER","LOOP CLUB","OPEN 24/7","PIXEL HOTEL","STACK DINER","TEA HOUSE","NOODLE.JS","ROOT SPA","ARCADE","BIT COFFEE","VINYL","LATE PIZZA","EXIT 0","TAXI","BOOKS","PHO"];
+const INKS = [["#f7f3ea","#d21f26"],["#d5162c","#fff4e0"],["#0b3fd6","#ffffff"],["#ffc21a","#17120a"],["#0c0d12","#ff5a14"],["#e9eef6","#101624"],["#0a7d5a","#f6fff4"],["#ff2f7b","#fffaf5"]];
+
+const COMMON = /* glsl */`
+  uniform vec3 eye;
+  uniform float drive;
+  float rnd(vec3 p){
+    uvec3 q=uvec3(ivec3(floor(p)))*uvec3(1597334673u,3812015801u,2798796415u);
+    return float((q.x^q.y^q.z)*1597334673u)/4294967295.;
+  }
+`;
+const SURFACE = COMMON+/* glsl */`
+  const vec3 SUN=vec3(-.236,.772,.590);
+  const vec3 RAY=vec3(8.4,7.4,6.0), LOW=vec3(.36,.33,.30), HIGH=vec3(.46,.62,.88);
+  // The sky in direction d.
+  vec3 haze(vec3 d){
+    return mix(vec3(.80,.86,.92),vec3(.12,.31,.78),pow(max(d.y,0.),.55));
+  }
+  // How a surface answers light from l: a matt part and a highlight.
+  vec3 gloss(vec3 n,vec3 v,vec3 l,vec3 albedo,float rough,vec3 f0){
+    float a2=rough*rough*rough*rough;
+    vec3 h=normalize(l+v);
+    float nh=max(dot(n,h),0.), q=nh*nh*(a2-1.)+1.;
+    return (albedo+(f0+(1.-f0)*pow(1.-max(dot(l,h),0.),5.))*a2/(q*q)*.25)/3.1416;
+  }
+  vec3 shade(vec3 p,vec3 n,vec3 v,vec3 albedo,float rough,vec3 f0){
+    vec3 ray=RAY*max(dot(n,SUN),0.);
+    vec3 sum=albedo*mix(LOW,HIGH,n.y*.5+.5)+ray*gloss(n,v,SUN,albedo,rough,f0);
+    return sum;
+  }
+`;
+
+// Every building, lamp post, sign and window frame is one stretched copy of the same box.
+const STREET_V = /* glsl */`
+  attribute vec3 at;
+  attribute vec3 size;
+  attribute vec3 tint;
+  attribute vec4 look;
+  uniform float drive;
+  flat varying vec3 C;
+  varying vec3 P, N;
+  varying vec3 Q;
+  flat varying vec3 S;
+  flat varying vec4 K;
+  void main(){
+    vec3 p=position*size, n=normal;
+    Q=p;
+    S=size;
+    K=look;
+    float c=cos(look.z), s=sin(look.z);
+    mat3 turn=mat3(c,s,0.,-s,c,0.,0.,0.,1.);
+    p=turn*p;
+    n=turn*n;
+    p+=vec3(at.xy,-(mod(at.z-drive+60.,${LOOP}.)-60.));
+    C=tint;
+    P=p;
+    N=n;
+    gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
+  }`;
+const STREET_F = SURFACE+/* glsl */`
+  flat varying vec3 C;
+  varying vec3 P, N;
+  varying vec3 Q;
+  flat varying vec3 S;
+  flat varying vec4 K;
+  uniform sampler2D prints;
+  void main(){
+    vec3 v=normalize(eye-P), n=normalize(N), albedo=C;
+    float rough=.40, f0=.05;
+    vec3 glow=vec3(0);
+    int kind=int(K.x+.5);
+    bool street=abs(n.x)>.5;
+    vec3 along=street?vec3(0,0,1):vec3(1,0,0);
+    float wide=dot(S,along), across=dot(Q,along)*(n.x>.5?-1.:1.);
+    if(kind==${PRINT}){
+      vec2 uv=vec2(across/wide,Q.y/S.y)+.5, rim=(.5-abs(uv-.5))*vec2(wide,S.y);
+      float i=K.y;
+      vec2 cell=i<8.?vec2((i+uv.x)/8.,.5+uv.y*.5):vec2((mod(i,4.)+uv.x)/4.,.5-(floor((i-8.)/4.)+1.-uv.y)/8.);
+      vec3 ink=abs(n.y)<.5&&wide>.3?texture(prints,cell).rgb*smoothstep(.03,.05,min(rim.x,rim.y)):vec3(0);
+      albedo=ink*.8+.03;
+    }
+    if((kind==${WALL}||kind==${SHOP})&&abs(n.y)<.5){
+      bool shop=kind==${SHOP};
+      float style=floor(K.w*3.);
+      vec3 room=shop?vec3(wide/max(1.,round(wide/2.4)),S.y,4.):vec3(wide/max(1.,round(wide/(1.5+K.w))),3.4,3.5);
+      vec2 g=vec2(across+wide*.5,shop?Q.y+S.y*.5:P.y-4.5)/room.xy, id=floor(g), f=g-id;
+      vec2 pane=shop?vec2(.482,.42):style<1.?vec2(.30,.34):style<2.?vec2(.49,.27):vec2(.40,.38), edge=(pane-abs(f-.5))*room.xy;
+      if(min(edge.x,edge.y)>0.&&(shop||g.y>0.)){
+        albedo=vec3(.03);
+        rough=.10;
+        f0=.08;
+        glow=haze(reflect(-v,n))*(.10+.90*pow(1.-max(dot(n,v),0.),4.));
+        glow*=smoothstep(.02,.05,min(min(edge.x,edge.y),shop?1.:abs(f.x-.5)*room.x));
+      } else {
+        // Dirt that collects below every floor, bricks and stains.
+        albedo*=mix(.45,1.,smoothstep(0.,1.3,3.4*(1.-fract((P.y-4.5)/3.4))));
+      }
+    }
+    vec3 color=shade(P,n,v,albedo,rough,vec3(f0));
+    color+=glow;
+    gl_FragColor=vec4(color,1.);
+  }`;
+
+const GROUND_V = /* glsl */`
+  varying vec3 P;
+  varying vec3 N;
+  void main(){
+    P=position;
+    N=normal;
+    gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);
+  }`;
+const GROUND_F = SURFACE+/* glsl */`
+  varying vec3 P;
+  varying vec3 N;
+  void main(){
+    vec2 g=vec2(P.x,drive-P.z);
+    float walk=step(4.79,abs(P.x));
+    float line=max((1.-smoothstep(.055,.075,abs(abs(P.x)-1.6)))*step(mod(g.y,9.),3.),1.-smoothstep(.05,.07,abs(abs(P.x)-4.4)))*(1.-walk);
+    line=max(line,step(abs(mod(g.y,60.)-28.),1.6)*step(.5,fract(P.x/.96+.25))*step(abs(P.x),4.1));   // zebra crossing
+    vec3 v=normalize(eye-P);
+    vec3 albedo=mix(mix(vec3(.100,.104,.112),vec3(.17,.16,.15),walk),vec3(.45),line);
+    vec3 color=shade(P,N,v,albedo,1.,vec3(0));
+    gl_FragColor=vec4(color,1.);
+  }`;
+
+// The skyline at the end of the street. It never gets closer.
+const SKY_F = SURFACE+/* glsl */`
+  varying vec3 P;
+  void main(){
+    vec3 d=normalize(P-eye), city=vec3(0);
+    if(d.z<0.) for(float i=0.;i<4.;i++){
+      vec2 a=vec2(d.x,d.y)/-d.z;
+      float k=mix(9.,26.,i/3.), u=a.x*k+i*.37+.5, c=floor(u), x=u-c, mid=(c-i*.37)/k, side=.06+.12*rnd(vec3(c,i,6.));
+      float tall=(.20+.46*rnd(vec3(c,i,5.)))*exp(-mid*mid*6.)*(1.-.12*i);
+      bool main_=i<.5&&c==0.;
+      if(main_) tall=.80;
+      if(a.y<tall&&x>side&&x<1.-side){
+        city=(vec3(.16,.21,.30)*(.8+.2*step(.35,fract(a.y*k*11.)))-haze(d))*.62*exp(-i*.45);
+        break;
+      }
+    }
+    vec3 color=haze(d)+city;
+    gl_FragColor=vec4(max(color,0.),1.);
+  }`;
+
+// The car is a formula: distance from a point to its surface. Origin on the road under its centre, tail towards +z.
+const CAR = /* glsl */`
+  float spin;
+  float smin(float a,float b,float k){
+    float h=max(k-abs(a-b),0.)/k;
+    return min(a,b)-h*h*k*.25;
+  }
+  float smax(float a,float b,float k){
+    return -smin(-a,-b,k);
+  }
+  float hill(float x,float w){
+    x=min(abs(x)/w,1.);
+    x=1.-x*x;
+    return x*x;
+  }
+  float slot(float x,float a,float b,float e){
+    return smoothstep(a-e,a+e,x)*smoothstep(b+e,b-e,x);
+  }
+  // x: painted body, y: glass canopy, z: wheels, w: trim
+  vec4 parts(vec3 p){
+    float x=abs(p.x), y=p.y, z=p.z;
+    float centre=z<0.?mix(.62,.93,smoothstep(-2.6,-.8,z)):.945+.05*smoothstep(1.7,2.2,z);
+    float shoulder=.80+.095*hill(z-1.36,1.05)+.065*hill(z+1.38,.75)-.20*smoothstep(-1.5,-2.4,z);
+    float top=mix(centre,shoulder,smoothstep(.34,.90,x));
+    float a=smoothstep(1.55,2.4,z), b=smoothstep(-1.6,-2.45,z);
+    float wide=.895+.100*hill(z-1.36,1.05)+.055*hill(z+1.38,.75)-.15*a*a-.32*b*b-.030*hill(z-.05,.95)*hill(y-.46,.22);
+    wide-=.55*max(y-.62,0.)*max(y-.62,0.)+.35*max(.40-y,0.);
+    float x4=x*x*x*x, tail=2.27-.13*x*x-.16*x4*x4+.035*smoothstep(.90,.96,y)-.055*slot(y,.770,.898,.010)+.035*hill(y-.62,.15)-.40*max(.40-y,0.)-.17*smoothstep(.350,.325,y)*smoothstep(.76,.72,x);
+    tail-=.022*slot(x,-1.,.31-.25*(.66-y),.012)*slot(y,.520,.665,.010)+.05*slot(x,.735,.80+.10*(y-.45),.010)*slot(y,.44,.67,.012);
+    float nose=-2.34+.20*x*x+.22*x4+.10*smoothstep(.45,.75,y);
+    float body=smax(x-wide,y-top,.11);
+    body=smax(body,z-tail,.035);
+    body=smax(body,nose-z,.12);
+    body=smax(body,.16+.07*smoothstep(1.75,2.2,z)-y,.04);
+    float t=z-.05, roof=1.25-(t<0.?.34*t*t:.112*t*t)-.10*x*x;
+    float slim=.79-.42*(y-.86)-.17*smoothstep(.1,2.1,z)-.12*smoothstep(-.3,-1.2,z);
+    float glass=smax(x-slim,y-roof,.10);
+    float axle=z>0.?1.38:-1.35, r=length(vec2(z-axle,y-.35));
+    float arch=max(r-.405,.50-x);
+    body=smax(body,-arch,.025);
+    glass=max(glass,.80-y);
+    // Tyre, and a rim with five double spokes.
+    vec2 q=vec2(r-.32,abs(x-.835)-.118);
+    float wheel=min(max(q.x,q.y),0.)+length(max(q,0.))-.03;
+    float w=atan(y-.35,z-axle)+spin, five=abs(mod(w,1.2566371)-.6283185)*r, spoke=max(abs(five-.045-.10*r)-.016,r-.25);
+    wheel=max(wheel,-max(max(r-.255,.915-x),-spoke));
+    // Mirrors, diffuser fins.
+    vec3 m=(vec3(x,y,z)-vec3(1.0,.925,-.62))/vec3(.105,.062,.075);
+    float mirror=(length(m)-1.)*.06;
+    mirror=min(mirror,max(length(vec2(y-.885-.18*(x-.9),z+.62))-.014,abs(x-.90)-.09));
+    float fin=max(max(abs(mod(x,.20)-.10)-.009,abs(y-.27)-.065),max(abs(z-2.0)-.20,x-.62));
+    return vec4(body,glass,wheel,min(mirror,fin));
+  }
+  float car(vec3 p){
+    vec4 d=parts(p);
+    return min(smin(d.x,d.y,.05),min(d.z,d.w));
+  }
+`;
+const CAR_V = /* glsl */`
+  varying vec3 P;
+  void main(){
+    P=position;
+    gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);
+  }`;
+const CAR_F = SURFACE+CAR+/* glsl */`
+  uniform mat4 projectionMatrix;
+  uniform sampler2D plate;
+  uniform float roll;
+  varying vec3 P;
+  const vec3 C=vec3(1.,.20,.010);
+  void main(){
+    vec3 o=eye;
+    spin=roll;
+    // Walk along the ray until it touches the car.
+    vec3 d=normalize(P-eye), q;
+    float t=distance(P,eye), end=t+7.;
+    bool hit=false;
+    for(int i=0;i<110;i++){
+      q=o+d*t;
+      float s=car(q);
+      if(s<.0012){
+        hit=true;
+        break;
+      }
+      t+=s*.8;
+      if(t>end) break;
+    }
+    if(!hit) discard;
+    vec3 p=eye+d*t, v=-d;
+    vec4 at=projectionMatrix*viewMatrix*vec4(p,1.);
+    gl_FragDepth=at.z/at.w*.5+.5;
+    vec2 e=vec2(.0012,-.0012);
+    vec3 m=normalize(e.xyy*car(q+e.xyy)+e.yyx*car(q+e.yyx)+e.yxy*car(q+e.yxy)+e.xxx*car(q+e.xxx));
+    // Which part is it?
+    vec4 k=parts(q);
+    float x=abs(q.x), y=q.y, r=length(q.yz-vec2(.35,q.z>0.?1.38:-1.35));
+    vec2 u=vec2(q.x/.50,(y-.535)/.115)+vec2(.5,0.);
+    bool glass=k.y<k.x, wheel=k.z<min(k.x,k.y), rim=wheel&&r<.262, trim=k.w<min(k.x,min(k.y,k.z)), body=k.x<min(k.y,min(k.z,k.w))+.004, rear=body&&q.z>1.75, flank=body&&!rear;
+    bool lamp_=rear&&y>.768&&y<.900, low=rear&&y<.425||flank&&y<.27, vent=rear&&x>.735&&x<.80+.10*(y-.45)&&y>.44&&y<.67, tag=rear&&max(abs(u.x-.5),abs(u.y-.5))<.5;
+    vec3 albedo=C;
+    if(glass) albedo=vec3(.004);
+    if(wheel) albedo=rim?vec3(.30,.31,.33):vec3(.018);
+    if(trim) albedo=y<.5&&x>.5?vec3(.5):vec3(.02);
+    if(lamp_) albedo=vec3(.16,.004,.003);
+    if(low||vent) albedo=vec3(.010);
+    if(tag) albedo=texture(plate,u).rgb;
+    float gap=1.;
+    if(rear) gap=min(abs(max(x-.60,abs(y-.83)-.125)),abs(y-.700)+step(x,.60));
+    if(flank&&y>.42&&y<.92) gap=min(abs(q.z-.62+.12*(y-.6)),abs(q.z+.80));
+    albedo*=smoothstep(.002,.006,gap);
+    vec3 color=shade(p,m,v,albedo,.42,vec3(.04));
+    gl_FragColor=vec4(color,1.);
+  }`;
+
+export function create():World {
+  // Repeatable chance: the same seed always builds the same street.
+  const random = (seed:number) => (a=0,b=1) => a+(b-a)*((seed = seed*48271%2147483647)/2147483647);
+  const rnd = random(20), boxes:number[][] = [];
+  let n = 0;
+  const rgb = (hex:string) => new T.Color(hex).toArray() as number[];
+  // Centre x, height, distance along the street; width, height, depth.
+  const box = (x:number,y:number,s:number,w:number,h:number,d:number,color:string,kind=PLAIN,glow=0,roll=0) =>
+  boxes.push([x,y,s,w,h,d,...rgb(color),kind,glow,roll,Math.abs(Math.sin(x*12.9+y*78.2+s*37.7)*43758.5)%1]);
+  let more = random(1);
+  const pick = <X,>(list:readonly X[],r=more) => list[Math.floor(r()*list.length)];
+  const deck = <X,>(list:readonly X[],r:()=>number) => {
+    let left:X[] = [];
+    return () => {
+      if (!left.length) left = [...list];
+      return left.splice(Math.floor(r()*left.length),1)[0];
+    };
+  };
+  const talls = deck([0,1,2,3,4,5,6,7],random(3)), wides = deck([8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23],random(5));
+  const tube = (points:number[][],s:number,color:string,glow:number,thick:number,kind=LIT) => points.forEach(([x,y],i) => {
+    if (!i) return;
+    const [u,v] = points[i-1], l = Math.hypot(x-u,y-v);
+    box((x+u)/2,(y+v)/2,s,l+thick*.8,thick,thick,color,kind,glow,Math.atan2(y-v,x-u));
+    });
+
+  // Buildings on both sides, wall to wall.
+  for (const side of [-1,1]) for (let s=0; s<LOOP-1;) {
+    const w = LOOP-s < 24 ? LOOP-s : rnd(8,15), mid = s+w/2, front = [7,7,7.3,8,9.2][Math.floor(rnd()*5)], floors = Math.floor(rnd(3,10)), h = 4.5+3.4*floors;
+    const wall = WALLS[n++*5%7];
+    more = random(n*7919);
+    const out = (d:number,gap=0) => side*(front-gap-d/2);          // centre of something that sticks out of the wall by d
+    box(side*(front+8),h/2,mid,16,h,w-.05,wall,WALL,more(.18,.55));
+    // Ground floor: shop window, canopy, sign above the canopy.
+    const tone = pick(SHOPS), glow = more(.8,2.6), d = pick([.7,1.1,1.5]);
+    box(out(.2),1.75,mid,.2,2.9,w-1.2,tone,SHOP,glow);
+    box(out(.3),.15,mid,.3,.3,w,"#33373f");
+    box(out(.34),3.35,mid,.34,.3,w,"#2a2e36");
+    box(out(d),3.72,mid,d,.14,w-.8,"#1b1e25");
+    box(out(.25),4.35,mid,.25,.8,Math.min(w-2,6),"#ffffff",PRINT,wides());
+    // Ledges, pillars, cornice, then a bay window or balconies.
+    for (let y=4.95; y<h; y+=3.4) box(out(.22),y,mid,.22,.13,w,wall);
+    for (const e of [.25,w-.25]) box(out(.32),h/2+2.4,s+e,.32,h-4.8,.5,wall);
+    box(out(.6),h+.2,mid,1.0,.5,w+.1,wall);
+    const bay = more(2.2,3), bs = s+more(2,w-2);
+    if (more()<.6) box(out(.55),5+(h-5)/2,bs,.55,h-6,bay,wall,WALL,.5);
+    else for (let y=5; y<h-3; y+=3.4) {
+      box(out(.9),y,bs,.9,.12,3,wall);
+      box(out(.05,.85),y+.9,bs,.05,.05,3,"#23262c");
+      for (let i=0;i<13;i++) box(out(.03,.86),y+.48,bs-1.5+i*.25,.03,.85,.03,"#23262c");
+      for (const e of [-1.48,1.48]) box(out(.9),y+.9,bs+e,.9,.05,.05,"#23262c");
+    }
+    // Air conditioners and pipes.
+    for (let i=0;i<w*.8;i++) {
+      const y = 5.7+3.4*Math.floor(more(0,floors)), z = s+more(.6,w-.6);
+      box(out(.45),y,z,.45,.6,.85,"#9aa0a6");
+      box(out(.02,.45),y,z,.02,.48,.48,"#33363c");
+    }
+    for (let i=0;i<4;i++) box(out(.14),h/2+2.4,s+more(.6,w-.6),.1,h-4.8,.1,pick(["#2b2e33","#565b62"]));
+    // Signs that face the driver.
+    for (let i=0;i<3;i++) {
+      const z = s+(i+more(.2,.8))*w/3, y = pick([4.6,5.2,7.5,10]), neon = more()<.62;
+      if (neon) continue;
+      const tall = more()<.6, sign = tall?talls():wides(), bw = tall?more(.9,1.3):more(1.6,2.3), bh = tall?bw*4:bw/2, x = side*(front-.5-bw/2);
+      if (y+bh > h) continue;
+      box(x,y+bh/2,z,bw,bh,.28,"#ffffff",PRINT,sign);
+      for (const e of [.2,.8]) box(side*(front-.25),y+bh*e,z,.6,.07,.07,"#2b2e33");
+    }
+    s += w;
+  }
+  // Street lights every 30 m, left and right in turn.
+  for (let i=0;i<LOOP/30;i++) {
+    const side = i%2 ? 1 : -1, s = i*30+4;
+    box(side*5.2,3.7,s,.13,7.4,.13,"#2a2d33");
+    box(side*5.2,.5,s,.24,1,.24,"#2a2d33");
+    box(side*4.2,7.35,s,2.1,.09,.09,"#2a2d33");
+    box(side*3.5,7.3,s,.9,.07,.26,"#dfeaff");
+  }
+  // Wires and paper lanterns across the street.
+  more = random(11);
+  for (let i=0;i<34;i++) {
+    const s = i*LOOP/34+more(0,12), y = more(7.5,12), sag = more(.6,1.6), a = more(-.8,.8), c = pick(["#ff5a1a","#ff3418","#ff8a2a"]);
+    const p = Array.from({length:13},(_,k)=>[-7.2+1.2*k,y+a*(k/12-.5)-sag*4*k/12*(1-k/12)]);
+    tube(p,s,"#15171c",0,.03,PLAIN);
+    if (i%3) continue;
+    for (const [x,q] of p.slice(1,-1)) {
+      box(x,q-.32,s,.34,.42,.34,c,LIT,2.6);
+      box(x,q-.09,s,.2,.05,.2,"#15171c");
+    }
+  }
+  // Pavement: vending machines, bollards, crates.
+  more = random(13);
+  for (let i=0;i<150;i++) {
+    const side = pick([-1,1]), s = more(0,LOOP), c = pick(SHOPS), q = more(), e = more(.35,.7);
+    if (q<.25) {
+      box(side*6.45,1.1,s,.7,1.9,.95,"#c9ced6");
+      box(side*6.09,1.25,s,.03,1.3,.8,c,LIT,3);
+      box(side*6.45,1.55,s-.49,.5,.7,.02,c,LIT,2.4);
+    } else if (q<.7) box(side*5.05,.6,s,.12,.9,.12,"#3a3e46");
+    else box(side*more(5.9,6.5),.15+e/2,s,e,e,e,pick(["#4b3a2a","#2c4a5a","#5a5f66"]));
+  }
+  // Towers behind the front row.
+  more = random(17);
+  for (let i=0;i<40;i++) box((i%2?1:-1)*more(24,40),45,i*18,16,more(80,130),14,"#39404d",WALL,more(.15,.4));
+
+  // Printed signs are drawn once into one canvas: 8 tall ones on top, 16 wide ones below.
+  const paper = document.createElement("canvas"), g = paper.getContext("2d")!;
+  paper.width = paper.height = 2048;
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  [...TALL,...WIDE].forEach((text,i) => {
+    const tall = i<8, w = tall?256:512, h = tall?1024:256, [back,front] = INKS[i%8];
+    g.save();
+    g.translate(tall?i*256:(i%4)*512,tall?0:1024+Math.floor((i-8)/4)*256);
+    g.fillStyle = back;
+    g.fillRect(0,0,w,h);
+    g.strokeStyle = g.fillStyle = front;
+    g.lineWidth = 7;
+    g.strokeRect(16,16,w-32,h-32);
+    const step = (h-80)/text.length;
+    g.font = `900 ${tall?Math.min(190,step*1.05):130}px Arial`;
+    if (tall) [...text].forEach((ch,j)=>g.fillText(ch,w/2,48+step*(j+.5),190));
+    else g.fillText(text,w/2,h/2+6,w-80);
+    g.restore();
+    });
+  const prints = new T.CanvasTexture(paper);
+  prints.colorSpace = T.SRGBColorSpace;
+  prints.anisotropy = 8;
+  // The licence plate shows the version.
+  const tag = document.createElement("canvas"), ink = tag.getContext("2d")!;
+  tag.width = 512;
+  tag.height = 118;
+  ink.fillStyle = "#f4f4ee";
+  ink.fillRect(0,0,512,118);
+  ink.fillStyle = "#101216";
+  ink.font = "900 104px Arial";
+  ink.textAlign = "center";
+  ink.textBaseline = "middle";
+  ink.fillText("V 5",256,64);
+  const plate = new T.CanvasTexture(tag);
+  plate.colorSpace = T.SRGBColorSpace;
+  plate.anisotropy = 8;
+
+  const uniforms = {
+    ...shared(),
+    drive:{value:0},
+    plate:{value:plate}, roll:{value:0},
+    prints:{value:prints},
+  };
+  const material = (vertexShader:string,fragmentShader:string,rest:T.ShaderMaterialParameters={}) => new T.ShaderMaterial({uniforms,vertexShader,fragmentShader,...rest});
+  const scene = new T.Scene(), camera = new T.PerspectiveCamera(54,9/16,.1,420);
+  const add = (geometry:T.BufferGeometry,look:T.Material) => {
+    const mesh = new T.Mesh(geometry,look);
+    mesh.frustumCulled = false;
+    scene.add(mesh);
+    return mesh;
+  };
+  // One shape drawn many times; every row holds the numbers of one copy.
+  const many = (shape:T.BufferGeometry,rows:number[][],layout:[string,number][]) => {
+    const copies = new T.InstancedBufferGeometry();
+    copies.index = shape.index;
+    copies.attributes = {...shape.attributes};
+    copies.instanceCount = rows.length;
+    let from = 0;
+    for (const [name,size] of layout) {
+      const a = from;
+      copies.setAttribute(name,new T.InstancedBufferAttribute(new Float32Array(rows.flatMap(row=>row.slice(a,a+size))),size));
+      from += size;
+    }
+    return copies;
+  };
+
+  add(many(new T.BoxGeometry(),boxes,[["at",3],["size",3],["tint",3],["look",4]]),material(STREET_V,STREET_F));
+
+  // Road, kerbs and pavements: a profile pulled along the street.
+  const profile = [[-16,.15],[-4.9,.15],[-4.8,0],[4.8,0],[4.9,.15],[16,.15]];
+  const points:number[] = [];
+  const normals:number[] = [];
+  profile.slice(1).forEach(([x,y],i) => {
+    const [u,v] = profile[i];
+    points.push(u,v,20,x,y,20,x,y,-400,u,v,20,x,y,-400,u,v,-400);
+    for (let k=0;k<6;k++) normals.push((v-y)/Math.hypot(x-u,y-v),(x-u)/Math.hypot(x-u,y-v),0);
+    });
+  const ground = new T.BufferGeometry();
+  ground.setAttribute("position",new T.Float32BufferAttribute(points,3));
+  ground.setAttribute("normal",new T.Float32BufferAttribute(normals,3));
+  add(ground,material(GROUND_V,GROUND_F));
+  add(new T.BoxGeometry(700,500,700),material("varying vec3 P; void main(){P=position; gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}",SKY_F,{side:T.BackSide}));
+  const hull = new T.BoxGeometry(2.3,1.32,4.8).translate(0,.66,0);
+  add(hull,material(CAR_V,CAR_F));
+  const lens = {...NO_LENS};
+  camera.position.set(0,.92,8.7);
+  camera.lookAt(0,1.23,0);
+  return {
+    scene,camera,lens,uniforms,
+    update(f) {
+      uniforms.drive.value = f*LOOP/FRAMES;
+      uniforms.roll.value = uniforms.drive.value/.350005;
+    },
+  };
+}

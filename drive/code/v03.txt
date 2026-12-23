@@ -1,0 +1,170 @@
+import * as T from "three";
+import {NO_LENS, shared, type World} from "../rig";
+
+// The street repeats every 720 m, so the last frame flows into the first one.
+const LOOP = 720, FRAMES = 1536;
+const WALLS = ["#5f6878","#80624c","#486874","#847a6a","#4c5470","#8e6654","#3f4654"];
+
+const COMMON = /* glsl */`
+  uniform vec3 eye;
+  uniform float drive;
+`;
+const SURFACE = COMMON+/* glsl */`
+  const vec3 SUN=vec3(-.236,.772,.590);
+  const vec3 RAY=vec3(8.4,7.4,6.0), LOW=vec3(.36,.33,.30), HIGH=vec3(.46,.62,.88);
+  // The sky in direction d.
+  vec3 haze(vec3 d){
+    return mix(vec3(.80,.86,.92),vec3(.12,.31,.78),pow(max(d.y,0.),.55));
+  }
+  // How a surface answers light from l: a matt part and a highlight.
+  vec3 gloss(vec3 n,vec3 v,vec3 l,vec3 albedo,float rough,vec3 f0){
+    float a2=rough*rough*rough*rough;
+    vec3 h=normalize(l+v);
+    float nh=max(dot(n,h),0.), q=nh*nh*(a2-1.)+1.;
+    return (albedo+(f0+(1.-f0)*pow(1.-max(dot(l,h),0.),5.))*a2/(q*q)*.25)/3.1416;
+  }
+  vec3 shade(vec3 p,vec3 n,vec3 v,vec3 albedo,float rough,vec3 f0){
+    vec3 ray=RAY*max(dot(n,SUN),0.);
+    vec3 sum=albedo*mix(LOW,HIGH,n.y*.5+.5)+ray*gloss(n,v,SUN,albedo,rough,f0);
+    return sum;
+  }
+`;
+
+// Every building, lamp post, sign and window frame is one stretched copy of the same box.
+const STREET_V = /* glsl */`
+  attribute vec4 at;
+  attribute vec3 size;
+  attribute vec3 tint;
+  uniform float drive;
+  flat varying vec3 C;
+  varying vec3 P, N;
+  void main(){
+    vec3 p=position*size, n=normal;
+    p+=vec3(at.xy,-(mod(at.z-drive*at.w+60.,${LOOP}.)-60.));
+    C=tint;
+    P=p;
+    N=n;
+    gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
+  }`;
+const STREET_F = SURFACE+/* glsl */`
+  flat varying vec3 C;
+  varying vec3 P, N;
+  void main(){
+    vec3 v=normalize(eye-P), n=normalize(N), albedo=C;
+    float rough=.40, f0=.05;
+    vec3 color=shade(P,n,v,albedo,rough,vec3(f0));
+    gl_FragColor=vec4(color,1.);
+  }`;
+
+const GROUND_V = /* glsl */`
+  varying vec3 P;
+  varying vec3 N;
+  void main(){
+    P=position;
+    N=normal;
+    gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);
+  }`;
+const GROUND_F = SURFACE+/* glsl */`
+  varying vec3 P;
+  varying vec3 N;
+  void main(){
+    vec2 g=vec2(P.x,drive-P.z);
+    float walk=step(4.79,abs(P.x));
+    float line=max((1.-smoothstep(.055,.075,abs(abs(P.x)-1.6)))*step(mod(g.y,9.),3.),1.-smoothstep(.05,.07,abs(abs(P.x)-4.4)))*(1.-walk);
+    vec3 v=normalize(eye-P);
+    vec3 albedo=mix(mix(vec3(.100,.104,.112),vec3(.17,.16,.15),walk),vec3(.45),line);
+    vec3 color=shade(P,N,v,albedo,1.,vec3(0));
+    gl_FragColor=vec4(color,1.);
+  }`;
+
+export function create():World {
+  // Repeatable chance: the same seed always builds the same street.
+  const random = (seed:number) => (a=0,b=1) => a+(b-a)*((seed = seed*48271%2147483647)/2147483647);
+  const rnd = random(20), boxes:number[][] = [];
+  let n = 0;
+  const rgb = (hex:string) => new T.Color(hex).toArray() as number[];
+  // Centre x, height, distance along the street; width, height, depth.
+  const box = (x:number,y:number,s:number,w:number,h:number,d:number,color:string,ride=1) => boxes.push([x,y,s,ride,w,h,d,...rgb(color)]);
+
+  // Buildings on both sides, wall to wall.
+  for (const side of [-1,1]) for (let s=0; s<LOOP-1;) {
+    const w = LOOP-s < 24 ? LOOP-s : rnd(8,15), mid = s+w/2, front = [7,7,7.3,8,9.2][Math.floor(rnd()*5)], floors = Math.floor(rnd(3,10)), h = 4.5+3.4*floors;
+    const wall = WALLS[n++*5%7];
+    box(side*(front+8),h/2,mid,16,h,w-.05,wall);
+    s += w;
+  }
+  // The car stays where it is while the street moves.
+  box(0,.60,0,1.9,.55,4.5,"#ff7c19",0);
+  box(0,1.05,-.3,1.5,.42,2.2,"#20242c",0);
+  box(0,.80,-2.26,1.7,.07,.02,"#ff2a18",0);
+  for (const x of [-.82,.82]) for (const s of [-1.38,1.35]) box(x,.34,s,.26,.68,.68,"#15171b",0);
+
+  // The licence plate shows the version.
+  const tag = document.createElement("canvas"), ink = tag.getContext("2d")!;
+  tag.width = 512;
+  tag.height = 118;
+  ink.fillStyle = "#f4f4ee";
+  ink.fillRect(0,0,512,118);
+  ink.fillStyle = "#101216";
+  ink.font = "900 104px Arial";
+  ink.textAlign = "center";
+  ink.textBaseline = "middle";
+  ink.fillText("V 3",256,64);
+  const plate = new T.CanvasTexture(tag);
+  plate.colorSpace = T.SRGBColorSpace;
+  plate.anisotropy = 8;
+
+  const uniforms = {
+    ...shared(),
+    drive:{value:0},
+  };
+  const material = (vertexShader:string,fragmentShader:string,rest:T.ShaderMaterialParameters={}) => new T.ShaderMaterial({uniforms,vertexShader,fragmentShader,...rest});
+  const scene = new T.Scene(), camera = new T.PerspectiveCamera(54,9/16,.1,420);
+  const add = (geometry:T.BufferGeometry,look:T.Material) => {
+    const mesh = new T.Mesh(geometry,look);
+    mesh.frustumCulled = false;
+    scene.add(mesh);
+    return mesh;
+  };
+  // One shape drawn many times; every row holds the numbers of one copy.
+  const many = (shape:T.BufferGeometry,rows:number[][],layout:[string,number][]) => {
+    const copies = new T.InstancedBufferGeometry();
+    copies.index = shape.index;
+    copies.attributes = {...shape.attributes};
+    copies.instanceCount = rows.length;
+    let from = 0;
+    for (const [name,size] of layout) {
+      const a = from;
+      copies.setAttribute(name,new T.InstancedBufferAttribute(new Float32Array(rows.flatMap(row=>row.slice(a,a+size))),size));
+      from += size;
+    }
+    return copies;
+  };
+
+  add(many(new T.BoxGeometry(),boxes,[["at",4],["size",3],["tint",3]]),material(STREET_V,STREET_F));
+  add(new T.PlaneGeometry(.55,.127).translate(0,.60,2.29),new T.MeshBasicMaterial({map:plate}));
+
+  // Road, kerbs and pavements: a profile pulled along the street.
+  const profile = [[-16,.15],[-4.9,.15],[-4.8,0],[4.8,0],[4.9,.15],[16,.15]];
+  const points:number[] = [];
+  const normals:number[] = [];
+  profile.slice(1).forEach(([x,y],i) => {
+    const [u,v] = profile[i];
+    points.push(u,v,20,x,y,20,x,y,-400,u,v,20,x,y,-400,u,v,-400);
+    for (let k=0;k<6;k++) normals.push((v-y)/Math.hypot(x-u,y-v),(x-u)/Math.hypot(x-u,y-v),0);
+    });
+  const ground = new T.BufferGeometry();
+  ground.setAttribute("position",new T.Float32BufferAttribute(points,3));
+  ground.setAttribute("normal",new T.Float32BufferAttribute(normals,3));
+  add(ground,material(GROUND_V,GROUND_F));
+  add(new T.BoxGeometry(700,500,700),new T.MeshBasicMaterial({color:"#6fb0ec",side:T.BackSide}));
+  const lens = {...NO_LENS};
+  camera.position.set(0,.92,8.7);
+  camera.lookAt(0,1.23,0);
+  return {
+    scene,camera,lens,uniforms,
+    update(f) {
+      uniforms.drive.value = f*LOOP/FRAMES;
+    },
+  };
+}

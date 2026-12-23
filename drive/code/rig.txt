@@ -1,0 +1,166 @@
+import * as T from "three";
+import {FullScreenQuad} from "three/examples/jsm/postprocessing/Pass.js";
+import {UnrealBloomPass} from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
+
+/** What the camera adds to a version. Zero means the effect does not exist yet. */
+export type Lens = {shutter:number; aperture:number; focus:number; bloom:number; aberration:number; grain:number; vignette:number; exposure:number; film:number};
+export const NO_LENS:Lens = {shutter:0,aperture:0,focus:5,bloom:0,aberration:0,grain:0,vignette:0,exposure:1,film:0};
+
+/** One version of the drive. update(f) sets everything from f alone: frames render out of order. */
+export type World = {
+  scene:T.Scene; camera:T.PerspectiveCamera; lens:Lens;
+  update:(f:number)=>void;
+  uniforms?:Shared;                                  // filled by the rig before every exposure
+  mirrored?:boolean;                                 // the road wants to see the street upside down
+  prepare?:(renderer:T.WebGLRenderer)=>void;         // once per frame, after update
+};
+/** What stands between two versions; gates.ts makes it, the versions know nothing about it. side: 0 all, 1 near, -1 far. */
+export type Gate = {frames:T.Scene; update:(f:number)=>void; cut:(side:number,camera?:T.Camera,target?:T.WebGLRenderTarget)=>void};
+export type Stage = {view:World; near:World; far?:World; gate?:Gate};      // view lends its camera and lens
+export type Shared = {eye:{value:T.Vector3}; pass:{value:number}; passes:{value:number}; mirror:{value:T.Texture|null}; mirrorView:{value:T.Matrix4}; flipped:{value:number}};
+export const shared = ():Shared => ({eye:{value:new T.Vector3()},pass:{value:0},passes:{value:1},mirror:{value:null},mirrorView:{value:new T.Matrix4()},flipped:{value:0}});
+
+// Additive recurrence on the generalised golden ratio: even coverage in 4 dimensions, same every frame.
+const seq = (k:number,d:number) => (.5+(k+1)*1.1673039782614187**-(d+1))%1;
+const vertex = "varying vec2 v; void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}";
+const FLIP = new T.Matrix4().makeScale(1,-1,1);
+const MARGIN = 1.25;                                 // the mirror sees a bit more than the camera
+
+/** Averages many exposures per frame: antialiasing, motion blur, depth of field and rough reflections are one sum. */
+export class Rig {
+  readonly renderer:T.WebGLRenderer;
+  private readonly shot:T.WebGLRenderTarget;
+  private readonly sum:T.WebGLRenderTarget;
+  private readonly mirror:T.WebGLRenderTarget;
+  private readonly below = new T.PerspectiveCamera();
+  private readonly bloom:UnrealBloomPass;
+  private readonly add:FullScreenQuad;
+  private readonly grade:FullScreenQuad;
+
+  constructor(canvas:HTMLCanvasElement,readonly width:number,readonly height:number) {
+    const r = this.renderer = new T.WebGLRenderer({canvas,preserveDrawingBuffer:true,powerPreference:"high-performance"});
+    r.setPixelRatio(1);
+    r.setSize(width,height,false);
+    r.shadowMap.enabled = true;
+    r.shadowMap.type = T.PCFShadowMap;
+    r.info.autoReset = false;
+    if (!r.extensions.get("EXT_color_buffer_float") || !r.extensions.get("EXT_float_blend"))
+      throw new Error("The rig needs float render targets with blending");
+    this.shot = new T.WebGLRenderTarget(width,height,{type:T.HalfFloatType});
+    this.sum = new T.WebGLRenderTarget(width,height,{type:T.FloatType,depthBuffer:false});
+    this.mirror = new T.WebGLRenderTarget(Math.round(width*.625),Math.round(height*.625),{type:T.HalfFloatType});
+    this.bloom = new UnrealBloomPass(new T.Vector2(width,height),1,.75,0);
+    this.below.matrixAutoUpdate = this.below.matrixWorldAutoUpdate = false;
+    this.add = new FullScreenQuad(new T.ShaderMaterial({
+      uniforms:{t:{value:this.shot.texture},w:{value:1}},vertexShader:vertex,
+      fragmentShader:"uniform sampler2D t; uniform float w; varying vec2 v; void main(){gl_FragColor=vec4(clamp(texture2D(t,v).rgb,0.,60.)*w,1.);}",
+      blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneFactor,depthTest:false,depthWrite:false,
+    }));
+    this.grade = new FullScreenQuad(new T.ShaderMaterial({
+      uniforms:{t:{value:this.sum.texture},aberration:{value:0},grain:{value:0},vignette:{value:0},exposure:{value:1},film:{value:0},seed:{value:0}},vertexShader:vertex,
+      fragmentShader:`uniform sampler2D t; uniform float aberration,grain,vignette,exposure,film,seed; varying vec2 v;
+        float hash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z);}
+        void main(){
+          vec2 c=v-.5; float r2=dot(c,c);
+          vec2 s=c*r2*aberration;
+          vec3 x=vec3(texture2D(t,v-s).r,texture2D(t,v).g,texture2D(t,v+s).b);
+          x*=exposure*(1.-vignette*smoothstep(.08,.5,r2));
+          // filmic curve with crosstalk between channels: neon burns to white in its core and keeps colour around it
+          x=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777)*x;
+          x=(x*(x+.0245786)-.000090537)/(x*(.983729*x+.4329510)+.238081);
+          x=clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*x,0.,1.);
+          x=mix(12.92*x,1.055*pow(max(x,1e-5),vec3(1./2.4))-.055,step(.0031308,x));
+          // film look: more contrast and colour, cold shadows, warm lights
+          vec3 k=mix(x,x*x*(3.-2.*x),.6); float y=dot(k,vec3(.2126,.7152,.0722));
+          k=mix(vec3(y),k,1.22)+mix(vec3(-.012,.004,.022),vec3(.020,.004,-.020),smoothstep(.05,.6,y))*smoothstep(0.,.08,y);
+          x=mix(x,clamp(k,0.,1.),film);
+          float g=hash(gl_FragCoord.xy+seed*vec2(37.,17.))+hash(gl_FragCoord.yx+seed*vec2(11.,53.))-1.;
+          gl_FragColor=vec4(x+g*max(grain,1./255.),1.);
+        }`,depthTest:false,depthWrite:false,
+    }));
+  }
+
+  /** One world, or a stage: two versions at once with a gate between them. */
+  render(show:World|((f:number)=>Stage),f:number,samples:number) {
+    const r = this.renderer, x = new T.Vector3(), y = new T.Vector3(), z = new T.Vector3(), home = new T.Vector3();
+    const {view,near,far,gate}:Stage = typeof show==="function" ? show(f) : {view:show,near:show};
+    const worlds = far ? [far,near] : [near], c = view.camera, lens = view.lens;
+    r.info.reset();
+    gate?.cut(0);
+    c.updateMatrixWorld(true);
+    for (const world of worlds) {
+      const u = world.uniforms;
+      world.update(f);
+      c.updateMatrixWorld(true);
+      if (u) {u.pass.value = 0; u.flipped.value = 0; u.eye.value.setFromMatrixPosition(c.matrixWorld);}
+      r.autoClear = true;
+      world.prepare?.(r);
+      if (u) u.passes.value = samples;
+    }
+    r.setRenderTarget(this.sum);
+    r.setClearColor(0,0);
+    r.clear();
+    for (let k=0;k<samples;k++) {
+      const t = f+lens.shutter*((k+.5)/samples-.5);
+      for (const world of worlds) world.update(t);
+      gate?.update(t);
+      // Lens: move the eye on the aperture disc and shear the frustum so the focal plane stays put.
+      const a = seq(k,2)*Math.PI*2, q = lens.aperture*Math.sqrt(seq(k,3)), dx = q*Math.cos(a), dy = q*Math.sin(a);
+      c.updateMatrixWorld(true);
+      c.matrixWorld.extractBasis(x,y,z);
+      home.copy(c.position);
+      c.position.addScaledVector(x,dx).addScaledVector(y,dy);
+      c.updateMatrixWorld(true);
+      c.updateProjectionMatrix();
+      const e = c.projectionMatrix.elements;
+      e[8] += -e[0]*dx/lens.focus+(seq(k,0)-.5)*2.4/this.width;
+      e[9] += -e[5]*dy/lens.focus+(seq(k,1)-.5)*2.4/this.height;
+      c.projectionMatrixInverse.copy(c.projectionMatrix).invert();
+      if (worlds.some(world=>world.mirrored)) {
+        // The same picture from under the road. Flipping both the world and the image keeps triangles facing the right way.
+        const b = this.below;
+        b.matrixWorld.multiplyMatrices(FLIP,c.matrixWorld).multiply(FLIP);
+        b.matrixWorldInverse.copy(b.matrixWorld).invert();
+        b.projectionMatrix.multiplyMatrices(FLIP,c.projectionMatrix).multiply(FLIP);
+        for (const i of [0,4,8,12,1,5,9,13]) b.projectionMatrix.elements[i] /= MARGIN;
+        b.projectionMatrixInverse.copy(b.projectionMatrix).invert();
+        this.draw(this.mirror,b,worlds,k,true,gate);
+      }
+      this.draw(this.shot,c,worlds,k,false,gate);
+      c.position.copy(home);
+      r.setRenderTarget(this.sum);
+      r.autoClear = false;
+      (this.add.material as T.ShaderMaterial).uniforms.w.value = 1/samples;
+      this.add.render(r);
+    }
+    if (lens.bloom) {
+      this.bloom.strength = lens.bloom;
+      this.bloom.render(r,this.shot,this.sum,0,false);
+    }
+    const g = (this.grade.material as T.ShaderMaterial).uniforms;
+    g.aberration.value = lens.aberration; g.grain.value = lens.grain; g.vignette.value = lens.vignette; g.exposure.value = lens.exposure; g.film.value = lens.film; g.seed.value = Math.round(f)%240;
+    r.setRenderTarget(null);
+    this.grade.render(r);
+  }
+
+  /** The far world goes first, so that rain in front of the gate falls over it. */
+  private draw(target:T.WebGLRenderTarget,camera:T.PerspectiveCamera,worlds:World[],pass:number,flipped:boolean,gate?:Gate) {
+    const r = this.renderer;
+    r.setRenderTarget(target);
+    r.autoClear = true;
+    worlds.forEach((world,i) => {
+      const u = world.uniforms;
+      gate?.cut(worlds.length<2 ? 0 : i ? 1 : -1,camera,target);
+      if (u) {
+        u.pass.value = pass;
+        u.flipped.value = flipped ? 1 : 0;
+        u.eye.value.setFromMatrixPosition(camera.matrixWorld);
+        u.mirror.value = flipped ? null : this.mirror.texture;
+        u.mirrorView.value.multiplyMatrices(this.below.projectionMatrix,this.below.matrixWorldInverse);
+      }
+      r.render(world.scene,camera);
+      r.autoClear = false;
+      if (!i && gate) r.render(gate.frames,camera);
+    });
+  }
+}

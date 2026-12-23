@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="canonical" href="https://forkedstackhq.github.io/drive/" />
+    <title>One night drive, 20 versions of the code · ForkedStack</title>
+    <meta name="description" content="Move a slider from 99 to 853 lines of code and watch grey boxes turn into a neon city. The full code of all 20 versions is here to read and copy." />
+    <meta name="theme-color" content="#0b0d12" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="ForkedStack" />
+    <meta property="og:title" content="This city is 853 lines of code" />
+    <meta property="og:description" content="One night drive in 20 versions, with the code of every one." />
+    <meta property="og:url" content="https://forkedstackhq.github.io/drive/" />
+    <meta property="og:image" content="https://forkedstackhq.github.io/drive/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="An orange car drives through a neon city in the rain." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      try {
+        if (localStorage.getItem("forkedstack-theme") === "light") {
+          document.documentElement.dataset.theme = "light";
+          document.querySelector('meta[name="theme-color"]').content = "#f4f3ef";
+        }
+      } catch {}
+    </script>
+    <link rel="preload" href="../fonts/space-grotesk-700.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg?v=9" />
+    <link rel="stylesheet" href="../styles.css?v=10" />
+    <style>
+      .intro { padding: 28px 0 22px; }
+      .intro h1 { font-size: clamp(32px, 4.6vw, 56px); line-height: 1.05; letter-spacing: -0.04em; }
+      .intro p { max-width: 58ch; margin-top: 10px; color: var(--ink-2); font-size: 16px; }
+      .viewer { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 28px; align-items: start; }
+      .viewer > * { min-width: 0; }
+      .shot { display: block; width: 100%; height: clamp(300px, 100svh - 325px, 675px); border-radius: var(--r-zone); object-fit: cover; object-position: 50% 60%; background: var(--well); }
+      .slide { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+      .slide input { flex: 1; min-width: 0; height: 44px; margin: 0; accent-color: var(--accent); cursor: pointer; touch-action: pan-y; }
+      .slide .key { min-width: 44px; padding: 0; }
+      .slide .key:disabled { opacity: 0.4; cursor: default; }
+      .what h2 { font-size: clamp(26px, 3vw, 36px); line-height: 1.1; letter-spacing: -0.03em; }
+      .what h2 span { color: var(--ink-3); }
+      .count { margin-top: 6px; color: var(--ink); font: 700 15px/1.5 var(--mono); font-variant-numeric: tabular-nums; }
+      .count span { color: var(--ink-2); font-weight: 500; }
+      .adds { min-height: 3.1em; margin-top: 6px; color: var(--ink-2); }
+      .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 0 10px; }
+      .only { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; margin-right: auto; font-weight: 600; cursor: pointer; }
+      .only input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+      .code { color-scheme: dark; height: clamp(320px, 100svh - 390px, 620px); margin: 0; padding: 10px 0; overflow: auto; border-radius: var(--r-zone); background: #090b0f; color: #c9d0dc; font: 500 12.5px/1.6 var(--mono); font-variant-ligatures: none; tab-size: 2; overscroll-behavior-x: contain; }
+      .code code { display: block; width: max-content; min-width: 100%; font: inherit; }
+      .row { display: block; min-height: 1.6em; padding-right: 20px; white-space: pre; }
+      .row::before { content: attr(data-n) "  "; display: inline-block; width: 6ch; margin-right: 1ch; padding-left: 1ch; color: #7d8697; text-align: right; }
+      .row.new { background: rgba(255, 77, 0, 0.17); color: #fff; box-shadow: inset 3px 0 #ff4d00; }
+      .row.new::before { content: attr(data-n) " +"; color: #ff8a57; }
+      .fresh .row:not(.new) { display: none; }
+      .notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 28px 40px; margin-top: 56px; }
+      .notes h2 { font-size: 21px; letter-spacing: -0.02em; }
+      .notes p { margin-top: 10px; color: var(--ink-2); }
+      .notes pre { margin: 12px 0 0; padding: 14px 16px; overflow-x: auto; border-radius: var(--r-key); background: #090b0f; color: #f5f6f8; font: 500 12.5px/1.6 var(--mono); }
+      .notes a { text-underline-offset: 3px; }
+      @media (max-width: 860px) {
+        .intro { padding: 18px 0 16px; }
+        .viewer { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+        .shot { height: clamp(260px, 100svh - 390px, 620px); }
+        .code { height: 70svh; }
+        .only { flex-basis: 100%; }
+      }
+    </style>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" /></symbol>
+      <symbol id="moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /></symbol>
+      <symbol id="copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></symbol>
+      <symbol id="share" viewBox="0 0 24 24"><path d="M12 2v13" /><path d="m16 6-4-4-4 4" /><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" /></symbol>
+      <symbol id="left" viewBox="0 0 24 24"><path d="M19 12H5" /><path d="m12 19-7-7 7-7" /></symbol>
+      <symbol id="right" viewBox="0 0 24 24"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></symbol>
+    </svg>
+    <a class="skip-link" href="#version">Skip to the slider</a>
+
+    <header class="dock">
+      <nav class="dock-pill" aria-label="Main">
+        <a class="brand" href="../"><i class="status-dot" aria-hidden="true"></i>ForkedStack</a>
+        <div class="views">
+          <a href="../">Tools</a>
+          <a href="../?view=episodes">Episodes</a>
+        </div>
+        <span class="dock-sep" aria-hidden="true"></span>
+        <button class="icon-key" type="button" id="theme-toggle">
+          <svg class="i to-dark" aria-hidden="true"><use href="#moon" /></svg>
+          <svg class="i to-light" aria-hidden="true"><use href="#sun" /></svg>
+        </button>
+      </nav>
+    </header>
+
+    <main class="wrap">
+      <div class="intro">
+        <h1>One night drive, 20 versions</h1>
+        <p>Version 1 is 99 lines of code and looks like grey boxes. Version 20 is 853. Which one would you stop at?</p>
+      </div>
+
+      <div class="viewer">
+        <div>
+          <img class="shot" id="shot" src="img/v20.webp" width="720" height="1280" alt="" />
+          <div class="slide">
+            <button class="key" type="button" id="prev" aria-label="Previous version"><svg class="i" aria-hidden="true"><use href="#left" /></svg></button>
+            <input type="range" id="version" min="1" max="20" value="20" aria-label="Version" />
+            <button class="key" type="button" id="next" aria-label="Next version"><svg class="i" aria-hidden="true"><use href="#right" /></svg></button>
+          </div>
+        </div>
+        <section class="what" aria-label="The selected version">
+          <h2 id="name"></h2>
+          <p class="count" id="count"></p>
+          <p class="adds" id="adds"></p>
+          <div class="bar">
+            <label class="only" id="only-label"><input type="checkbox" id="only" />Only new or changed lines</label>
+            <button class="key" type="button" id="copy-link"><svg class="i" aria-hidden="true"><use href="#share" /></svg><span>Copy link</span></button>
+            <button class="key key--primary" type="button" id="copy-code"><svg class="i" aria-hidden="true"><use href="#copy" /></svg><span>Copy code</span></button>
+          </div>
+          <pre class="code" id="code" tabindex="0" role="region" aria-label="Code of this version"><code></code></pre>
+          <noscript><p>The slider needs JavaScript. The code does not: <a href="code/v01.txt">version 1</a>, <a href="code/v20.txt">version 20</a>.</p></noscript>
+        </section>
+      </div>
+
+      <section class="notes" aria-label="About the code">
+        <div>
+          <h2>What the number counts</h2>
+          <p>Lines of code in that version’s own file, with one statement per line. Empty lines and comments are not counted, so they have no number above.</p>
+          <p>It leaves out the three.js library and the code all versions share: <a href="code/rig.txt">rig.ts</a> renders the picture and adds glow, motion blur and the film look, and <a href="code/gates.txt">gates.ts</a> draws the gates in the video. Counted the same way, that is another 355 lines (276 as written).</p>
+        </div>
+        <div>
+          <h2>How it was made</h2>
+          <p>Claude Opus 5.6 coded it with three.js. Version 20 came first and was then cut into 20 files, so the steps show what each part adds, not the order it was written in.</p>
+          <p>There are no 3D models and no image files in the scene. The flat signs use an ordinary font. Every picture above is the same moment of the drive, rendered from the file you see next to it.</p>
+        </div>
+        <div>
+          <h2>Run it yourself</h2>
+          <p>Save the shared file as rig.ts and a version as versions/v20.ts, then install three.js (made with 0.178).</p>
+          <pre tabindex="0" role="region" aria-label="Example"><code>import {Rig} from "./rig";
+import {create} from "./versions/v20";
+
+const rig = new Rig(canvas, 1080, 1920);
+rig.render(create(), 1420, 64);</code></pre>
+          <p>1420 is the frame, from 0 to 1535. 64 is how many exposures make one picture; fewer are faster and grainier.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer wrap">
+      <div class="footer-links">
+        <a href="../">All tools</a>
+        <a href="../?view=episodes">Episodes</a>
+        <a href="../privacy.html">Privacy</a>
+      </div>
+      <p>&copy; 2026 ForkedStack</p>
+    </footer>
+    <p class="sr-only" id="announce" role="status"></p>
+
+    <script src="data.js"></script>
+    <script>
+      (() => {
+        "use strict";
+        const $ = (id) => document.getElementById(id);
+        const versions = window.DRIVE;
+        const adds = [
+          "Flat grey shapes. Every building is a stretched copy of the same one.",
+          "Paint for the sky, the walls, the road and the car.",
+          "The shapes get depth, and a sun that lights one side of them.",
+          "The car becomes a curved shell, described by a formula instead of a model file.",
+          "Windows, balconies, shop fronts, signs, paper lanterns and a skyline.",
+          "Buildings block the sun, and the road gets darker under the car.",
+          "The sun goes down. Behind the windows there are now lit rooms, shops and bars.",
+          "Every lamp, window and sign lights what is near it. The car gets headlights.",
+          "The air catches the light, and the far end of the street fades.",
+          "Grit, cracks, patches and worn paint on the road, stains on the walls.",
+          "The asphalt gets darker and mirrors the street.",
+          "Thin streaks of rain fall around the camera.",
+          "Letters bent from glowing tubes, and screens on the walls.",
+          "One more line. It switches on the glow in the shared code.",
+          "Metallic paint under a clear coat, with beads of water. It mirrors the street.",
+          "Slower cars in the right lane, oncoming cars with headlights on the left.",
+          "The rear wheels throw up mist, and puddles gather in the wheel tracks.",
+          "Two more lines. The shared code now spreads its 64 exposures over a moment of driving.",
+          "Film colors, a little grain, darker corners and a soft background.",
+          "The camera leaves its place behind the car and swings out to the left.",
+        ];
+        const pad = (v) => String(v).padStart(2, "0");
+        const source = (v) => `code/v${pad(v)}.txt`;
+        const files = new Map(); // version -> promise of its code
+        let now = 0;
+
+        const load = (v) => {
+          if (!files.has(v))
+            files.set(v, fetch(source(v)).then((r) => {
+              if (!r.ok) throw new Error(r.status);
+              return r.text();
+            }).catch((error) => {
+              files.delete(v); // the next try may work
+              throw error;
+            }));
+          return files.get(v);
+        };
+
+        function paint(text, v) {
+          const fresh = new Set(versions[v - 1].fresh.flatMap(([from, many]) => Array.from({ length: many }, (_, i) => from + i)));
+          const code = document.createElement("code");
+          let n = 0;
+          text.replace(/\n$/, "").split("\n").forEach((line, i) => {
+            const row = document.createElement("span");
+            const counts = line.trim() && !/^\s*(\/\/|\/\*.*\*\/\s*$)/.test(line); // the rule of tools/boom3d_009_split.mjs
+            row.className = fresh.has(i + 1) ? "row new" : "row";
+            row.dataset.n = counts ? ++n : "";
+            row.textContent = line + "\n";
+            code.append(row);
+          });
+          $("code").replaceChildren(code);
+          $("code").scrollTo(0, 0);
+        }
+
+        async function show(v) {
+          if (v === now) return;
+          now = v;
+          const { label, lines } = versions[v - 1];
+          const more = v > 1 ? lines - versions[v - 2].lines : 0;
+          $("version").value = v;
+          $("version").setAttribute("aria-valuetext", `${v}, ${label}, ${lines} lines of code`);
+          $("shot").src = `img/v${pad(v)}.webp`;
+          $("shot").alt = `Version ${v}, ${label}. ${adds[v - 1]}`;
+          $("name").innerHTML = `<span>${pad(v)}</span> ${label}`;
+          $("count").innerHTML = `${lines} lines of code${more ? `<span>, ${more} more than version ${v - 1}</span>` : ""}`;
+          $("adds").textContent = adds[v - 1];
+          $("prev").disabled = v === 1;
+          $("next").disabled = v === 20;
+          $("only-label").hidden = v === 1; // nothing to compare the first one with
+          $("code").classList.toggle("fresh", v > 1 && $("only").checked);
+          try {
+            const text = await load(v);
+            if (v === now) paint(text, v);
+          } catch {
+            if (v !== now) return;
+            const a = Object.assign(document.createElement("a"), { href: source(v), textContent: "Open the file" });
+            a.style.color = "inherit";
+            const row = Object.assign(document.createElement("span"), { className: "row new", textContent: "The code did not load. " });
+            row.append(a);
+            $("code").replaceChildren(row);
+          }
+        }
+
+        const go = (v) => {
+          v = Math.min(20, Math.max(1, v));
+          show(v);
+          history.replaceState(null, "", `#v${v}`);
+        };
+        const fromUrl = () => {
+          const v = Number(location.hash.match(/^#v(\d{1,2})$/)?.[1]);
+          return v >= 1 && v <= 20 ? v : 0;
+        };
+
+        async function copy(button, get) {
+          const label = button.querySelector("span");
+          const old = (button.dataset.label ??= label.textContent);
+          let done = "Copied";
+          try {
+            await navigator.clipboard.writeText(await get());
+          } catch {
+            done = "Not copied";
+          }
+          label.textContent = $("announce").textContent = done;
+          clearTimeout(button.timer);
+          button.timer = setTimeout(() => {
+            label.textContent = old;
+            $("announce").textContent = "";
+          }, 1800);
+        }
+
+        $("version").addEventListener("input", (event) => go(Number(event.target.value)));
+        $("prev").addEventListener("click", () => go(now - 1));
+        $("next").addEventListener("click", () => go(now + 1));
+        $("only").addEventListener("change", (event) => {
+          $("code").classList.toggle("fresh", event.target.checked);
+          $("code").scrollTo(0, 0);
+        });
+        $("copy-code").addEventListener("click", (event) => copy(event.currentTarget, () => load(now)));
+        $("copy-link").addEventListener("click", (event) => copy(event.currentTarget, () => `${location.origin}${location.pathname}#v${now}`));
+        addEventListener("hashchange", () => fromUrl() && show(fromUrl()));
+
+        const root = document.documentElement;
+        const nameToggle = () => $("theme-toggle").setAttribute("aria-label", `Switch to ${root.dataset.theme === "light" ? "dark" : "light"} theme`);
+        $("theme-toggle").addEventListener("click", () => {
+          const theme = root.dataset.theme === "light" ? "dark" : "light";
+          root.dataset.theme = theme;
+          document.querySelector('meta[name="theme-color"]').content = theme === "light" ? "#f4f3ef" : "#0b0d12";
+          try {
+            localStorage.setItem("forkedstack-theme", theme);
+          } catch {}
+          nameToggle();
+        });
+
+        nameToggle();
+        show(fromUrl() || 20);
+        // All pictures together are 1.2 MB; having them ready keeps the slider from flickering.
+        addEventListener("load", () => {
+          if (!navigator.connection?.saveData) versions.forEach((_, i) => (new Image().src = `img/v${pad(i + 1)}.webp`));
+        });
+      })();
+    </script>
+  </body>
+</html>

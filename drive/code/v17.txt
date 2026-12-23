@@ -1,0 +1,901 @@
+import * as T from "three";
+import {NO_LENS, shared, type World} from "../rig";
+
+// The street repeats every 720 m, so the last frame flows into the first one.
+const LOOP = 720, FRAMES = 1536;
+const CELL = 12, CELLS = LOOP/CELL, LIGHTS = 12;
+const PLAIN = 0, WALL = 1, SHOP = 2, LIT = 3, PRINT = 4;
+const SCREEN = 5;
+const WALLS = ["#5f6878","#80624c","#486874","#847a6a","#4c5470","#8e6654","#3f4654"];
+const SHOPS = ["#ffcf90","#d8eeff","#ffa75a","#b5e2ff","#ffe0b8","#ff8fb4","#9dffe0"];
+const TALL = ["HOTEL 404","SUDO SUSHI","NULL BAR","RAMEN","KARAOKE","CACHE ONLY","NaN BREAD","24H"];
+const WIDE = ["BYTE BURGER","LOOP CLUB","OPEN 24/7","PIXEL HOTEL","STACK DINER","TEA HOUSE","NOODLE.JS","ROOT SPA","ARCADE","BIT COFFEE","VINYL","LATE PIZZA","EXIT 0","TAXI","BOOKS","PHO"];
+const INKS = [["#f7f3ea","#d21f26"],["#d5162c","#fff4e0"],["#0b3fd6","#ffffff"],["#ffc21a","#17120a"],["#0c0d12","#ff5a14"],["#e9eef6","#101624"],["#0a7d5a","#f6fff4"],["#ff2f7b","#fffaf5"]];
+const NEON = ["#ff1f5a","#10d8ff","#ff5a08","#8a4dff","#18ffa0","#ff2018","#ffb82a","#3a66ff","#ff2bd0"];
+const WORDS = ["HOTEL","RAMEN","BAR","SUSHI","ARCADE","ROOT","NOODLES","KARAOKE","PIXEL","BYTES","LOOP","TEA","DINER","CACHE","VINYL","PIZZA","MOTEL","STUDIO"];
+// Single-stroke letters: "xy" points on a 3 x 5 grid, strokes separated by commas.
+const FONT:Record<string,string> = {
+  A:"00 03 14 23 20,02 22",B:"02 12 23 14 04 00 10 21 12",C:"23 14 03 01 10 21",D:"00 04 14 23 21 10 00",E:"24 04 00 20,02 12",
+  F:"24 04 00,02 12",G:"23 14 03 01 10 21 22 12",H:"00 04,20 24,02 22",I:"10 14",J:"24 21 10 01",K:"00 04,24 02 20",L:"04 00 20",
+  M:"00 04 12 24 20",N:"00 04 20 24",O:"10 01 03 14 23 21 10",P:"00 04 14 23 12 02",Q:"10 01 03 14 23 21 10,11 20",R:"00 04 14 23 12 02,12 20",
+  S:"23 14 03 21 10 01",T:"04 24,14 10",U:"04 01 10 21 24",V:"04 10 24",W:"04 00 12 20 24",X:"04 20,24 00",Y:"04 12 24,12 10",Z:"04 24 00 20",
+};
+
+const COMMON = /* glsl */`
+  uniform vec3 eye;
+  uniform float drive;
+  uniform float pass, passes;
+  uniform sampler2D lamps;
+  uniform float flipped;
+  uniform float time;
+  const float LOOP=${LOOP}.;
+  const float THICK=.008;
+  float rnd(vec3 p){
+    uvec3 q=uvec3(ivec3(floor(p)))*uvec3(1597334673u,3812015801u,2798796415u);
+    return float((q.x^q.y^q.z)*1597334673u)/4294967295.;
+  }
+  // Light k of a 12 m stretch of the street, relative to p. w = squared size of the source.
+  vec4 lamp(int row,int k,vec3 p){
+    vec4 a=texelFetch(lamps,ivec2(2*k,row),0);
+    return vec4(a.xy-p.xy,-(mod(a.z-(drive-p.z)+LOOP*.5,LOOP)-LOOP*.5),a.w);
+  }
+  vec3 shine(int row,int k){
+    return texelFetch(lamps,ivec2(2*k+1,row),0).rgb;
+  }
+  int stretch(float s){
+    return int(mod(floor(s/${CELL}.),${CELLS}.));
+  }
+  // Our own headlights at p, before the surface or the rain scatters them.
+  vec3 beam(vec3 p){
+    vec3 sum=vec3(0);
+    if(p.z>-2.4) return sum;
+    for(float i=-1.;i<2.;i+=2.){
+      vec3 r=p-vec3(i*.66,.60,-2.2);
+      vec2 a=r.xy/-r.z+vec2(0.,.03);
+      sum+=vec3(.86,.94,1.)*exp(-dot(a*a,vec2(9.,34.)))/(dot(r,r)+1.);
+    }
+    return sum;
+  }
+  // Every 45 m a car comes towards us on the left: its headlights at p, and in w how far p is from it.
+  vec4 oncoming(vec3 p){
+    float run=drive*1.5-p.z-30., s=mod(run+22.5,45.)-22.5;
+    if(abs(mod(run-s+30.,LOOP*.5)-322.5)<30.) return vec4(0.,0.,0.,22.5);                    // no car where the camera swings out
+    return vec4(beam(vec3(p.x+3.2,p.y,s)),s);
+  }
+`;
+const SURFACE = COMMON+/* glsl */`
+  const vec3 SUN=vec3(-.236,.772,.590);
+  const vec3 RAY=vec3(.060,.095,.18), LOW=vec3(.045,.020,.040), HIGH=vec3(.014,.034,.070);
+  // The sky in direction d.
+  vec3 haze(vec3 d){
+    float up=abs(d.y);
+    return mix(vec3(.006,.021,.036),vec3(.0008,.002,.007),smoothstep(0.,.5,up))+(vec3(.110,.042,.050)*exp(-up*11.)+vec3(.010,.030,.058)*exp(-up*3.5))*exp(-d.x*d.x*9.)*step(d.z,0.);
+  }
+  vec2 dice(float k){
+    return fract(vec2(rnd(vec3(gl_FragCoord.xy,3.)),rnd(vec3(gl_FragCoord.yx,5.)))+(pass*4.+k)*vec2(.7548776662,.5698402910));
+  }
+  float noise(vec2 p,float period){
+    vec2 i=floor(p), f=p-i;
+    f=f*f*(3.-2.*f);
+    vec2 y=mod(vec2(i.y,i.y+1.),period);
+    return mix(mix(rnd(vec3(i.x,y.x,7.)),rnd(vec3(i.x+1.,y.x,7.)),f.x),mix(rnd(vec3(i.x,y.y,7.)),rnd(vec3(i.x+1.,y.y,7.)),f.x),f.y);
+  }
+  // Can the sun see p? One random look per exposure; many of them make a soft edge.
+  uniform sampler2D shadow;
+  uniform mat4 sunView;
+  float lit(vec3 p){
+    vec4 q=sunView*vec4(p,1.);
+    vec3 u=q.xyz/q.w*.5+.5;
+    u.xy+=(dice(7.)-.5)*vec2(.0060,.0015);
+    return max(abs(u.x-.5),abs(u.y-.5))>.5?1.:step(u.z-.0004,texture(shadow,u.xy).r);
+  }
+  // How a surface answers light from l: a matt part and a highlight.
+  vec3 gloss(vec3 n,vec3 v,vec3 l,vec3 albedo,float rough,vec3 f0){
+    float a2=rough*rough*rough*rough;
+    vec3 h=normalize(l+v);
+    float nh=max(dot(n,h),0.), q=nh*nh*(a2-1.)+1.;
+    return (albedo+(f0+(1.-f0)*pow(1.-max(dot(l,h),0.),5.))*a2/(q*q)*.25)/3.1416;
+  }
+  vec3 shade(vec3 p,vec3 n,vec3 v,vec3 albedo,float rough,vec3 f0){
+    vec3 ray=RAY*max(dot(n,SUN),0.);
+    ray*=lit(p+n*.15);
+    vec3 sum=albedo*mix(LOW,HIGH,n.y*.5+.5)+ray*gloss(n,v,SUN,albedo,rough,f0);
+    // Every lamp, window and sign within 12 m.
+    for(int j=-1;j<2;j++){
+      int row=stretch(drive-p.z+float(j)*${CELL}.);
+      for(int k=0;k<${LIGHTS};k++){
+        vec4 o=lamp(row,k,p);
+        float d2=dot(o.xyz,o.xyz);
+        vec3 l=o.xyz*inversesqrt(d2);
+        sum+=shine(row,k)*max(dot(n,l)*.85+.15,0.)*smoothstep(12.,6.,abs(o.z))/(d2+o.w)*gloss(n,v,l,albedo,rough,f0);
+      }
+    }
+    return sum;
+  }
+  // Haze between the eye and p. Each exposure adds the glow of a few stretches; together they cover 288 m evenly.
+  vec3 air(vec3 color,vec3 p){
+    vec3 d=p-eye, glow=vec3(0);
+    float far=length(d);
+    d/=far;
+    float groups=max(3.,ceil(24./passes));
+    for(float j=0.;j<groups;j++){
+      int row=stretch(drive-eye.z+(mod(pass*groups+j,24.)-1.)*${CELL}.);
+      for(int k=0;k<${LIGHTS};k++){
+        vec4 o=lamp(row,k,eye);
+        float t=dot(o.xyz,d), h=sqrt(max(dot(o.xyz,o.xyz)-t*t,0.)+o.w);
+        glow+=shine(row,k)*(atan((far-t)/h)+atan(t/h))/h*exp(-THICK*1.5*clamp(t,0.,far));
+      }
+    }
+    glow*=24./groups*THICK*.045;
+    if(d.z<-.05) for(float j=0.;j<4.;j++){
+      float u=(j+dice(9.).x)*.25, t=(-2.5-60.*u*u-eye.z)/d.z;
+      if(t>0.&&t<far) {
+        vec3 e=eye+d*t, b=beam(e);
+        b+=oncoming(e).rgb;
+        glow+=b*u*30./-d.z*exp(-THICK*t)*.40;
+      }
+    }
+    float clear=exp(-THICK*far);
+    return color*clear+haze(d)*(1.-clear)+glow;
+  }
+`;
+
+// Every building, lamp post, sign and window frame is one stretched copy of the same box.
+const STREET_V = /* glsl */`
+  attribute vec3 at;
+  attribute vec3 size;
+  attribute vec3 tint;
+  attribute vec4 look;
+  uniform float drive;
+  flat varying vec3 C;
+  varying vec3 P, N;
+  varying vec3 Q;
+  flat varying vec3 S;
+  flat varying vec4 K;
+  void main(){
+    vec3 p=position*size, n=normal;
+    Q=p;
+    S=size;
+    K=look;
+    float c=cos(look.z), s=sin(look.z);
+    mat3 turn=mat3(c,s,0.,-s,c,0.,0.,0.,1.);
+    p=turn*p;
+    n=turn*n;
+    p+=vec3(at.xy,-(mod(at.z-drive+60.,${LOOP}.)-60.));
+    C=tint;
+    P=p;
+    N=n;
+    gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
+  }`;
+const STREET_F = SURFACE+/* glsl */`
+  flat varying vec3 C;
+  varying vec3 P, N;
+  varying vec3 Q;
+  flat varying vec3 S;
+  flat varying vec4 K;
+  uniform sampler2D prints;
+  void main(){
+    if(flipped>.5&&P.y<.03) discard;
+    vec3 v=normalize(eye-P), n=normalize(N), albedo=C;
+    float rough=.40, f0=.05;
+    vec3 glow=vec3(0);
+    int kind=int(K.x+.5);
+    bool street=abs(n.x)>.5;
+    vec3 along=street?vec3(0,0,1):vec3(1,0,0);
+    float wide=dot(S,along), across=dot(Q,along)*(n.x>.5?-1.:1.);
+    if(kind==${LIT}){
+      float core=1.-abs(Q.y)/S.y*2.;
+      glow=(C+.10*smoothstep(.2,1.,core))*K.y*(.35+.65*core);
+      albedo=vec3(0);
+    }
+    if(kind==${PRINT}){
+      vec2 uv=vec2(across/wide,Q.y/S.y)+.5, rim=(.5-abs(uv-.5))*vec2(wide,S.y);
+      float i=K.y;
+      vec2 cell=i<8.?vec2((i+uv.x)/8.,.5+uv.y*.5):vec2((mod(i,4.)+uv.x)/4.,.5-(floor((i-8.)/4.)+1.-uv.y)/8.);
+      vec3 ink=abs(n.y)<.5&&wide>.3?texture(prints,cell).rgb*smoothstep(.03,.05,min(rim.x,rim.y)):vec3(0);
+      albedo=vec3(.03);
+      glow=ink*(1.05+.35*sin(uv.y*S.y*5.));
+    }
+    if(kind==${SCREEN}){
+      albedo=vec3(.02);
+      if(n.z>.5){
+        vec2 g=Q.xy*14., w=floor(g)/14., f=fract(g)-.5;
+        float t=drive*.2094395;
+        vec3 wave=.5+.5*cos(w.x*1.1+vec3(0.,1.7,3.6)+sin(w.y*.9+t)+K.w*20.+t);
+        float bars=step(.5,fract(w.y*.35+w.x*.22-drive*.1));
+        glow=mix(wave*wave*wave,C,bars*.75)*3.*smoothstep(.5,.2,max(abs(f.x),abs(f.y)));
+      }
+    }
+    if((kind==${WALL}||kind==${SHOP})&&abs(n.y)<.5){
+      bool shop=kind==${SHOP};
+      float style=floor(K.w*3.);
+      vec3 room=shop?vec3(wide/max(1.,round(wide/2.4)),S.y,4.):vec3(wide/max(1.,round(wide/(1.5+K.w))),3.4,3.5);
+      vec2 g=vec2(across+wide*.5,shop?Q.y+S.y*.5:P.y-4.5)/room.xy, id=floor(g), f=g-id;
+      vec2 pane=shop?vec2(.482,.42):style<1.?vec2(.30,.34):style<2.?vec2(.49,.27):vec2(.40,.38), edge=(pane-abs(f-.5))*room.xy;
+      if(min(edge.x,edge.y)>0.&&(shop||g.y>0.)){
+        albedo=vec3(.03);
+        rough=.10;
+        f0=.08;
+        // Look through the glass into a box-shaped room.
+        vec3 d=vec3(dot(-v,along)*(n.x>.5?-1.:1.),-v.y,dot(v,n)), o=vec3(f*room.xy,0.), t=(step(0.,d)*room-o)/d;
+        float k=min(t.x,min(t.y,t.z));
+        vec3 h=o+d*k;
+        float q=rnd(vec3(id,K.w*997.)), w=rnd(vec3(id.yx,K.w*991.)), block=rnd(vec3(floor(id.x/3.),id.y,K.w*983.));
+        vec3 bulb=h-vec3(room.xy*vec2(.5,.94),1.0);
+        float fall=1.5/(.35+dot(bulb,bulb)*.8);
+        if(shop){
+          float sort=fract(K.w*17.), shelf=fract(h.y*2.4), row=floor(h.y*2.4), deep=t.x<t.z?h.z:h.x;
+          bool top=t.y<min(t.x,t.z);
+          if(sort<.30){          // goods on shelves
+            float item=rnd(vec3(floor(deep*9.),row,id.x+K.w*50.)), hue=rnd(vec3(floor(deep*3.),row,3.));
+            vec3 goods=mix(C,.5+.5*cos(6.28*(hue+vec3(0.,.33,.67))),.35)*step(shelf,.25+.6*item)*(.15+.6*item);
+            glow=(top?C*(d.y>0.?1.6*step(.75,fract(h.z*1.3))+.25:.12):mix(C*.16,goods,step(.12,shelf)*step(h.y,2.5)))*K.y*(.10+fall)*.8;
+          } else if(sort<.80){   // a bar: warm wall, hanging lamps, people at the tables
+            vec3 warm=C*vec3(1.,.62,.36)*1.5;
+            vec2 hang=vec2(fract(h.x*1.6+h.z*.7)-.5,(h.y-2.15)*1.6);
+            glow=warm*K.y*(top?(d.y>0.?.10:.22*fall):exp(-abs(h.y-2.0)*.9)*.42*(.6+.4*step(.5,fract(deep*1.1)))+.02)+warm*exp(-dot(hang,hang)*60.)*K.y*4.;
+            float s=(1.1+1.2*q)/max(d.z,.05);
+            vec3 e=o+d*s;
+            vec2 man=vec2(abs(fract(e.x*.9+w)-.5)/.9,e.y);
+            float tall=1.35+.35*rnd(vec3(floor(e.x*.9+w),id.x,K.w*77.));
+            float body=min(length((man-vec2(0.,tall))/vec2(.105,.135))-1.,max(man.x-.25+.12*smoothstep(tall-.5,tall-.12,man.y),man.y-tall+.12)*6.);
+            glow*=mix(.05,1.,smoothstep(-.1,.15,body))*(1.-.92*step(e.y,.85)*step(s,k));
+          } else {               // closed for the night
+            albedo=vec3(.15)*(.4+.6*smoothstep(.0,.6,abs(fract(P.y*8.)-.5)*2.));
+            rough=.3;
+            f0=.05;
+            if(noise(vec2(across*.7,P.y*.9)+K.w*77.,999.)>.52) albedo=mix(albedo,C*.35,.7);
+          }
+        } else {
+          vec3 tone=block<.5?vec3(1.,.50,.18):block<.8?vec3(.70,.86,1.):vec3(.25,.5,1.);
+          float curtain=step(.45,w)*step(h.z,.5), on=step(style<2.&&style>=1.?block:q,K.y);
+          glow=tone*on*fall*(.22+.9*w)*mix(1.,.30+.25*sin(f.x*70.),curtain);
+        }
+        glow*=smoothstep(.02,.05,min(min(edge.x,edge.y),shop?1.:abs(f.x-.5)*room.x));
+      } else {
+        // Dirt that collects below every floor, bricks and stains.
+        albedo*=style<1.?.75+.25*step(.12,fract(P.y*3.2))*step(.06,fract(across*1.6+floor(P.y*3.2)*.5)):1.;
+        albedo*=mix(.45,1.,smoothstep(0.,1.3,3.4*(1.-fract((P.y-4.5)/3.4))));
+        float stain=noise(vec2(across*2.+K.w*90.,P.y*.35),9999.);
+        albedo*=.35+.8*stain;
+        rough=mix(.55,.25,stain);
+      }
+    }
+    vec3 color=shade(P,n,v,albedo,rough,vec3(f0));
+    color+=glow;
+    color=air(color,P);
+    gl_FragColor=vec4(color,distance(eye,P));
+  }`;
+
+const GROUND_V = /* glsl */`
+  varying vec3 P;
+  varying vec3 N;
+  uniform float flipped;
+  void main(){
+    P=position;
+    N=normal;
+    gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);
+    if(flipped>.5) gl_Position=vec4(2.,2.,2.,1.);          // the road is not in its own mirror image
+  }`;
+const GROUND_F = SURFACE+/* glsl */`
+  varying vec3 P;
+  varying vec3 N;
+  uniform sampler2D mirror;
+  uniform mat4 mirrorView;
+  vec2 onMirror(vec3 p){
+    vec4 q=mirrorView*vec4(p,1.);
+    return q.xy/q.w*.5+.5;
+  }
+  // A few random tilts of the water film per exposure; each looks up where its reflection lands.
+  vec3 wet(vec3 n,vec3 v,float rough){
+    vec3 under=vec3(eye.x,-eye.y,eye.z), sum=vec3(0);
+    float near=distance(under,P), a=rough*rough;
+    for(float j=0.;j<4.;j++){
+      vec2 u=dice(j);
+      float r=a*sqrt(u.x/(1.02-u.x)), w=6.2832*u.y;
+      vec3 h=normalize(n+vec3(r*cos(w),0.,r*sin(w))), d=reflect(-v,h);
+      d.y=abs(d.y)+.003;
+      float reach=clamp(texture(mirror,onMirror(P+d*20.)).a-near,.2,250.);
+      reach=clamp(texture(mirror,onMirror(P+d*reach)).a-near,.2,250.);
+      sum+=min(texture(mirror,onMirror(P+d*reach)).rgb,vec3(40.))*(.045+.955*pow(1.-max(dot(v,h),0.),5.));
+    }
+    return sum*.25;
+  }
+  void main(){
+    vec2 g=vec2(P.x,drive-P.z);
+    float walk=step(4.79,abs(P.x));
+    float line=max((1.-smoothstep(.055,.075,abs(abs(P.x)-1.6)))*step(mod(g.y,9.),3.),1.-smoothstep(.05,.07,abs(abs(P.x)-4.4)))*(1.-walk);
+    line=max(line,step(abs(mod(g.y,60.)-28.),1.6)*step(.5,fract(P.x/.96+.25))*step(abs(P.x),4.1));   // zebra crossing
+    vec3 v=normalize(eye-P);
+    // Grit, patches, cracks, worn paint and paving slabs.
+    float grit=noise(g*60.,43200.), mid=noise(g*vec2(5.,2.5),1800.);
+    vec3 albedo=mix(vec3(.026,.028,.032),vec3(.070,.068,.066),grit*grit);                // wet asphalt is darker
+    vec2 part=g*vec2(.55,.125)+.3, flat_=abs(fract(part)-.5);
+    float mended=step(.62,rnd(vec3(floor(part.x),mod(floor(part.y),90.),3.)));
+    float crack=abs(noise(g*vec2(1.4,.5)+mid*.5,360.)-.5), tar=max(1.-smoothstep(.004,.022,crack),mended*smoothstep(.475,.488,max(flat_.x,flat_.y)));
+    albedo*=mix(1.,mix(.50,.78,mid),mended*(1.-walk))*(1.-.75*tar*(1.-walk))*(1.-.22*cos(P.x*3.927+3.1416)*(1.-walk));
+    albedo=mix(albedo,vec3(.27),line*(.45+.55*smoothstep(.25,.6,grit*.4+mid*.7)));
+    vec2 slab=abs(fract(g/.6)-.5);
+    albedo*=1.-.6*walk*step(.485,max(slab.x,slab.y));
+    vec3 color=shade(P,N,v,albedo,1.,vec3(0));
+    // Darker below the car, where little of the sky gets in.
+    vec2 c=max(abs(P.xz)-vec2(.70,2.0),0.);
+    float open=1.-.93*exp(-dot(c,c)*7.);
+    // The same for the other lanes; s is the distance from the nearest car there.
+    float right=mod(drive*.5-P.z-14.+15.,30.)-15., left=oncoming(P).w, s=P.x>0.?right:left;
+    c=max(abs(vec2(abs(P.x)-3.2,s))-vec2(.70,2.0),0.);
+    open*=1.-.93*exp(-dot(c,c)*7.);
+    color*=open;
+    // Headlights ahead, red light behind.
+    color+=albedo*beam(P)*540./max(1.,-P.z-2.);
+    for(float i=-1.;i<2.;i++){
+      vec3 l=vec3(i*.55,.85,2.25)-P;
+      float d2=dot(l,l);
+      color+=albedo*vec3(1.,.03,.012)*3.4*max(P.z-2.1,0.)/(d2*d2);
+    }
+    vec3 l=vec3(3.2-P.x,.85,right+2.25);
+    float d2=dot(l,l);
+    color+=albedo*(vec3(1.,.03,.012)*5.1*max(-right-2.1,0.)/(d2*d2)+oncoming(P).rgb*540./max(1.,-left-2.));
+    color=air(color,P);
+    vec2 e=vec2(.01,0.), f=vec2(22.,9.);
+    vec2 tilt=vec2(noise((g+e)*f,6480.)-noise((g-e)*f,6480.),noise((g+e.yx)*f,6480.)-noise((g-e.yx)*f,6480.))/.02;
+    // Puddles gather in the wheel tracks and lie flat.
+    float low=noise(g*vec2(.55,.20)+9.,144.), rut=.5+.5*cos(P.x*3.927), pool=smoothstep(.28,.55,low*.62+mid*.22+rut*.16);
+    color+=wet(normalize(N+vec3(tilt.x,0.,-tilt.y)*mix(.0040,.0004,pool)),v,mix(.19,.055,pool))*mix(.8,1.,pool);
+    gl_FragColor=vec4(color,1.);
+  }`;
+
+// The skyline at the end of the street. It never gets closer.
+const SKY_F = SURFACE+/* glsl */`
+  varying vec3 P;
+  void main(){
+    vec3 d=normalize(P-eye), city=vec3(0);
+    if(d.z<0.) for(float i=0.;i<4.;i++){
+      vec2 a=vec2(d.x,d.y)/-d.z;
+      float k=mix(9.,26.,i/3.), u=a.x*k+i*.37+.5, c=floor(u), x=u-c, mid=(c-i*.37)/k, side=.06+.12*rnd(vec3(c,i,6.));
+      float tall=(.20+.46*rnd(vec3(c,i,5.)))*exp(-mid*mid*6.)*(1.-.12*i);
+      bool main_=i<.5&&c==0.;
+      if(main_) tall=.80;
+      if(a.y<tall&&x>side&&x<1.-side){
+        vec2 w=vec2(x*34.,a.y*k*22.), id=floor(w), f=fract(w);
+        float busy=rnd(vec3(id.y,c,i+3.));
+        float on=step(1.-busy*busy*.75,rnd(vec3(id,c+i*9.)))*step(.22,f.x)*step(.55,f.y)*(.35+.65*rnd(vec3(id.yx,c)));
+        vec3 tone=mix(vec3(1.,.50,.20),vec3(.35,.68,1.),step(.62,rnd(vec3(c,i,8.))));
+        city=on*tone*.13*smoothstep(-.02,.42,a.y)*(1.-.2*i)-haze(d)*.30*exp(-i*.6);
+        vec3 led=main_?vec3(.10,.75,1.):mix(tone,vec3(1.,.08,.25),step(.5,rnd(vec3(c,i,11.))));
+        float rib=smoothstep(.022,.0,min(x-side,1.-side-x))*(main_?1.:step(.6,rnd(vec3(c,i,9.))))+smoothstep(.005,.0,tall-a.y);
+        city+=rib*led*.34*smoothstep(-.02,.42,a.y)*(1.-.2*i);
+        break;
+      }
+    }
+    vec3 color=air(vec3(0),P)+city;
+    gl_FragColor=vec4(max(color,0.),distance(eye,P));
+  }`;
+
+// The car is a formula: distance from a point to its surface. Origin on the road under its centre, tail towards +z.
+const CAR = /* glsl */`
+  float spin;
+  float smin(float a,float b,float k){
+    float h=max(k-abs(a-b),0.)/k;
+    return min(a,b)-h*h*k*.25;
+  }
+  float smax(float a,float b,float k){
+    return -smin(-a,-b,k);
+  }
+  float hill(float x,float w){
+    x=min(abs(x)/w,1.);
+    x=1.-x*x;
+    return x*x;
+  }
+  float slot(float x,float a,float b,float e){
+    return smoothstep(a-e,a+e,x)*smoothstep(b+e,b-e,x);
+  }
+  // x: painted body, y: glass canopy, z: wheels, w: trim
+  vec4 parts(vec3 p){
+    float x=abs(p.x), y=p.y, z=p.z;
+    float centre=z<0.?mix(.62,.93,smoothstep(-2.6,-.8,z)):.945+.05*smoothstep(1.7,2.2,z);
+    float shoulder=.80+.095*hill(z-1.36,1.05)+.065*hill(z+1.38,.75)-.20*smoothstep(-1.5,-2.4,z);
+    float top=mix(centre,shoulder,smoothstep(.34,.90,x));
+    float a=smoothstep(1.55,2.4,z), b=smoothstep(-1.6,-2.45,z);
+    float wide=.895+.100*hill(z-1.36,1.05)+.055*hill(z+1.38,.75)-.15*a*a-.32*b*b-.030*hill(z-.05,.95)*hill(y-.46,.22);
+    wide-=.55*max(y-.62,0.)*max(y-.62,0.)+.35*max(.40-y,0.);
+    float x4=x*x*x*x, tail=2.27-.13*x*x-.16*x4*x4+.035*smoothstep(.90,.96,y)-.055*slot(y,.770,.898,.010)+.035*hill(y-.62,.15)-.40*max(.40-y,0.)-.17*smoothstep(.350,.325,y)*smoothstep(.76,.72,x);
+    tail-=.022*slot(x,-1.,.31-.25*(.66-y),.012)*slot(y,.520,.665,.010)+.05*slot(x,.735,.80+.10*(y-.45),.010)*slot(y,.44,.67,.012);
+    float nose=-2.34+.20*x*x+.22*x4+.10*smoothstep(.45,.75,y);
+    float body=smax(x-wide,y-top,.11);
+    body=smax(body,z-tail,.035);
+    body=smax(body,nose-z,.12);
+    body=smax(body,.16+.07*smoothstep(1.75,2.2,z)-y,.04);
+    float t=z-.05, roof=1.25-(t<0.?.34*t*t:.112*t*t)-.10*x*x;
+    float slim=.79-.42*(y-.86)-.17*smoothstep(.1,2.1,z)-.12*smoothstep(-.3,-1.2,z);
+    float glass=smax(x-slim,y-roof,.10);
+    float axle=z>0.?1.38:-1.35, r=length(vec2(z-axle,y-.35));
+    float arch=max(r-.405,.50-x);
+    body=smax(body,-arch,.025);
+    glass=max(glass,.80-y);
+    // Tyre, and a rim with five double spokes.
+    vec2 q=vec2(r-.32,abs(x-.835)-.118);
+    float wheel=min(max(q.x,q.y),0.)+length(max(q,0.))-.03;
+    float w=atan(y-.35,z-axle)+spin, five=abs(mod(w,1.2566371)-.6283185)*r, spoke=max(abs(five-.045-.10*r)-.016,r-.25);
+    wheel=max(wheel,-max(max(r-.255,.915-x),-spoke));
+    // Mirrors, diffuser fins.
+    vec3 m=(vec3(x,y,z)-vec3(1.0,.925,-.62))/vec3(.105,.062,.075);
+    float mirror=(length(m)-1.)*.06;
+    mirror=min(mirror,max(length(vec2(y-.885-.18*(x-.9),z+.62))-.014,abs(x-.90)-.09));
+    float fin=max(max(abs(mod(x,.20)-.10)-.009,abs(y-.27)-.065),max(abs(z-2.0)-.20,x-.62));
+    return vec4(body,glass,wheel,min(mirror,fin));
+  }
+  float car(vec3 p){
+    vec4 d=parts(p);
+    return min(smin(d.x,d.y,.05),min(d.z,d.w));
+  }
+`;
+const CAR_V = /* glsl */`
+  varying vec3 P;
+  attribute vec3 place, paint;
+  uniform float drive;
+  flat varying vec3 O, C;
+  flat varying float slow;
+  void main(){
+    O=vec3(place.x,0.,-(mod(place.z-drive*place.y+60.,${LOOP}.)-60.));
+    C=paint;
+    slow=place.y;
+    P=position+O;
+    gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);
+  }`;
+const CAR_F = SURFACE+CAR+/* glsl */`
+  uniform mat4 projectionMatrix;
+  uniform sampler2D plate;
+  uniform float roll;
+  varying vec3 P;
+  flat varying vec3 O, C;
+  flat varying float slow;
+  // What the paint mirrors: the street as seen from the car, bent so that near walls line up.
+  uniform samplerCube around;
+  vec3 seen(vec3 p,vec3 d,float blur){
+    vec3 t=(vec3(sign(d.x)*6.8,d.y>0.?16.:0.,sign(d.z)*40.)-p)/d, at=p+d*min(t.x,min(t.y,t.z))-vec3(0.,.9,0.);
+    at.z=-abs(at.z);
+    return textureLod(around,at,blur).rgb;
+  }
+  void main(){
+    vec3 turn=vec3(slow>1.?-1.:1.,1.,slow>1.?-1.:1.), o=(eye-O)*turn;
+    spin=roll*abs(1.-slow);   // cars on the left face us
+    // Walk along the ray until it touches the car.
+    vec3 d=normalize(P-eye), q;
+    float t=distance(P,eye), end=t+7.;
+    bool hit=false;
+    d*=turn;
+    for(int i=0;i<110;i++){
+      q=o+d*t;
+      float s=car(q);
+      if(s<.0012){
+        hit=true;
+        break;
+      }
+      t+=s*.8;
+      if(t>end) break;
+    }
+    if(!hit) discard;
+    d*=turn;
+    vec3 p=eye+d*t, v=-d;
+    vec4 at=projectionMatrix*viewMatrix*vec4(p,1.);
+    gl_FragDepth=at.z/at.w*.5+.5;
+    vec2 e=vec2(.0012,-.0012);
+    vec3 m=normalize(e.xyy*car(q+e.xyy)+e.yyx*car(q+e.yyx)+e.yxy*car(q+e.yxy)+e.xxx*car(q+e.xxx));
+    m*=turn;
+    // Which part is it?
+    vec4 k=parts(q);
+    float x=abs(q.x), y=q.y, r=length(q.yz-vec2(.35,q.z>0.?1.38:-1.35));
+    vec2 u=vec2(q.x/.50,(y-.535)/.115)+vec2(.5,0.);
+    bool glass=k.y<k.x, wheel=k.z<min(k.x,k.y), rim=wheel&&r<.262, trim=k.w<min(k.x,min(k.y,k.z)), body=k.x<min(k.y,min(k.z,k.w))+.004, rear=body&&q.z>1.75, flank=body&&!rear;
+    bool lamp_=rear&&y>.768&&y<.900, low=rear&&y<.425||flank&&y<.27, vent=rear&&x>.735&&x<.80+.10*(y-.45)&&y>.44&&y<.67, tag=rear&&max(abs(u.x-.5),abs(u.y-.5))<.5;
+    vec3 albedo=C;
+    if(glass) albedo=vec3(.004);
+    if(wheel) albedo=rim?vec3(.30,.31,.33):vec3(.018);
+    if(trim) albedo=y<.5&&x>.5?vec3(.5):vec3(.02);
+    if(lamp_) albedo=vec3(.006);
+    if(low||vent) albedo=vec3(.010);
+    if(tag) albedo=slow>0.?vec3(.8):texture(plate,u).rgb;
+    float gap=1.;
+    if(rear) gap=min(abs(max(x-.60,abs(y-.83)-.125)),abs(y-.700)+step(x,.60));
+    if(flank&&y>.42&&y<.92) gap=min(abs(q.z-.62+.12*(y-.6)),abs(q.z+.80));
+    albedo*=smoothstep(.002,.006,gap);
+    vec3 glow=vec3(0), red=vec3(1.,.035,.015);
+    float bar=length(vec2(max(x-.86,0.),y-.846));
+    if(lamp_) glow=red*(18.*smoothstep(.0125,.0085,bar)+.9*exp(-bar*26.)+.35*smoothstep(.006,.003,abs(y-.792))*step(x,.84));
+    if(tag) {
+      glow=albedo*(.22+.5*smoothstep(0.,1.,u.y));
+      albedo*=.3;
+    }
+    if(rear) glow+=red*.55*smoothstep(.012,.006,abs(y-.485))*slot(x,.44,.66,.01);
+    if(body&&q.z<-1.75&&y>.52&&y<.60&&x>.45) glow=vec3(.86,.94,1.)*26.;
+    float open=clamp(car(q+m*.05)/.05,0.,1.)*(.35+.65*clamp(car(q+m*.22)/.22,0.,1.));
+    // Metallic paint below a clear coat, with beads of water on top.
+    float metal=float(rim||trim&&albedo.r>.4||body&&!lamp_&&!low&&!vent&&!tag), coat=wheel?rim?.6:.05:trim?.5:low||vent?.3:tag?.4:1.;
+    coat*=smoothstep(.001,.006,gap);
+    vec3 color=shade(p,m,v,albedo*(1.-.5*metal),.42,mix(vec3(.02),albedo*.5,metal));
+    color*=open;
+    color+=glow;
+    vec3 bead=q*46., id=floor(bead), f=bead-id-.5-(vec3(rnd(id),rnd(id+31.),rnd(id+67.))-.5)*.45, w=m;
+    float size=.10+.24*rnd(id+11.), far=length(f);
+    bool drop=far<size&&rnd(id+5.)<.55&&coat>.3&&glow.r<1.;
+    if(drop) w=normalize(m+f/size*.8);
+    float edge=pow(1.-max(dot(w,v),0.),5.);
+    color+=albedo*metal*seen(q,reflect(-v,m),4.6)*.75*open;
+    color+=seen(q,reflect(-v,w),drop?0.:.6+edge)*((drop?.16:.06)+.94*edge)*coat*mix(open,1.,.3);
+    color=air(color,p);
+    gl_FragColor=vec4(color,distance(eye,p));
+  }`;
+
+// Drops fill a box around the camera; each one is a thin streak from where it was to where it is.
+const RAIN_V = COMMON+/* glsl */`
+  attribute vec4 seed;
+  varying vec3 glow;
+  varying vec2 u;
+  void main(){
+    const vec3 box=vec3(18.,12.,36.), speed=vec3(1.40625,-8.90625,28.125);
+    vec3 p=mod(seed.xyz*box+speed*time-eye,box)-.5*box+eye;
+    vec3 q=p+speed*.010;
+    vec4 a=projectionMatrix*viewMatrix*vec4(p,1.), b=projectionMatrix*viewMatrix*vec4(q,1.);
+    gl_Position=vec4(2.,2.,2.,1.);
+    u=position.xy;
+    glow=vec3(0);
+    if(min(a.w,b.w)<.6||p.y<0.||abs(p.x)<.95&&p.z>-2.2&&p.z<2.3&&p.y<1.2) return;
+    vec2 half_=vec2(540.,960.), way=(b.xy/b.w-a.xy/a.w)*half_;
+    way/=max(length(way),.001);
+    float zoom=960.*projectionMatrix[1][1], real=(.0011+.0016*seed.w)*zoom/a.w;
+    float wide=max(real,.9);
+    vec4 c=position.y<0.?a:b;
+    c.xy+=(vec2(-way.y,way.x)*position.x*wide*2.+way*sign(position.y)*.5)/half_*c.w;
+    gl_Position=c;
+    for(int j=0;j<2;j++){
+      int row=stretch(drive-p.z+(float(j)-.5)*${CELL}.);
+      for(int k=0;k<${LIGHTS};k++){
+        vec4 o=lamp(row,k,p);
+        glow+=shine(row,k)/(dot(o.xyz,o.xyz)+o.w+.4);
+      }
+    }
+    glow=(glow*.30+beam(p)*140.+vec3(.03,.05,.08))*real/wide*smoothstep(18.,9.,abs(p.z-eye.z))*smoothstep(.6,2.5,a.w);
+    glow*=.22;
+  }`;
+const RAIN_F = "precision highp float; varying vec3 glow; varying vec2 u; void main(){float s=1.-abs(u.x)*2.; gl_FragColor=vec4(glow*s*1.6,0.);}";
+
+// Mist thrown up by the rear wheels, lit by the street and the tail lights.
+const SPRAY_V = COMMON+/* glsl */`
+  attribute vec4 seed;
+  varying vec2 u;
+  varying vec4 mist;
+  varying float id;
+  void main(){
+    float life=time*60./32.+seed.x, age=fract(life), turn=mod(floor(life),${FRAMES/32}.);
+    vec3 r=vec3(rnd(vec3(turn,seed.y*999.,1.)),rnd(vec3(turn,seed.y*999.,2.)),rnd(vec3(turn,seed.y*999.,3.)));
+    vec3 p=vec3(seed.z*(.84+.25*age)+(r.x-.5)*(.25+1.1*age),.10+age*(.35+.75*r.y)-.25*age*age,1.62+age*(5.2+2.2*r.z));
+    vec4 c=viewMatrix*vec4(p,1.);
+    c.xy+=position.xy*(.12+.92*sqrt(age));
+    gl_Position=projectionMatrix*c;
+    u=position.xy*2.;
+    id=seed.y*37.+turn;
+    vec3 glow=vec3(0);
+    int row=stretch(drive-p.z);
+    for(int k=0;k<${LIGHTS};k++){
+      vec4 o=lamp(row,k,p);
+      glow+=shine(row,k)/(dot(o.xyz,o.xyz)+o.w+1.);
+    }
+    vec3 tail=p-vec3(clamp(p.x,-.8,.8),.85,2.25);
+    glow=glow*.07+vec3(1.,.035,.02)*.25/(dot(tail,tail)+.35)*step(2.2,p.z);
+    mist=vec4(glow*.5+vec3(.012,.020,.030),.10*smoothstep(0.,.06,age)*(1.-age)*(1.-age)*smoothstep(1.2,3.,-c.z));
+  }`;
+const SPRAY_F = SURFACE+/* glsl */`
+  varying vec2 u;
+  varying vec4 mist;
+  varying float id;
+  void main(){
+    float d=dot(u,u), a=mist.a*exp(-d*3.2)*(1.-smoothstep(.6,1.,d))*(.1+1.8*pow(noise(u*3.4+id*7.,9999.),1.5));
+    gl_FragColor=vec4(mist.rgb*a,a);
+  }`;
+
+export function create():World {
+  // Repeatable chance: the same seed always builds the same street.
+  const random = (seed:number) => (a=0,b=1) => a+(b-a)*((seed = seed*48271%2147483647)/2147483647);
+  const rnd = random(20), boxes:number[][] = [];
+  let n = 0;
+  const rgb = (hex:string) => new T.Color(hex).toArray() as number[];
+  // Centre x, height, distance along the street; width, height, depth.
+  const box = (x:number,y:number,s:number,w:number,h:number,d:number,color:string,kind=PLAIN,glow=0,roll=0) =>
+  boxes.push([x,y,s,w,h,d,...rgb(color),kind,glow,roll,Math.abs(Math.sin(x*12.9+y*78.2+s*37.7)*43758.5)%1]);
+  let more = random(1);
+  const pick = <X,>(list:readonly X[],r=more) => list[Math.floor(r()*list.length)];
+  const deck = <X,>(list:readonly X[],r:()=>number) => {
+    let left:X[] = [];
+    return () => {
+      if (!left.length) left = [...list];
+      return left.splice(Math.floor(r()*left.length),1)[0];
+    };
+  };
+  const talls = deck([0,1,2,3,4,5,6,7],random(3)), wides = deck([8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23],random(5));
+  const tube = (points:number[][],s:number,color:string,glow:number,thick:number,kind=LIT) => points.forEach(([x,y],i) => {
+    if (!i) return;
+    const [u,v] = points[i-1], l = Math.hypot(x-u,y-v);
+    box((x+u)/2,(y+v)/2,s,l+thick*.8,thick,thick,color,kind,glow,Math.atan2(y-v,x-u));
+    });
+  // Up to 12 lights for every 12 m of street.
+  const cells:number[][][] = Array.from({length:CELLS},()=>[]);
+  const light = (x:number,y:number,s:number,color:string,power:number,size:number) => {
+    s = (s+LOOP)%LOOP;
+    cells[Math.floor(s/CELL)].push([x,y,s,size*size,...rgb(color).map(v=>v*power),0]);
+  };
+  // Neon letters: strokes with rounded corners, bent from thin glowing tubes.
+  let extra = random(1);
+  const words = deck(WORDS,random(7));
+  const bend = (p:number[][]) => p.flatMap((b,i) => {
+    const cut = (q:number[]) => {
+      const l = Math.hypot(q[0]-b[0],q[1]-b[1]), k = Math.min(.55,l*.5)/l;
+      return b.map((v,j)=>v+(q[j]-v)*k);
+    };
+    if (!i || i === p.length-1) return [b];
+    const u = cut(p[i-1]), v = cut(p[i+1]);
+    return [0,.33,.67,1].map(t => b.map((m,j)=>(1-t)**2*u[j]+2*t*(1-t)*m+t*t*v[j]));
+    });
+  const letter = (ch:string,x:number,y:number,s:number,k:number,color:string,glow:number) =>
+  FONT[ch]?.split(",").forEach(stroke => tube(bend(stroke.split(" ").map(c=>[+c[0],+c[1]])).map(p=>[x+p[0]*k,y+p[1]*k]),s,color,glow,.18*k+.01));
+
+  // Buildings on both sides, wall to wall.
+  for (const side of [-1,1]) for (let s=0; s<LOOP-1;) {
+    const w = LOOP-s < 24 ? LOOP-s : rnd(8,15), mid = s+w/2, front = [7,7,7.3,8,9.2][Math.floor(rnd()*5)], floors = Math.floor(rnd(3,10)), h = 4.5+3.4*floors;
+    const wall = WALLS[n++*5%7];
+    more = random(n*7919);
+    const out = (d:number,gap=0) => side*(front-gap-d/2);          // centre of something that sticks out of the wall by d
+    box(side*(front+8),h/2,mid,16,h,w-.05,wall,WALL,more(.18,.55));
+    // Ground floor: shop window, canopy, sign above the canopy.
+    const tone = pick(SHOPS), glow = more(.8,2.6), d = pick([.7,1.1,1.5]);
+    box(out(.2),1.75,mid,.2,2.9,w-1.2,tone,SHOP,glow);
+    box(out(.3),.15,mid,.3,.3,w,"#33373f");
+    box(out(.34),3.35,mid,.34,.3,w,"#2a2e36");
+    box(out(d),3.72,mid,d,.14,w-.8,"#1b1e25");
+    box(out(.25),4.35,mid,.25,.8,Math.min(w-2,6),"#ffffff",PRINT,wides());
+    light(side*(front-1),2,mid,tone,glow*8,1.2);
+    extra = random(n*104729);
+    const strip = pick(NEON,extra);
+    box(side*(front-d-.02),3.72,mid,.04,.06,w-.8,strip,LIT,8);
+    light(side*(front-d-.3),3.6,mid,strip,9,1);
+    // Ledges, pillars, cornice, then a bay window or balconies.
+    for (let y=4.95; y<h; y+=3.4) box(out(.22),y,mid,.22,.13,w,wall);
+    for (const e of [.25,w-.25]) box(out(.32),h/2+2.4,s+e,.32,h-4.8,.5,wall);
+    box(out(.6),h+.2,mid,1.0,.5,w+.1,wall);
+    const bay = more(2.2,3), bs = s+more(2,w-2);
+    if (more()<.6) box(out(.55),5+(h-5)/2,bs,.55,h-6,bay,wall,WALL,.5);
+    else for (let y=5; y<h-3; y+=3.4) {
+      box(out(.9),y,bs,.9,.12,3,wall);
+      box(out(.05,.85),y+.9,bs,.05,.05,3,"#23262c");
+      for (let i=0;i<13;i++) box(out(.03,.86),y+.48,bs-1.5+i*.25,.03,.85,.03,"#23262c");
+      for (const e of [-1.48,1.48]) box(out(.9),y+.9,bs+e,.9,.05,.05,"#23262c");
+    }
+    // Air conditioners and pipes.
+    for (let i=0;i<w*.8;i++) {
+      const y = 5.7+3.4*Math.floor(more(0,floors)), z = s+more(.6,w-.6);
+      box(out(.45),y,z,.45,.6,.85,"#9aa0a6");
+      box(out(.02,.45),y,z,.02,.48,.48,"#33363c");
+    }
+    for (let i=0;i<4;i++) box(out(.14),h/2+2.4,s+more(.6,w-.6),.1,h-4.8,.1,pick(["#2b2e33","#565b62"]));
+    // Signs that face the driver.
+    for (let i=0;i<3;i++) {
+      const z = s+(i+more(.2,.8))*w/3, y = pick([4.6,5.2,7.5,10]), neon = more()<.62;
+      if (neon) {
+        const word = words(), a = pick(NEON,extra), b = pick(NEON,extra), k = extra(.16,.27), bw = 4*k, bh = word.length*5.3*k+.8*k, x = side*(front-.6-bw/2);
+        if (y+bh > h) continue;
+        box(x,y+bh/2,z,bw,bh,.14,"#0e1016");
+        for (const e of [.2,.8]) box(side*(front-.3),y+bh*e,z,.7,.07,.07,"#2b2e33");
+        const e = .06, l = x-bw/2+e, r = x+bw/2-e, u = y+e, o = y+bh-e;
+        tube([[l,u],[r,u],[r,o],[l,o],[l,u]],z-.1,a,8,.035);
+        [...word].forEach((ch,j)=>letter(ch,x-k,y+bh-(j+1)*5.3*k+.25*k,z-.1,k,b,16));
+        light(x,y+bh*.7,z-.7,b,18*k*word.length,.7);
+        light(x,y+bh*.3,z-.7,a,12*k*word.length,.7);
+        continue;
+      }
+      const tall = more()<.6, sign = tall?talls():wides(), bw = tall?more(.9,1.3):more(1.6,2.3), bh = tall?bw*4:bw/2, x = side*(front-.5-bw/2);
+      if (y+bh > h) continue;
+      box(x,y+bh/2,z,bw,bh,.28,"#ffffff",PRINT,sign);
+      for (const e of [.2,.8]) box(side*(front-.25),y+bh*e,z,.6,.07,.07,"#2b2e33");
+      light(x,y+bh/2,z-.8,INKS[sign%8][0],bw*bh*4,.8);
+    }
+    // A screen on the side wall that stands out from its neighbour.
+    if (front < 7.4 && h > 16 && extra()<.45) {
+      const y = extra(8,h-5), c = pick(NEON,extra);
+      box(side*(front+1.9),y,s-.12,3.6,5.2,.2,c,SCREEN);
+      light(side*(front+1),y,s-1.5,c,60,1.6);
+    }
+    s += w;
+  }
+  // Street lights every 30 m, left and right in turn.
+  for (let i=0;i<LOOP/30;i++) {
+    const side = i%2 ? 1 : -1, s = i*30+4;
+    box(side*5.2,3.7,s,.13,7.4,.13,"#2a2d33");
+    box(side*5.2,.5,s,.24,1,.24,"#2a2d33");
+    box(side*4.2,7.35,s,2.1,.09,.09,"#2a2d33");
+    box(side*3.5,7.3,s,.9,.07,.26,"#dfeaff",LIT,30);
+    light(side*3.4,7.1,s,"#bcd6ff",120,.35);
+  }
+  // Wires and paper lanterns across the street.
+  more = random(11);
+  for (let i=0;i<34;i++) {
+    const s = i*LOOP/34+more(0,12), y = more(7.5,12), sag = more(.6,1.6), a = more(-.8,.8), c = pick(["#ff5a1a","#ff3418","#ff8a2a"]);
+    const p = Array.from({length:13},(_,k)=>[-7.2+1.2*k,y+a*(k/12-.5)-sag*4*k/12*(1-k/12)]);
+    tube(p,s,"#15171c",0,.03,PLAIN);
+    if (i%3) continue;
+    for (const [x,q] of p.slice(1,-1)) {
+      box(x,q-.32,s,.34,.42,.34,c,LIT,2.6);
+      box(x,q-.09,s,.2,.05,.2,"#15171c");
+    }
+    for (const x of [-3.5,3.5]) light(x,y-sag-.5,s,c,16,1.2);
+  }
+  // Pavement: vending machines, bollards, crates.
+  more = random(13);
+  for (let i=0;i<150;i++) {
+    const side = pick([-1,1]), s = more(0,LOOP), c = pick(SHOPS), q = more(), e = more(.35,.7);
+    if (q<.25) {
+      box(side*6.45,1.1,s,.7,1.9,.95,"#c9ced6");
+      box(side*6.09,1.25,s,.03,1.3,.8,c,LIT,3);
+      box(side*6.45,1.55,s-.49,.5,.7,.02,c,LIT,2.4);
+      light(side*5.8,1.3,s,c,7,.5);
+    } else if (q<.7) box(side*5.05,.6,s,.12,.9,.12,"#3a3e46");
+    else box(side*more(5.9,6.5),.15+e/2,s,e,e,e,pick(["#4b3a2a","#2c4a5a","#5a5f66"]));
+  }
+  // Towers behind the front row.
+  more = random(17);
+  for (let i=0;i<40;i++) box((i%2?1:-1)*more(24,40),45,i*18,16,more(80,130),14,"#39404d",WALL,more(.15,.4));
+
+  // Printed signs are drawn once into one canvas: 8 tall ones on top, 16 wide ones below.
+  const paper = document.createElement("canvas"), g = paper.getContext("2d")!;
+  paper.width = paper.height = 2048;
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  [...TALL,...WIDE].forEach((text,i) => {
+    const tall = i<8, w = tall?256:512, h = tall?1024:256, [back,front] = INKS[i%8];
+    g.save();
+    g.translate(tall?i*256:(i%4)*512,tall?0:1024+Math.floor((i-8)/4)*256);
+    g.fillStyle = back;
+    g.fillRect(0,0,w,h);
+    g.strokeStyle = g.fillStyle = front;
+    g.lineWidth = 7;
+    g.strokeRect(16,16,w-32,h-32);
+    const step = (h-80)/text.length;
+    g.font = `900 ${tall?Math.min(190,step*1.05):130}px Arial`;
+    if (tall) [...text].forEach((ch,j)=>g.fillText(ch,w/2,48+step*(j+.5),190));
+    else g.fillText(text,w/2,h/2+6,w-80);
+    g.restore();
+    });
+  const prints = new T.CanvasTexture(paper);
+  prints.colorSpace = T.SRGBColorSpace;
+  prints.anisotropy = 8;
+  // The licence plate shows the version.
+  const tag = document.createElement("canvas"), ink = tag.getContext("2d")!;
+  tag.width = 512;
+  tag.height = 118;
+  ink.fillStyle = "#f4f4ee";
+  ink.fillRect(0,0,512,118);
+  ink.fillStyle = "#101216";
+  ink.font = "900 104px Arial";
+  ink.textAlign = "center";
+  ink.textBaseline = "middle";
+  ink.fillText("V 17",256,64);
+  const plate = new T.CanvasTexture(tag);
+  plate.colorSpace = T.SRGBColorSpace;
+  plate.anisotropy = 8;
+  // The strongest lights of every stretch go into a small table for the shaders.
+  const table = new Float32Array(CELLS*LIGHTS*8);
+  cells.forEach((list,row) => list.sort((a,b)=>b[4]+b[5]+b[6]-a[4]-a[5]-a[6]).slice(0,LIGHTS).forEach((l,k)=>table.set(l,(row*LIGHTS+k)*8)));
+  const lamps = new T.DataTexture(table,LIGHTS*2,CELLS,T.RGBAFormat,T.FloatType);
+  lamps.needsUpdate = true;
+  const around = new T.WebGLCubeRenderTarget(256,{type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});
+
+  const uniforms = {
+    ...shared(),
+    drive:{value:0},
+    plate:{value:plate}, roll:{value:0},
+    prints:{value:prints},
+    shadow:{value:null as T.Texture|null}, sunView:{value:new T.Matrix4()},
+    lamps:{value:lamps},
+    time:{value:0},
+    around:{value:around.texture},
+  };
+  const material = (vertexShader:string,fragmentShader:string,rest:T.ShaderMaterialParameters={}) => new T.ShaderMaterial({uniforms,vertexShader,fragmentShader,...rest});
+  const scene = new T.Scene(), camera = new T.PerspectiveCamera(54,9/16,.1,420);
+  const add = (geometry:T.BufferGeometry,look:T.Material) => {
+    const mesh = new T.Mesh(geometry,look);
+    mesh.frustumCulled = false;
+    scene.add(mesh);
+    return mesh;
+  };
+  // One shape drawn many times; every row holds the numbers of one copy.
+  const many = (shape:T.BufferGeometry,rows:number[][],layout:[string,number][]) => {
+    const copies = new T.InstancedBufferGeometry();
+    copies.index = shape.index;
+    copies.attributes = {...shape.attributes};
+    copies.instanceCount = rows.length;
+    let from = 0;
+    for (const [name,size] of layout) {
+      const a = from;
+      copies.setAttribute(name,new T.InstancedBufferAttribute(new Float32Array(rows.flatMap(row=>row.slice(a,a+size))),size));
+      from += size;
+    }
+    return copies;
+  };
+
+  add(many(new T.BoxGeometry(),boxes,[["at",3],["size",3],["tint",3],["look",4]]),material(STREET_V,STREET_F));
+
+  // Road, kerbs and pavements: a profile pulled along the street.
+  const profile = [[-16,.15],[-4.9,.15],[-4.8,0],[4.8,0],[4.9,.15],[16,.15]];
+  const points:number[] = [];
+  const normals:number[] = [];
+  profile.slice(1).forEach(([x,y],i) => {
+    const [u,v] = profile[i];
+    points.push(u,v,20,x,y,20,x,y,-400,u,v,20,x,y,-400,u,v,-400);
+    for (let k=0;k<6;k++) normals.push((v-y)/Math.hypot(x-u,y-v),(x-u)/Math.hypot(x-u,y-v),0);
+    });
+  const ground = new T.BufferGeometry();
+  ground.setAttribute("position",new T.Float32BufferAttribute(points,3));
+  ground.setAttribute("normal",new T.Float32BufferAttribute(normals,3));
+  add(ground,material(GROUND_V,GROUND_F));
+  add(new T.BoxGeometry(700,500,700),material("varying vec3 P; void main(){P=position; gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}",SKY_F,{side:T.BackSide}));
+  const hull = new T.BoxGeometry(2.3,1.32,4.8).translate(0,.66,0);
+  // Our car, a slower lane on the right, and cars that come towards us on the left: x, speed at which we meet, distance; colour.
+  const PAINTS = [[.62,.63,.65],[.015,.017,.02],[.30,.32,.35],[.02,.10,.42],[.50,.015,.02],[.70,.66,.54],[.02,.17,.13],[.05,.05,.07]];
+  const fleet = [
+    [0,0,0,1,.20,.010],
+    ...Array.from({length:24},(_,i)=>[3.2,.5,14+i*30,...PAINTS[i%12%8]]),
+    ...[0,1,2,3,4,5,8,9,10,11,12,13].map(i=>[-3.2,1.5,30+i*45,...PAINTS[i*3%8]]),   // none where the camera swings out
+  ];
+  const cars = add(many(hull,fleet,[["place",3],["paint",3]]),material(CAR_V,CAR_F));
+  const quad = new T.PlaneGeometry(), drops = random(23);
+  const clear:T.ShaderMaterialParameters = {
+    transparent:true,depthWrite:false,blending:T.CustomBlending,
+    blendSrc:T.OneFactor,blendDst:T.OneFactor,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor,
+  };
+  const rain = add(many(quad,Array.from({length:24000},()=>[drops(),drops(),drops(),drops()]),[["seed",4]]),material(RAIN_V,RAIN_F,{...clear,side:T.DoubleSide}));
+  rain.renderOrder = 2;
+  const spray = add(many(quad,Array.from({length:320},(_,i)=>[i/320,drops(),i%2*2-1,0]),[["seed",4]]),material(SPRAY_V,SPRAY_F,{...clear,blendDst:T.OneMinusSrcAlphaFactor}));
+  spray.renderOrder = 1;
+  // The paint mirrors a small all-round picture of the street.
+  const probe = new T.CubeCamera(.3,300,around);
+  probe.position.set(0,.9,0);
+  // Shadows: a depth picture of the street, taken from 600 m away.
+  const hidden = new T.WebGLRenderTarget(512,2048,{depthTexture:new T.DepthTexture(512,2048,T.FloatType)});
+  const sun = new T.PerspectiveCamera(17,.25,500,800);
+  sun.up.set(0,0,-1);
+  sun.position.set(-.236,.772,.590).multiplyScalar(600);
+  sun.position.z -= 90;
+  sun.lookAt(0,0,-90);
+  sun.updateMatrixWorld();
+  uniforms.sunView.value.multiplyMatrices(sun.projectionMatrix,sun.matrixWorldInverse);
+  const lens = {...NO_LENS};
+  lens.exposure = 1.4;
+  lens.bloom = .18;
+  camera.position.set(0,.92,8.7);
+  camera.lookAt(0,1.23,0);
+  return {
+    scene,camera,lens,uniforms,mirrored:true,
+    update(f) {
+      uniforms.drive.value = f*LOOP/FRAMES;
+      uniforms.roll.value = uniforms.drive.value/.350005;
+      uniforms.time.value = f/60;
+    },
+    prepare(renderer) {
+      rain.visible = false;
+      spray.visible = false;
+      uniforms.mirror.value = null;
+      uniforms.shadow.value = null;
+      uniforms.passes.value = 1;
+      uniforms.eye.value.copy(sun.position);
+      renderer.autoClear = true;
+      renderer.setRenderTarget(hidden);
+      renderer.render(scene,sun);
+      uniforms.shadow.value = hidden.depthTexture;
+      cars.visible = false;
+      uniforms.eye.value.copy(probe.position);
+      probe.update(renderer,scene);
+      cars.visible = true;
+      rain.visible = true;
+      spray.visible = true;
+    },
+  };
+}
