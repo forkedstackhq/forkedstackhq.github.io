@@ -111,9 +111,11 @@ window.FORKEDSTACK_TOOLS = [
     replacesApp: "1Password Teams / Cloud",
     platforms: "Docker · Linux",
     summary: "A small password server that works with the Bitwarden apps and browser extensions.",
-    catch: "It's unofficial, and backups are your job. Practice a restore with dummy logins first.",
+    catch: "It's unofficial, backups are your job, and other devices need HTTPS. Practice a restore with dummy logins first.",
     stars: 73038,
     updated: "2026-12",
+    // From the official README: the volume keeps the vault when the container is replaced; localhost only until HTTPS is set up
+    installCmd: 'docker run -d --name vaultwarden --restart unless-stopped -e DOMAIN="http://localhost:8000" -v /vw-data/:/data/ -p 127.0.0.1:8000:80 vaultwarden/server:latest',
     guideUrl: "https://github.com/dani-garcia/vaultwarden/wiki/Backing-up-your-vault",
     guideLabel: "Backup guide",
     repoUrl: "https://github.com/dani-garcia/vaultwarden",

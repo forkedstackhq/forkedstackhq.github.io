@@ -7,19 +7,19 @@
   const ui = document.createElement('div');
   ui.innerHTML = `
     <style>
-      #fs-settings {color:inherit;background:none;border:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:4px 0}
-      #fs-consent {position:fixed;bottom:18px;right:18px;box-sizing:border-box;width:min(380px, calc(100% - 36px));z-index:1000;background:var(--consent-bg, rgba(20,24,33,0.88));backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%);color:var(--consent-ink, #f8fafc);padding:16px;border:1px solid var(--consent-line, rgba(255,255,255,0.14));border-radius:24px;box-shadow:0 18px 40px -16px rgba(0,0,0,0.55);font:13.5px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;max-height:80vh;overflow:auto;opacity:1;transform:translateY(0) scale(1);transition:opacity 180ms cubic-bezier(0.23,1,0.32,1),transform 180ms cubic-bezier(0.23,1,0.32,1)}
+      #fs-settings {color:inherit;background:none;border:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:44px;padding:0}
+      #fs-consent {position:fixed;bottom:18px;right:18px;box-sizing:border-box;width:min(380px, calc(100% - 36px));z-index:1000;background:var(--consent-bg, rgba(17,22,34,0.94));backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%);color:var(--consent-ink, #f8fafc);padding:16px;border:1px solid var(--consent-line, rgba(255,255,255,0.14));border-radius:24px;box-shadow:0 18px 40px -16px rgba(0,0,0,0.55);font:13.5px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;max-height:80vh;overflow:auto;opacity:1;transform:translateY(0) scale(1);transition:opacity 180ms cubic-bezier(0.23,1,0.32,1),transform 180ms cubic-bezier(0.23,1,0.32,1)}
       @starting-style {#fs-consent {opacity:0;transform:translateY(12px) scale(0.98)}}
       #fs-consent[data-closing="true"] {opacity:0;transform:translateY(10px) scale(0.98);pointer-events:none}
       #fs-consent strong {display:block;font:700 14.5px/1.3 "Space Grotesk",system-ui,sans-serif;letter-spacing:-0.02em;margin-bottom:5px}
       #fs-consent p {margin:0;color:var(--consent-ink-2, #aeb6c4)}
-      #fs-consent a {color:inherit;font-weight:600;text-underline-offset:3px}
+      #fs-consent a {color:inherit;padding:14px 0;font-weight:600;text-underline-offset:3px}
       #fs-consent .fs-actions {display:flex;gap:8px;margin-top:14px}
-      #fs-consent button {flex:1;min-height:40px;background:var(--consent-key, #1c212c);color:inherit;border:1px solid var(--consent-line, rgba(255,255,255,0.14));border-radius:8px;padding:7px 12px;font:600 12.5px system-ui,sans-serif;cursor:pointer;transition:transform 120ms cubic-bezier(0.23,1,0.32,1),background-color 150ms ease,color 150ms ease}
+      #fs-consent button {flex:1;min-height:44px;background:var(--consent-key, #1a202d);color:inherit;border:1px solid var(--consent-line, rgba(255,255,255,0.14));border-radius:8px;padding:7px 12px;font:600 12.5px system-ui,sans-serif;cursor:pointer;transition:transform 120ms cubic-bezier(0.23,1,0.32,1),background-color 150ms ease,color 150ms ease}
       #fs-consent button:active {transform:scale(0.97)}
       @media (min-width:821px) {.site-footer #fs-consent {left:18px;right:auto}}
       @media (hover:hover) and (pointer:fine) {#fs-consent button:hover {border-color:currentColor}}
-      @media (prefers-reduced-transparency:reduce) {#fs-consent {background:var(--consent-solid, #141821);backdrop-filter:none;-webkit-backdrop-filter:none}}
+      @media (prefers-reduced-transparency:reduce) {#fs-consent {background:var(--consent-solid, #111622);backdrop-filter:none;-webkit-backdrop-filter:none}}
       @media (prefers-reduced-motion:reduce) {#fs-consent,#fs-consent button {transition:none;transform:none}}
       @media print {#fs-consent,#fs-settings{display:none}}
     </style>

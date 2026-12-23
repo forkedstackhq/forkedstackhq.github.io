@@ -10,7 +10,7 @@
       name="description"
       content="Add up what your subscriptions cost a year and see the free tool behind each one. 18 open-source and free alternatives with the license checked and the catch spelled out."
     />
-    <meta name="theme-color" content="#0e1015" />
+    <meta name="theme-color" content="#0a0d12" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="ForkedStack" />
     <meta property="og:title" content="ForkedStack — Better tools. Fewer subscriptions." />
@@ -37,13 +37,13 @@
       try {
         if (localStorage.getItem("forkedstack-theme") === "light") {
           document.documentElement.dataset.theme = "light";
-          document.querySelector('meta[name="theme-color"]').content = "#f5f4f0";
+          document.querySelector('meta[name="theme-color"]').content = "#f4f3ef";
         }
       } catch {}
     </script>
     <link rel="preload" href="./fonts/space-grotesk-700.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=8" />
-    <link rel="stylesheet" href="./styles.css?v=8" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=9" />
+    <link rel="stylesheet" href="./styles.css?v=9" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -94,7 +94,7 @@
       })();
     </script>
     <noscript><style>.rig, .chips, .fork .fold { display: none !important; }</style></noscript>
-    <script defer src="./metrics.js?v=8"></script>
+    <script defer src="./metrics.js?v=9"></script>
   </head>
   <body>
     <svg width="0" height="0" style="position: absolute" aria-hidden="true">
@@ -114,10 +114,14 @@
       <symbol id="star" viewBox="0 0 24 24"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z" /></symbol>
       <symbol id="git-fork" viewBox="0 0 24 24"><circle cx="12" cy="18" r="3" /><circle cx="6" cy="6" r="3" /><circle cx="18" cy="6" r="3" /><path d="M18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9" /><path d="M12 12v3" /></symbol>
       <symbol id="share" viewBox="0 0 24 24"><path d="M12 2v13" /><path d="m16 6-4-4-4 4" /><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" /></symbol>
+      <symbol id="alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" /></symbol>
+      <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></symbol>
+      <symbol id="image" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2" /><circle cx="9" cy="9" r="2" /><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" /></symbol>
+      <symbol id="film" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M7 3v18" /><path d="M3 7.5h4" /><path d="M3 12h18" /><path d="M3 16.5h4" /><path d="M17 3v18" /><path d="M17 7.5h4" /><path d="M17 16.5h4" /></symbol>
     </svg>
     <a class="skip-link" href="#tools">Skip to tools</a>
 
-    <header class="topbar wrap">
+    <header class="topbar">
       <a class="brand" href="./" data-go="tools">ForkedStack</a>
       <nav class="views" aria-label="Views">
         <a href="./" data-go="tools">Tools</a>
@@ -152,7 +156,7 @@
               <div class="bill">
                 <p class="meta" id="sum-label"></p>
                 <p class="sum"><span id="sum"></span></p>
-                <p class="sum-note" id="sum-note"></p>
+                <p class="sum-note"><span id="note-sum"></span><span id="note-text"></span></p>
                 <div class="links">
                   <button class="key key--primary" type="button" id="fork"><svg class="i" aria-hidden="true"><use href="#git-fork" /></svg>Fork it</button>
                   <button class="key key--primary" type="button" id="receipt-open" hidden><svg class="i" aria-hidden="true"><use href="#share" /></svg>Share receipt</button>
@@ -223,6 +227,11 @@
           <a class="key" href="https://ig.me/m/forkedstackhq" target="_blank" rel="noopener">
             Message us on Instagram<svg class="i" aria-hidden="true"><use href="#out" /></svg>
           </a>
+          <ol class="steps" aria-label="How a video gets made">
+            <li><b>01</b><svg class="i" aria-hidden="true"><use href="#clock" /></svg><span>Timed Shot List</span><svg class="i" aria-hidden="true"><use href="#right" /></svg></li>
+            <li><b>02</b><svg class="i" aria-hidden="true"><use href="#image" /></svg><span>Styleframes</span><svg class="i" aria-hidden="true"><use href="#right" /></svg></li>
+            <li><b>03</b><svg class="i" aria-hidden="true"><use href="#film" /></svg><span>60fps Master</span></li>
+          </ol>
         </div>
       </section>
     </main>
@@ -257,8 +266,8 @@
       </div>
     </dialog>
 
-    <script src="./catalog.js?v=8"></script>
-    <script src="./stack.js?v=8"></script>
+    <script src="./catalog.js?v=9"></script>
+    <script src="./stack.js?v=9"></script>
     <script>
       (() => {
         const tools = window.FORKEDSTACK_TOOLS;
@@ -294,7 +303,7 @@
         const toolCard = (tool) => {
           const badge = tool.nonCommercial
             ? `<span class="badge badge--bad">Non-commercial</span>`
-            : `<span class="badge ${tool.terms ? "" : "badge--good"}">${tool.license}</span>`;
+            : `<span class="badge ${/^(MIT|Apache-2\.0)$/.test(tool.license) ? "badge--good" : ""}">${tool.license}</span>`;
           const verdict = tool.nonCommercial
             ? `<span class="verdict bad">Not for paid work</span>`
             : tool.terms
@@ -305,9 +314,8 @@
               <div class="card-head"><h3>${tool.name}</h3>${badge}</div>
               <div class="swap"><span class="sr-only">Replaces</span><s>${tool.replacesApp}</s>${icon("right")}${verdict}</div>
               <p class="card-text">${tool.summary}</p>
-              <p class="card-text catch"><b>Catch:</b> ${tool.catch}</p>
-              <p class="facts"><span>${icon("star")}${tool.stars < 1000 ? tool.stars : `${(tool.stars / 1000).toFixed(1)}k`}<span class="sr-only"> stars on GitHub</span></span><span>${activity(tool.updated)}</span></p>
-              <p class="platforms">${tool.nonCommercial ? `${tool.license} · ` : ""}${tool.platforms}</p>
+              <p class="card-text catch">${icon("alert")}<span><b>Catch</b>${tool.catch}</span></p>
+              <p class="facts"><span>${icon("star")}${tool.stars < 1000 ? tool.stars : `${(tool.stars / 1000).toFixed(1)}k`}<span class="sr-only"> stars on GitHub</span></span><span>${activity(tool.updated)}</span><span class="platforms">${tool.nonCommercial ? `${tool.license} · ` : ""}${tool.platforms}</span></p>
               <div class="card-foot">
                 ${
                   tool.installCmd
@@ -458,7 +466,8 @@
           const url = new URL(location.href);
           for (const name of ["ep", "view", "filter"]) url.searchParams.delete(name);
           if (episodes[view]) url.searchParams.set("ep", view);
-          else if (view === "episodes") url.searchParams.set("view", view);
+          // An old campaign tag opens its episode, so leaving that episode has to be spelled out to survive a reload
+          else if (view === "episodes" || legacyCampaign[url.searchParams.get("utm_campaign")]) url.searchParams.set("view", view);
           if (category !== "all") url.searchParams.set("filter", category);
           url.hash = "";
           history[method](history.state, "", url.href.replace(/#$/, ""));
@@ -468,7 +477,7 @@
           const params = new URLSearchParams(location.search);
           const hash = location.hash.slice(1);
           const oldLink = legacyHash[hash] || (episodes[hash] && hash);
-          const ep = params.get("ep") || oldLink || legacyCampaign[params.get("utm_campaign")];
+          const ep = params.get("ep") || oldLink || (!params.has("view") && legacyCampaign[params.get("utm_campaign")]);
           view = episodes[ep] ? ep : params.get("view") === "episodes" ? "episodes" : "tools";
           category = categories[params.get("filter")] ? params.get("filter") : "all";
           if (oldLink) writeUrl();
@@ -523,7 +532,7 @@
           const apply = () => {
             const theme = root.dataset.theme === "light" ? "dark" : "light";
             root.dataset.theme = theme;
-            document.querySelector('meta[name="theme-color"]').content = theme === "light" ? "#f5f4f0" : "#0e1015";
+            document.querySelector('meta[name="theme-color"]').content = theme === "light" ? "#f4f3ef" : "#0a0d12";
             try {
               localStorage.setItem("forkedstack-theme", theme);
             } catch {}

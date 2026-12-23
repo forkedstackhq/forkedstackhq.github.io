@@ -38,7 +38,6 @@
   let picks = parse(location.search);
   let shared = picks.length > 0;
   let forked = false;
-  let shown = 0; // the amount on screen while it counts
   const current = () => (picks.length ? picks : EXAMPLE);
 
   /* ---------- The 3D stack: paid app on the front of each slab, free tool on its back ---------- */
@@ -71,32 +70,40 @@
     }
   }
 
-  function countTo(amount, ids) {
-    const from = shown;
-    const start = performance.now();
-    const length = reduced.matches ? 0 : 650;
-    const step = (now) => {
-      const t = length ? Math.min(1, Math.max(0, now - start) / length) : 1;
-      shown = Math.round(from + (amount - from) * (1 - (1 - t) ** 3));
-      $("sum").textContent = money(shown, ids);
-      if (t < 1) countTo.frame = requestAnimationFrame(step);
-    };
-    cancelAnimationFrame(countTo.frame);
-    step(start);
+  // Odometer: one cell per character of the biggest possible amount, unused cells fold away
+  const longest = [...money(total([...subs.keys()]), [...subs.keys()])];
+  function roll(box, text) {
+    if (!box.firstChild) {
+      const cells = longest.map((char, i) =>
+        /\d/.test(char)
+          ? `<span class="reel" style="--d:0;--k:${longest.length - 1 - i}"></span>`
+          : `<span${char === "," ? ' class="thin"' : ""}>${char}</span>`,
+      );
+      box.innerHTML = `<span class="sr-only"></span><span class="reels" aria-hidden="true">${cells.join("")}</span>`;
+      void box.offsetWidth; // so the first amount rolls up from zero
+    }
+    box.firstChild.textContent = text;
+    const digits = text.replace(/[≈$]/g, "").padStart(longest.length);
+    [...box.lastChild.children].forEach((cell, i) => {
+      const char = /[≈$]/.test(longest[i]) ? (text.includes(longest[i]) ? longest[i] : " ") : digits[i];
+      cell.toggleAttribute("data-off", char === " ");
+      if (cell.className === "reel") cell.style.setProperty("--d", Number(char));
+    });
   }
 
   function drawBill() {
     const ids = current();
-    const year = money(total(ids), ids);
     const count = toolIds(ids).length;
     const mine = shared ? "Shared stack" : "Your stack";
     $("sum-label").textContent = `${picks.length ? mine : "Example stack"}${forked ? ", forked" : ", per year"}`;
     $("sum").classList.toggle("good", forked);
-    countTo(forked ? 0 : total(ids), forked ? [] : ids);
-    $("sum-note").textContent = forked
-      ? `${year} a year you could stop paying. Hardware, electricity and your time aren't included.`
+    roll($("sum"), forked ? "$0" : money(total(ids), ids));
+    $("note-sum").hidden = !forked && !picks.length;
+    roll($("note-sum"), money(forked ? total(ids) : Math.round(total(ids) / 12), ids));
+    $("note-text").textContent = forked
+      ? " a year you could stop paying. Hardware, electricity and your time aren't included."
       : picks.length
-        ? `${money(Math.round(total(ids) / 12), ids)} a month. Fork it to see the free tool behind each app.`
+        ? " a month. Fork it to see the free tool behind each app."
         : "Tap the apps you pay for, or fork this one to see how it works.";
     $("fork").hidden = forked;
     $("receipt-open").hidden = !forked || !picks.length;
@@ -198,7 +205,7 @@
       c.setLineDash([]);
     };
 
-    c.fillStyle = "#0e1015";
+    c.fillStyle = "#0a0d12";
     c.fillRect(0, 0, 1080, 1920);
     c.fillStyle = "rgba(255,255,255,0.04)";
     for (let at = 36; at < 1920; at += 72) {
@@ -215,7 +222,7 @@
     c.shadowColor = "rgba(0,0,0,0.65)";
     c.shadowBlur = 70;
     c.shadowOffsetY = 34;
-    c.fillStyle = "#f5f4f0";
+    c.fillStyle = "#f4f3ef";
     c.beginPath();
     c.moveTo(110, top);
     for (let x = 110; x < 970; x += 20) {
@@ -245,7 +252,7 @@
       c.fillRect(170, y - size * 0.34, wide, 2);
       text(money(year, [id]), 910, y, mono(size), soft, "right");
       text(`→ ${tool.name}${tool.limit ? ` (${tool.limit.toLowerCase()})` : ""}`, 170, y + size * 1.22, mono(size, 700));
-      text("$0", 910, y + size * 1.22, mono(size, 700), tool.terms ? ink : "#007a33", "right");
+      text("$0", 910, y + size * 1.22, mono(size, 700), tool.terms ? ink : "#047857", "right");
     });
 
     const end = top + 196 + row * ids.length;
@@ -258,10 +265,12 @@
     // The selection box from the Shorts
     c.font = display(128);
     const zero = c.measureText("$0").width;
-    text("$0", 886, end + 202, display(128), ink, "right");
     const [x, y, w, h] = [886 - zero - 18, end + 94, zero + 36, 128];
+    c.fillStyle = "#34d399";
+    c.fillRect(x, y, w, h);
+    text("$0", 886, end + 202, display(128), ink, "right");
     c.strokeStyle = "#ff4d00";
-    c.fillStyle = "#f5f4f0";
+    c.fillStyle = "#f4f3ef";
     c.lineWidth = 4;
     c.strokeRect(x, y, w, h);
     for (const [px, py] of [[x, y], [x + w, y], [x, y + h], [x + w, y + h]]) {

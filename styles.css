@@ -46,28 +46,28 @@
   font-display: swap;
 }
 
-/* Electric Studio. Colour carries meaning only: orange = active/primary, green = $0 and safe for commercial use, crimson = non-commercial or paid. */
+/* Electric Studio. Colour carries meaning only: orange = active/primary, green = $0 and MIT/Apache-2.0, crimson = paid or a license trap. */
 :root {
   color-scheme: dark;
-  --bg: #0e1015;
+  --bg: #0a0d12;
   --grid: rgba(255, 255, 255, 0.035);
-  --surface: #141821;
-  --raised: #1c212c;
-  --well: #0b0d12;
-  --line: rgba(255, 255, 255, 0.075);
-  --edge: rgba(255, 255, 255, 0.09);
+  --surface: #111622;
+  --raised: #1a202d;
+  --well: #07090d;
+  --line: rgba(255, 255, 255, 0.08);
+  --edge: rgba(255, 255, 255, 0.08);
   --ink: #f8fafc;
   --ink-2: #aeb6c4;
   --ink-3: #8a93a3;
-  --glass: rgba(20, 24, 33, 0.72);
+  --glass: rgba(10, 13, 18, 0.74);
   --gleam: rgba(255, 255, 255, 0.42);
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 14px 28px -16px rgba(0, 0, 0, 0.8);
-  --shadow-key: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 1px 2px rgba(0, 0, 0, 0.55);
-  --shadow-well: inset 0 1px 3px rgba(0, 0, 0, 0.65), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 24px -18px rgba(0, 0, 0, 0.5);
+  --shadow-key: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-well: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
 
   --accent: #ff4d00;
-  --good: #00c853;
-  --bad: #e11d48;
+  --good: #34d399;
+  --bad: #ff3b5c;
   --on-accent: #111318;
 
   /* Concentric corners: outer = inner + padding */
@@ -79,7 +79,7 @@
   --mono: "JetBrains Mono", ui-monospace, monospace;
 
   /* Read by the consent panel in metrics.js */
-  --consent-bg: rgba(20, 24, 33, 0.94);
+  --consent-bg: rgba(17, 22, 34, 0.94);
   --consent-ink: var(--ink);
   --consent-ink-2: var(--ink-2);
   --consent-line: var(--line);
@@ -89,17 +89,18 @@
 
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg: #f5f4f0;
+  --bg: #f4f3ef;
   --grid: rgba(17, 19, 24, 0.05);
   --surface: #ffffff;
   --raised: #ffffff;
   --well: #eceae4;
-  --line: rgba(17, 19, 24, 0.12);
+  --line: #e5e4df;
   --edge: #ffffff;
+  --good: #10b981;
   --ink: #111318;
   --ink-2: #4a515d;
   --ink-3: #626975;
-  --glass: rgba(255, 255, 255, 0.76);
+  --glass: rgba(244, 243, 239, 0.8);
   --consent-bg: rgba(255, 255, 255, 0.94);
   --gleam: rgba(17, 19, 24, 0.34);
   --shadow: 0 1px 2px rgba(17, 19, 24, 0.05), 0 14px 26px -18px rgba(17, 19, 24, 0.22);
@@ -203,7 +204,7 @@ summary {
   z-index: 60;
   top: 8px;
   left: 8px;
-  padding: 10px 16px;
+  padding: 11px 16px;
   border-radius: var(--r);
   color: var(--on-accent);
   background: var(--accent);
@@ -220,28 +221,24 @@ summary {
   margin-inline: auto;
 }
 
-/* Header: glass pill, 6px padding + 10px keys = 16px shell */
+/* Header: one 52px glass bar, contents on the same edges as .wrap */
 .topbar {
   position: sticky;
   z-index: 40;
-  top: 10px;
+  top: 0;
   display: flex;
   align-items: center;
   gap: 4px;
-  margin-top: 10px;
-  padding: 5px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
+  padding: 4px max(16px, (100% - 1240px) / 2);
+  border-bottom: 1px solid var(--line);
   background: var(--glass);
   -webkit-backdrop-filter: blur(16px) saturate(140%);
   backdrop-filter: blur(16px) saturate(140%);
-  box-shadow: inset 0 1px 0 var(--edge), var(--shadow);
 }
 
 .brand {
   margin-right: auto;
-  padding: 8px 10px;
-  border-radius: 10px;
+  padding: 10px 10px 10px 0;
   font: 700 17px/24px var(--display);
   letter-spacing: -0.03em;
   text-decoration: none;
@@ -258,7 +255,7 @@ summary {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 40px;
+  min-height: 44px;
   border: 0;
   border-radius: 10px;
   color: var(--ink-2);
@@ -281,7 +278,7 @@ summary {
 }
 
 .icon-key {
-  min-width: 40px;
+  min-width: 44px;
   padding: 0 11px;
 }
 
@@ -376,7 +373,7 @@ summary {
 
 .fork > .fold {
   grid-area: prices;
-  align-self: start;
+  align-self: end;
 }
 
 .chips {
@@ -562,7 +559,7 @@ summary {
 
 .back {
   color: #111318;
-  background: linear-gradient(#fff, #f5f4f0 12%, #e2e0d9);
+  background: linear-gradient(#fff, #f4f3ef 12%, #e2e0d9);
   box-shadow: inset 0 0 0 1px rgba(17, 19, 24, 0.12);
   transform: rotateY(180deg) translateZ(calc(var(--d) / 2));
 }
@@ -623,9 +620,48 @@ summary {
   letter-spacing: -0.04em;
 }
 
+/* Odometer: one fixed-width cell per character, so nothing around it moves while digits roll */
+.reels {
+  display: inline-flex;
+  letter-spacing: 0;
+}
+
+.reels > * {
+  width: 0.62em;
+  height: 1.15em;
+  overflow: hidden;
+  overflow: visible clip;
+  line-height: 1.15;
+  text-align: center;
+  transition: width 420ms var(--ease), opacity 200ms ease;
+}
+
+.reels > .thin {
+  width: 0.3em;
+}
+
+.reels > [data-off] {
+  width: 0;
+  opacity: 0;
+}
+
+.reel::before {
+  content: "0\a 1\a 2\a 3\a 4\a 5\a 6\a 7\a 8\a 9";
+  display: block;
+  white-space: pre;
+  transform: translateY(calc(var(--d) * -10%));
+  transition: transform 700ms var(--ease) calc(var(--k) * 45ms);
+}
+
 .sum .good {
   padding: 0 10px 2px;
   border-radius: 4px;
+}
+
+#note-sum {
+  margin-right: 0.15em;
+  color: var(--ink);
+  font-weight: 600;
 }
 
 .sum-note {
@@ -639,10 +675,6 @@ summary {
 
 .bill .links {
   margin-top: 14px;
-}
-
-.bill .key {
-  min-height: 44px;
 }
 
 /* Receipt */
@@ -674,6 +706,18 @@ summary {
   width: auto;
   height: min(620px, 100dvh - 66px);
   border-radius: var(--r);
+  animation: print 640ms cubic-bezier(0.3, 1.16, 0.5, 1) 60ms backwards;
+}
+
+/* The image slides out of a slot at its own top edge */
+@keyframes print {
+  from {
+    clip-path: inset(100% 0 0);
+    transform: translateY(-100%);
+  }
+  to {
+    clip-path: inset(0);
+  }
 }
 
 .receipt h2 {
@@ -698,11 +742,11 @@ summary {
   background: linear-gradient(
     112deg,
     transparent 34%,
-    rgba(17, 19, 24, 0.055) 38% 47%,
+    rgba(17, 19, 24, 0.04) 38% 47%,
     transparent 51% 54%,
-    rgba(17, 19, 24, 0.055) 58% 67%,
+    rgba(17, 19, 24, 0.04) 58% 67%,
     transparent 71% 74%,
-    rgba(17, 19, 24, 0.045) 78% 87%,
+    rgba(17, 19, 24, 0.04) 78% 87%,
     transparent 91%
   );
   -webkit-mask-image: linear-gradient(#000 30%, transparent);
@@ -731,7 +775,7 @@ summary {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 14px;
   border: 0;
   border-radius: 10px;
@@ -765,7 +809,7 @@ summary {
   align-items: center;
   justify-content: center;
   gap: 7px;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 14px;
   border: 1px solid var(--line);
   border-radius: var(--r);
@@ -912,11 +956,10 @@ summary {
 .spot-side {
   display: grid;
   align-content: start;
-  gap: 12px;
   min-width: 0;
 }
 
-.fold {
+.fork > .fold {
   border-radius: var(--r);
   background: var(--well);
   box-shadow: var(--shadow-well);
@@ -950,6 +993,19 @@ summary {
 
 .fold-body {
   padding: 0 14px 12px;
+}
+
+/* Inside a panel: hairlines, not another box */
+.spot-side > * + * {
+  border-top: 1px solid var(--line);
+}
+
+.spot-side :is(summary, h3) {
+  padding-inline: 0;
+}
+
+.spot-side .fold-body {
+  padding-inline: 0;
 }
 
 .fold-body > p,
@@ -996,6 +1052,18 @@ td {
   font-variant-numeric: tabular-nums;
 }
 
+/* The whole first cell opens the source */
+#prices tbody th {
+  position: relative;
+  height: 44px;
+}
+
+#prices a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
 #prices :is(th, td) {
   overflow-wrap: break-word;
 }
@@ -1009,7 +1077,7 @@ td:last-child {
   display: grid;
   grid-template-columns: 20px 1fr;
   gap: 12px;
-  padding: 10px 0;
+  padding: 12px 0;
   border-top: 1px solid var(--line);
   font-size: 13.5px;
   line-height: 20px;
@@ -1036,19 +1104,12 @@ td:last-child {
 
 .kit {
   padding-bottom: 14px;
-  border-radius: var(--r);
-  background: var(--well);
-  box-shadow: var(--shadow-well);
-}
-
-.kit > :not(h3) {
-  margin-inline: 14px;
 }
 
 .kit audio {
   display: block;
-  width: calc(100% - 28px);
-  height: 40px;
+  width: 100%;
+  height: 44px;
   margin-top: 12px;
 }
 
@@ -1103,8 +1164,8 @@ td:last-child {
 
 .search button {
   position: absolute;
-  top: 4px;
-  right: 4px;
+  top: 2px;
+  right: 2px;
 }
 
 /* Tools */
@@ -1115,10 +1176,11 @@ td:last-child {
 
 .result {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 14px;
+  min-height: 44px;
+  margin-bottom: 8px;
 }
 
 .result h2 {
@@ -1129,7 +1191,8 @@ td:last-child {
 
 .text-btn {
   flex: none;
-  padding: 4px 0;
+  min-height: 44px;
+  padding: 0;
   border: 0;
   background: none;
   font-size: 13.5px;
@@ -1145,10 +1208,26 @@ td:last-child {
   gap: 16px;
 }
 
+/* Name, swap, summary, catch, facts and buttons line up across a row of cards */
 .card {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-row: span 6;
+  grid-template-rows: subgrid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
   min-width: 0;
+}
+
+.ep-card {
+  grid-row: span 4;
+}
+
+/* Older browsers: same spacing, rows just don't line up between cards */
+@supports not (grid-template-rows: subgrid) {
+  .card {
+    grid-row: auto;
+    gap: 14px;
+  }
 }
 
 .card-head {
@@ -1190,7 +1269,7 @@ td:last-child {
 .badge--bad {
   padding: 3px 8px;
   border-radius: 4px;
-  color: #fff;
+  color: var(--on-accent);
   background: var(--bad);
 }
 
@@ -1202,12 +1281,7 @@ td:last-child {
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 40px;
-  margin-top: 12px;
-  padding: 6px 6px 6px 12px;
-  border-radius: var(--r);
-  background: var(--well);
-  box-shadow: var(--shadow-well);
+  min-height: 28px;
   font-size: 13px;
   line-height: 18px;
 }
@@ -1228,7 +1302,7 @@ td:last-child {
   flex: none;
   max-width: 55%;
   margin-left: auto;
-  padding: 5px 9px;
+  padding: 5px 8px;
   border-radius: 4px;
   color: var(--ink);
   background: var(--raised);
@@ -1243,7 +1317,7 @@ td:last-child {
 }
 
 .bad {
-  color: #fff;
+  color: var(--on-accent);
   background: var(--bad);
   box-shadow: none;
 }
@@ -1257,20 +1331,28 @@ td .bad {
 }
 
 .card-text {
-  min-height: 42px;
-  margin-top: 14px;
   color: var(--ink-2);
   font-size: 14px;
   line-height: 21px;
   text-wrap: pretty;
 }
 
+/* The catch is its own block: what limits you, apart from what it does */
 .catch {
-  min-height: 0;
-  margin: 8px 0 12px;
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.catch .i {
+  margin-top: 2px;
+  color: var(--bad);
 }
 
 .catch b {
+  display: block;
   color: var(--ink);
 }
 
@@ -1278,7 +1360,7 @@ td .bad {
   display: flex;
   flex-wrap: wrap;
   gap: 2px 14px;
-  margin-top: auto;
+  align-content: start;
   color: var(--ink-2);
   font: 500 12px/18px var(--mono);
 }
@@ -1293,10 +1375,15 @@ td .bad {
 .grid-note {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 16px;
-  margin-top: 18px;
+  gap: 0 16px;
+  margin-top: 6px;
   color: var(--ink-3);
   font-size: 13.5px;
+}
+
+.grid-note > span,
+.grid-note a {
+  padding: 12px 0;
 }
 
 .grid-note a {
@@ -1305,19 +1392,15 @@ td .bad {
 }
 
 .platforms {
-  margin: 2px 0 14px;
+  flex-basis: 100%;
   color: var(--ink-3);
-  font: 500 12px/18px var(--mono);
 }
 
 .card-foot {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
-}
-
-.ep-card .card-foot {
-  margin-top: auto;
+  align-self: end;
 }
 
 /* Terminal stays dark in both themes: 4px padding + 4px key = 8px */
@@ -1355,7 +1438,7 @@ td .bad {
   justify-content: center;
   gap: 6px;
   min-width: 82px;
-  min-height: 36px;
+  min-height: 44px;
   border: 0;
   border-radius: 4px;
   color: #f8fafc;
@@ -1371,8 +1454,14 @@ td .bad {
   height: 14px;
 }
 
-.copy[data-done] {
-  color: var(--good);
+.copy[data-done] .i {
+  animation: pop 260ms cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+@keyframes pop {
+  from {
+    scale: 0.4;
+  }
 }
 
 .actions {
@@ -1383,14 +1472,6 @@ td .bad {
 
 .actions .key:first-child {
   flex: 1;
-}
-
-.ep-card h3 {
-  margin-top: 8px;
-}
-
-.ep-card .card-text {
-  margin-bottom: 14px;
 }
 
 .grid--episodes {
@@ -1412,10 +1493,10 @@ td .bad {
 
 /* Studio offer: quieter than the tools */
 .offer {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px 32px;
+  gap: 24px 32px;
   margin-top: 72px;
   padding: 24px 0;
   border-block: 1px solid var(--line);
@@ -1436,6 +1517,38 @@ td .bad {
   text-wrap: pretty;
 }
 
+.steps {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps li {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  font: 700 15px/20px var(--display);
+  letter-spacing: -0.01em;
+}
+
+.steps b {
+  color: var(--ink-3);
+  font: 500 12px/20px var(--mono);
+}
+
+.steps .i {
+  color: var(--ink-2);
+}
+
+.steps .i:last-child {
+  color: var(--ink-3);
+}
+
 .site-footer {
   padding: 24px 0 40px;
   color: var(--ink-2);
@@ -1450,7 +1563,10 @@ td .bad {
 }
 
 .site-footer-links > a {
-  padding: 6px 0;
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
   text-decoration: none;
 }
 
@@ -1562,11 +1678,12 @@ td .bad {
   }
 
   .topbar {
-    gap: 2px;
+    gap: 0;
+    padding-inline: 12px;
   }
 
   .brand {
-    padding-inline: 8px;
+    padding-right: 4px;
     font-size: 16px;
   }
 
@@ -1575,7 +1692,7 @@ td .bad {
   }
 
   .views a {
-    min-width: 40px;
+    min-width: 44px;
     padding: 0 9px;
     font-size: 13px;
   }
@@ -1755,18 +1872,40 @@ td .bad {
     gap: 12px;
   }
 
-  .card-text {
-    min-height: 0;
-  }
-
   .tools {
     padding-top: 24px;
   }
 
+  .card {
+    grid-row: auto;
+    grid-template-rows: none;
+    gap: 14px;
+  }
+
   .offer {
-    flex-direction: column;
-    align-items: flex-start;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    gap: 20px;
     margin-top: 48px;
+  }
+
+  .steps {
+    width: 100%;
+    gap: 12px;
+  }
+
+  /* Number and arrow above the title: three short columns instead of three rows */
+  .steps li {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-content: start;
+    gap: 6px 8px;
+    font-size: 14px;
+    line-height: 18px;
+  }
+
+  .steps span {
+    grid-column: 1 / -1;
+    grid-row: 2;
   }
 }
 
@@ -1778,6 +1917,10 @@ td .bad {
 }
 
 @media (max-width: 350px) {
+  .sum {
+    font-size: 36px;
+  }
+
   #search-open {
     display: none;
   }
