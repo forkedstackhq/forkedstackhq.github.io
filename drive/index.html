@@ -34,15 +34,40 @@
       .intro p { max-width: 58ch; margin-top: 10px; color: var(--ink-2); font-size: 16px; }
       .viewer { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 28px; align-items: start; }
       .viewer > * { min-width: 0; }
-      .shot { display: block; width: 100%; height: clamp(300px, 100svh - 325px, 675px); border-radius: var(--r-zone); object-fit: cover; object-position: 50% 60%; background: var(--well); }
-      .slide { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
-      .slide input { flex: 1; min-width: 0; height: 44px; margin: 0; accent-color: var(--accent); cursor: pointer; touch-action: pan-y; }
+      .stage { position: relative; isolation: isolate; }
+      .glow { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; filter: blur(36px) saturate(1.5); opacity: 0.55; pointer-events: none; }
+      [data-theme="light"] .glow { opacity: 0.4; }
+      .shot { position: relative; height: clamp(300px, 100svh - 350px, 675px); border-radius: var(--r-zone); overflow: hidden; background: var(--well); }
+      .layer, .layer > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+      .layer > * { object-fit: cover; object-position: 50% 60%; }
+      .layer.top { z-index: 1; }
+      .layer video { opacity: 0; transition: opacity 200ms ease; }
+      .layer.rolling video { opacity: 1; }
+      .gate { position: absolute; inset: 0; z-index: 2; border: 6px solid var(--accent); border-radius: var(--r-zone); box-shadow: 0 0 28px var(--accent), inset 0 0 28px var(--accent); opacity: 0; pointer-events: none; }
+      .on-shot { position: absolute; bottom: 12px; z-index: 3; border-color: rgba(255, 255, 255, 0.22); background: rgba(9, 11, 15, 0.78); color: #fff; }
+      #tour { left: 12px; }
+      #motion { right: 12px; width: 44px; padding: 0; }
+      .slide { display: flex; align-items: flex-end; gap: 8px; margin-top: 12px; }
+      .track { position: relative; flex: 1; min-width: 0; height: 64px; container-type: inline-size; border-radius: var(--r-key); }
+      .track:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+      .track input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; appearance: none; cursor: pointer; touch-action: pan-y; }
+      /* A thumb as wide as one bar, so a tap on a bar picks that version. */
+      .track input::-webkit-slider-thumb { appearance: none; width: 5cqw; height: 64px; }
+      .track input::-moz-range-thumb { width: 5cqw; height: 64px; border: 0; }
+      .bars { position: absolute; inset: 0 0 20px; display: grid; grid-template-columns: repeat(20, 1fr); align-items: end; }
+      .bars i { margin: 0 12%; border-radius: 2px 2px 0 0; background: var(--ink-3); opacity: 0.45; transform-origin: 50% 100%; transition: background-color 180ms ease, opacity 180ms ease; animation: grow 500ms var(--ease) calc(var(--i) * 25ms) backwards; }
+      .bars i.lit { background: var(--accent); opacity: 1; }
+      .track::before { content: ""; position: absolute; inset: auto 0 9px; height: 2px; background: var(--line-2); }
+      .knob { position: absolute; bottom: 2px; left: 0; width: 5%; transition: transform 180ms var(--ease); }
+      .knob::before { content: ""; display: block; width: 16px; height: 16px; margin-left: calc(50% - 8px); border: 3px solid var(--bg); border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+      @keyframes grow { from { transform: scaleY(0.05); } }
+      @keyframes light-up { from { background-color: rgba(255, 77, 0, 0.62); } }
       .slide .key { min-width: 44px; padding: 0; }
       .slide .key:disabled { opacity: 0.4; cursor: default; }
       .what h2 { font-size: clamp(26px, 3vw, 36px); line-height: 1.1; letter-spacing: -0.03em; }
       .what h2 span { color: var(--ink-3); }
       .count { margin-top: 6px; color: var(--ink); font: 700 15px/1.5 var(--mono); font-variant-numeric: tabular-nums; }
-      .count span { color: var(--ink-2); font-weight: 500; }
+      .count span span { color: var(--ink-2); font-weight: 500; }
       .adds { min-height: 3.1em; margin-top: 6px; color: var(--ink-2); }
       .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 0 10px; }
       .only { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; margin-right: auto; font-weight: 600; cursor: pointer; }
@@ -52,6 +77,7 @@
       .row { display: block; min-height: 1.6em; padding-right: 20px; white-space: pre; }
       .row::before { content: attr(data-n) "  "; display: inline-block; width: 6ch; margin-right: 1ch; padding-left: 1ch; color: #7d8697; text-align: right; }
       .row.new { background: rgba(255, 77, 0, 0.17); color: #fff; box-shadow: inset 3px 0 #ff4d00; }
+      .row[style] { animation: light-up 700ms var(--ease) calc(var(--i) * 30ms) backwards; }
       .row.new::before { content: attr(data-n) " +"; color: #ff8a57; }
       .fresh .row:not(.new) { display: none; }
       .notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 28px 40px; margin-top: 56px; }
@@ -62,7 +88,7 @@
       @media (max-width: 860px) {
         .intro { padding: 18px 0 16px; }
         .viewer { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-        .shot { height: clamp(260px, 100svh - 390px, 620px); }
+        .shot { height: clamp(260px, 100svh - 415px, 620px); }
         .code { height: 70svh; }
         .only { flex-basis: 100%; }
       }
@@ -76,6 +102,8 @@
       <symbol id="share" viewBox="0 0 24 24"><path d="M12 2v13" /><path d="m16 6-4-4-4 4" /><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" /></symbol>
       <symbol id="left" viewBox="0 0 24 24"><path d="M19 12H5" /><path d="m12 19-7-7 7-7" /></symbol>
       <symbol id="right" viewBox="0 0 24 24"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></symbol>
+      <symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l14-8z" /></symbol>
+      <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14" /><path d="M16 5v14" /></symbol>
     </svg>
     <a class="skip-link" href="#version">Skip to the slider</a>
 
@@ -102,16 +130,29 @@
 
       <div class="viewer">
         <div>
-          <img class="shot" id="shot" src="img/v20.webp" width="720" height="1280" alt="" />
+          <div class="stage">
+            <canvas class="glow" id="glow" width="18" height="32" aria-hidden="true"></canvas>
+            <div class="shot">
+              <div class="layer top"><img src="img/v20.webp" width="720" height="1280" alt="" /><video muted loop playsinline aria-hidden="true" tabindex="-1"></video></div>
+              <div class="layer"><img alt="" /><video muted loop playsinline aria-hidden="true" tabindex="-1"></video></div>
+              <div class="gate" id="gate"></div>
+              <button class="key on-shot" type="button" id="tour"><svg class="i" aria-hidden="true"><use href="#play" /></svg><span>Play all 20</span></button>
+              <button class="key on-shot" type="button" id="motion"><svg class="i" aria-hidden="true"><use href="#pause" /></svg></button>
+            </div>
+          </div>
           <div class="slide">
             <button class="key" type="button" id="prev" aria-label="Previous version"><svg class="i" aria-hidden="true"><use href="#left" /></svg></button>
-            <input type="range" id="version" min="1" max="20" value="20" aria-label="Version" />
+            <div class="track">
+              <div class="bars" id="bars" aria-hidden="true"></div>
+              <div class="knob" id="knob" aria-hidden="true"></div>
+              <input type="range" id="version" min="1" max="20" value="20" aria-label="Version" />
+            </div>
             <button class="key" type="button" id="next" aria-label="Next version"><svg class="i" aria-hidden="true"><use href="#right" /></svg></button>
           </div>
         </div>
         <section class="what" aria-label="The selected version">
           <h2 id="name"></h2>
-          <p class="count" id="count"></p>
+          <p class="count"><b id="lines"></b><span id="more"></span></p>
           <p class="adds" id="adds"></p>
           <div class="bar">
             <label class="only" id="only-label"><input type="checkbox" id="only" />Only new or changed lines</label>
@@ -132,7 +173,7 @@
         <div>
           <h2>How it was made</h2>
           <p>Claude Opus 5.6 coded it with three.js. Version 20 came first and was then cut into 20 files, so the steps show what each part adds, not the order it was written in.</p>
-          <p>There are no 3D models and no image files in the scene. The flat signs use an ordinary font. Every picture above is the same moment of the drive, rendered from the file you see next to it.</p>
+          <p>There are no 3D models and no image files in the scene. The flat signs use an ordinary font. Every moving picture above is the same five seconds of the drive, rendered from the file you see next to it.</p>
         </div>
         <div>
           <h2>Run it yourself</h2>
@@ -188,6 +229,9 @@ rig.render(create(), 1420, 64);</code></pre>
         const pad = (v) => String(v).padStart(2, "0");
         const source = (v) => `code/v${pad(v)}.txt`;
         const files = new Map(); // version -> promise of its code
+        const clips = new Map(); // version -> promise of its film, as an address in memory
+        const still = matchMedia("(prefers-reduced-motion: reduce)");
+        let moving = !still.matches && !navigator.connection?.saveData;
         let now = 0;
 
         const load = (v) => {
@@ -202,20 +246,130 @@ rig.render(create(), 1420, 64);</code></pre>
           return files.get(v);
         };
 
+        const clip = (v) => {
+          if (!clips.has(v))
+            clips.set(v, fetch(`loop/v${pad(v)}.mp4`).then(async (r) => {
+              if (!r.ok) throw new Error(r.status);
+              return URL.createObjectURL(await r.blob());
+            }).catch((error) => {
+              clips.delete(v);
+              throw error;
+            }));
+          return clips.get(v);
+        };
+        const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+
+        // Two pictures on top of each other. The next version opens in the one below, then comes up through a gate.
+        const layers = [...document.querySelectorAll(".layer")].map((box) => ({ box, img: box.querySelector("img"), film: box.querySelector("video"), v: 0 }));
+        let [top, under] = layers;
+        let changed = -1e9;
+        top.v = 20;
+
+        async function roll(layer) {
+          if (!moving) return;
+          const { film, v } = layer;
+          try {
+            const url = await clip(v);
+            if (layer.v !== v || !moving) return;
+            if (film.getAttribute("src") !== url) {
+              film.src = url;
+              // Keep the car where it is on the street. A still that is already showing is the first frame.
+              film.currentTime = layer === under && top.box.classList.contains("rolling") ? top.film.currentTime : 0;
+            }
+            await film.play();
+            if (layer.v === v) layer.box.classList.add("rolling");
+          } catch (error) {
+            if (error.name === "NotAllowedError") setMoving(false); // a phone that saves battery; the stills stay
+          }
+        }
+
+        async function picture(v) {
+          const quick = performance.now() - changed < 400; // dragging: no gates, no films
+          changed = performance.now();
+          const mine = () => v === now;
+          if (top.v !== v) {
+            const layer = under;
+            layer.box.getAnimations().concat($("gate").getAnimations()).forEach((a) => a.cancel());
+            layer.v = v;
+            layer.box.classList.remove("rolling");
+            layer.film.removeAttribute("src");
+            layer.film.load();
+            layer.img.src = `img/v${pad(v)}.webp`;
+            layer.img.alt = `Version ${v}, ${versions[v - 1].label}. ${adds[v - 1]}`;
+            const film = quick ? null : roll(layer);
+            await layer.img.decode().catch(() => {});
+            if (!quick) await Promise.race([film, wait(350)]);
+            if (!mine() || layer.v !== v) return;
+            [top, under] = [layer, top];
+            top.box.classList.add("top");
+            under.box.classList.remove("top");
+            under.img.alt = "";
+            if (!quick && !still.matches) {
+              const how = { duration: 620, easing: "cubic-bezier(0.77, 0, 0.175, 1)" };
+              $("gate").animate([{ transform: "scale(0.04)", opacity: 1 }, { opacity: 1, offset: 0.85 }, { transform: "scale(1)", opacity: 0 }], how);
+              top.box.animate({ clipPath: ["inset(48%)", "inset(0%)"] }, how);
+            }
+          } else top.img.alt = `Version ${v}, ${versions[v - 1].label}. ${adds[v - 1]}`;
+          await wait(quick ? 250 : 640);
+          if (!mine()) return;
+          under.film.pause();
+          roll(top);
+          if (moving) clip((v % 20) + 1).catch(() => {});
+        }
+
+        function setMoving(on) {
+          moving = on;
+          $("motion").setAttribute("aria-label", `${on ? "Pause" : "Play"} the moving picture`);
+          $("motion").querySelector("use").setAttribute("href", on ? "#pause" : "#play");
+          if (on && top.v === now) roll(top);
+          else layers.forEach(({ film }) => film.pause());
+        }
+
+        // The light around the picture: a tiny copy of it, blurred by the style above.
+        const glow = $("glow").getContext("2d");
+        function shine() {
+          const from = top.box.classList.contains("rolling") ? top.film : top.img;
+          if (from === top.img ? !from.naturalWidth : from.readyState < 2) return;
+          glow.globalAlpha = 0.2;
+          glow.drawImage(from, 0, 0, 18, 32);
+        }
+        setInterval(shine, 100);
+
+        let ticking = 0;
+        function count(to) {
+          const from = Number($("lines").textContent) || to;
+          const start = performance.now();
+          cancelAnimationFrame(ticking);
+          const tick = (time) => {
+            const k = still.matches ? 1 : Math.min(1, Math.max(0, (time - start) / 500));
+            $("lines").textContent = Math.round(from + (to - from) * (1 - (1 - k) ** 3));
+            if (k < 1) ticking = requestAnimationFrame(tick);
+          };
+          tick(start);
+        }
+
+        // Straight to what this version adds, a few lines of context above it.
+        function aim() {
+          const first = $("code").classList.contains("fresh") ? null : $("code").querySelector(".new");
+          $("code").scrollTo(0, first ? first.offsetTop - $("code").firstElementChild.offsetTop - 60 : 0);
+        }
+
         function paint(text, v) {
           const fresh = new Set(versions[v - 1].fresh.flatMap(([from, many]) => Array.from({ length: many }, (_, i) => from + i)));
           const code = document.createElement("code");
           let n = 0;
+          let lit = 0;
           text.replace(/\n$/, "").split("\n").forEach((line, i) => {
             const row = document.createElement("span");
             const counts = line.trim() && !/^\s*(\/\/|\/\*.*\*\/\s*$)/.test(line); // the rule of tools/boom3d_009_split.mjs
             row.className = fresh.has(i + 1) ? "row new" : "row";
+            if (fresh.has(i + 1) && lit < 30) row.style.setProperty("--i", lit++);
             row.dataset.n = counts ? ++n : "";
             row.textContent = line + "\n";
             code.append(row);
           });
           $("code").replaceChildren(code);
-          $("code").scrollTo(0, 0);
+          aim();
         }
 
         async function show(v) {
@@ -225,10 +379,12 @@ rig.render(create(), 1420, 64);</code></pre>
           const more = v > 1 ? lines - versions[v - 2].lines : 0;
           $("version").value = v;
           $("version").setAttribute("aria-valuetext", `${v}, ${label}, ${lines} lines of code`);
-          $("shot").src = `img/v${pad(v)}.webp`;
-          $("shot").alt = `Version ${v}, ${label}. ${adds[v - 1]}`;
+          $("knob").style.transform = `translateX(${(v - 1) * 100}%)`;
+          [...$("bars").children].forEach((bar, i) => bar.classList.toggle("lit", i < v));
+          picture(v);
           $("name").innerHTML = `<span>${pad(v)}</span> ${label}`;
-          $("count").innerHTML = `${lines} lines of code${more ? `<span>, ${more} more than version ${v - 1}</span>` : ""}`;
+          count(lines);
+          $("more").innerHTML = ` lines of code${more ? `<span>, ${more} more than version ${v - 1}</span>` : ""}`;
           $("adds").textContent = adds[v - 1];
           $("prev").disabled = v === 1;
           $("next").disabled = v === 20;
@@ -257,6 +413,27 @@ rig.render(create(), 1420, 64);</code></pre>
           return v >= 1 && v <= 20 ? v : 0;
         };
 
+        // One version after another, as in the video. Anything the visitor does takes over.
+        let touring = 0;
+        const stop = () => {
+          clearTimeout(touring);
+          touring = 0;
+          $("tour").querySelector("span").textContent = "Play all 20";
+          $("tour").querySelector("use").setAttribute("href", "#play");
+        };
+        async function step() {
+          const mine = touring;
+          if (now === 20) return stop();
+          if (moving) await Promise.race([clip(now + 1).catch(() => {}), wait(2000)]);
+          if (touring !== mine) return;
+          go(now + 1);
+          touring = setTimeout(step, 1500);
+        }
+        const pick = (v) => {
+          stop();
+          go(v);
+        };
+
         async function copy(button, get) {
           const label = button.querySelector("span");
           const old = (button.dataset.label ??= label.textContent);
@@ -274,16 +451,28 @@ rig.render(create(), 1420, 64);</code></pre>
           }, 1800);
         }
 
-        $("version").addEventListener("input", (event) => go(Number(event.target.value)));
-        $("prev").addEventListener("click", () => go(now - 1));
-        $("next").addEventListener("click", () => go(now + 1));
+        $("version").addEventListener("input", (event) => pick(Number(event.target.value)));
+        $("prev").addEventListener("click", () => pick(now - 1));
+        $("next").addEventListener("click", () => pick(now + 1));
+        $("tour").addEventListener("click", () => {
+          if (touring) return stop();
+          $("tour").querySelector("span").textContent = "Stop";
+          $("tour").querySelector("use").setAttribute("href", "#pause");
+          go(1);
+          touring = setTimeout(step, 1500);
+        });
+        $("motion").addEventListener("click", () => setMoving(!moving));
         $("only").addEventListener("change", (event) => {
           $("code").classList.toggle("fresh", event.target.checked);
-          $("code").scrollTo(0, 0);
+          aim();
         });
         $("copy-code").addEventListener("click", (event) => copy(event.currentTarget, () => load(now)));
         $("copy-link").addEventListener("click", (event) => copy(event.currentTarget, () => `${location.origin}${location.pathname}#v${now}`));
-        addEventListener("hashchange", () => fromUrl() && show(fromUrl()));
+        addEventListener("hashchange", () => {
+          if (!fromUrl()) return;
+          stop();
+          show(fromUrl());
+        });
 
         const root = document.documentElement;
         const nameToggle = () => $("theme-toggle").setAttribute("aria-label", `Switch to ${root.dataset.theme === "light" ? "dark" : "light"} theme`);
@@ -298,8 +487,14 @@ rig.render(create(), 1420, 64);</code></pre>
         });
 
         nameToggle();
+        $("bars").append(...versions.map(({ lines }, i) => {
+          const bar = document.createElement("i");
+          bar.style.cssText = `--i: ${i}; height: ${(lines / versions[19].lines) * 100}%`;
+          return bar;
+        }));
         show(fromUrl() || 20);
-        // All pictures together are 1.2 MB; having them ready keeps the slider from flickering.
+        setMoving(moving);
+        // All stills together are 1.1 MB; having them ready keeps the slider from flickering.
         addEventListener("load", () => {
           if (!navigator.connection?.saveData) versions.forEach((_, i) => (new Image().src = `img/v${pad(i + 1)}.webp`));
         });
