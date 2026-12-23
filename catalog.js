@@ -1,5 +1,8 @@
 // terms: "custom" = free to run, but the license is not plain MIT/Apache/AGPL/GPL/MPL (never shown in green).
 // nonCommercial: true = the weights or code may not be used commercially (always shown in crimson).
+// weights: true = tool ships model weights with their own license layer in X-Ray.
+// codeLicense: code repo license when it differs from the weights license shown on the card.
+// catchTag: short hardware-label summary of the main catch for X-Ray.
 // catch: the one limitation people hit first. stars / updated (last code push): GitHub API, read on FORKEDSTACK_CHECKED.
 window.FORKEDSTACK_CHECKED = "2026-12-22";
 
@@ -14,6 +17,7 @@ window.FORKEDSTACK_TOOLS = [
     platforms: "macOS 14+ (Apple Silicon) · Win/Linux preview",
     summary: "A voice and screen agent that clicks through apps for you. Dry-run shows every step before anything happens.",
     catch: "Full features need an Apple Silicon Mac. It isn't signed by Apple, so macOS blocks the first launch.",
+    catchTag: "Unsigned app · Apple Silicon",
     stars: 38862,
     updated: "2026-12",
     guideUrl: "https://github.com/walidboulanouar/freefall/releases/tag/v0.3.0",
@@ -26,6 +30,7 @@ window.FORKEDSTACK_TOOLS = [
     category: "local-ai",
     name: "Kokoro-82M",
     license: "Apache-2.0",
+    weights: true,
     replacesApp: "ElevenLabs Creator",
     platforms: "Win · macOS · Linux · Python",
     summary: "Text-to-speech that runs on your own machine. The code and the model weights are both Apache 2.0.",
@@ -42,6 +47,8 @@ window.FORKEDSTACK_TOOLS = [
     category: "local-ai",
     name: "XTTS-v2",
     nonCommercial: true,
+    weights: true,
+    codeLicense: "MPL-2.0",
     license: "Coqui Public Model License",
     replacesApp: "ElevenLabs",
     platforms: "Python",
@@ -58,6 +65,8 @@ window.FORKEDSTACK_TOOLS = [
     category: "local-ai",
     name: "F5-TTS",
     nonCommercial: true,
+    weights: true,
+    codeLicense: "MIT",
     license: "CC BY-NC 4.0",
     replacesApp: "ElevenLabs",
     platforms: "Python",
@@ -112,6 +121,7 @@ window.FORKEDSTACK_TOOLS = [
     platforms: "Docker · Linux",
     summary: "A small password server that works with the Bitwarden apps and browser extensions.",
     catch: "It's unofficial, backups are your job, and other devices need HTTPS. Practice a restore with dummy logins first.",
+    catchTag: "Backups are your job",
     stars: 73038,
     updated: "2026-12",
     // From the official README: the volume keeps the vault when the container is replaced; localhost only until HTTPS is set up
@@ -130,6 +140,7 @@ window.FORKEDSTACK_TOOLS = [
     platforms: "Win · macOS · Linux",
     summary: "Run Llama, Qwen, DeepSeek and Mistral offline. Other apps can talk to it through a local API.",
     catch: "Your computer sets the limit. A thin laptop only runs the small models.",
+    catchTag: "Your hardware sets the limit",
     stars: 191000,
     updated: "2026-12",
     installCmd: "winget install Ollama.Ollama",
@@ -162,6 +173,7 @@ window.FORKEDSTACK_TOOLS = [
     platforms: "Win · macOS · Linux · Python",
     summary: "Turns speech into text and subtitles with word timestamps. A faster build of OpenAI's Whisper.",
     catch: "It's a Python library, not an app with a window.",
+    catchTag: "Python library, no app",
     stars: 27689,
     updated: "2026-12",
     installCmd: "pip install faster-whisper",
@@ -177,6 +189,7 @@ window.FORKEDSTACK_TOOLS = [
     platforms: "Win · macOS · Linux",
     summary: "Enlarges small photos and renders on your own graphics card. Drop in a file and choose the scale.",
     catch: "Needs a Vulkan-ready graphics card. Most integrated ones won't work.",
+    catchTag: "Needs a Vulkan GPU",
     stars: 54706,
     updated: "2026-12",
     installCmd: "winget install Upscayl.Upscayl",
@@ -209,6 +222,7 @@ window.FORKEDSTACK_TOOLS = [
     platforms: "Docker · iOS · Android",
     summary: "Photo and video backup from your phone to your own server, with face search and a map.",
     catch: "It isn't a backup on its own. Keep a second copy of your photos somewhere else.",
+    catchTag: "Not a backup on its own",
     stars: 123471,
     updated: "2026-12",
     guideUrl: "https://docs.immich.app/install/docker-compose/",
@@ -225,6 +239,7 @@ window.FORKEDSTACK_TOOLS = [
     platforms: "Web · Docker · Self-Hosted",
     summary: "Interface design and prototyping in the browser, built on open SVG and CSS layouts.",
     catch: "Running it yourself takes Docker. There's a hosted version if that's too much.",
+    catchTag: "Self-hosting needs Docker",
     stars: 63680,
     updated: "2026-12",
     guideUrl: "https://help.penpot.app/technical-guide/getting-started/docker/",
@@ -241,6 +256,7 @@ window.FORKEDSTACK_TOOLS = [
     platforms: "Win · macOS · Linux · iOS · Android",
     summary: "Send files between your phone and computer over local Wi-Fi. Encrypted, with no account to create.",
     catch: "Both devices have to be on the same network. It won't send across the internet.",
+    catchTag: "Same network only",
     stars: 105441,
     updated: "2026-12",
     installCmd: "winget install LocalSend.LocalSend",
@@ -256,6 +272,7 @@ window.FORKEDSTACK_TOOLS = [
     platforms: "Win · macOS · Linux",
     summary: "Trim and join large video files without re-encoding, so the footage keeps its original quality.",
     catch: "Cuts usually snap to the nearest keyframe, so the start can be slightly off.",
+    catchTag: "Cuts snap to keyframes",
     stars: 47400,
     updated: "2026-12",
     installCmd: "winget install ch.LosslessCut",
@@ -271,6 +288,7 @@ window.FORKEDSTACK_TOOLS = [
     platforms: "Web · Win · macOS · Linux · Docker",
     summary: "Test REST, GraphQL and WebSocket APIs in the browser, or host the whole thing yourself.",
     catch: "Syncing between devices needs an account.",
+    catchTag: "Sync needs an account",
     stars: 81196,
     updated: "2026-12",
     guideUrl: "https://docs.hoppscotch.io/",
@@ -287,6 +305,7 @@ window.FORKEDSTACK_TOOLS = [
     platforms: "Win · macOS · Linux · Android",
     summary: "Keeps folders in sync directly between your own devices, encrypted, with no cloud copy in between.",
     catch: "Both devices have to be online at the same time, and there's no official iPhone app.",
+    catchTag: "No official iPhone app",
     stars: 91980,
     updated: "2026-12",
     installCmd: "winget install Syncthing.Syncthing",

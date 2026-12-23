@@ -10,7 +10,7 @@
       name="description"
       content="Add up what your subscriptions cost a year and see the free tool behind each one. 18 open-source and free alternatives with the license checked and the catch spelled out."
     />
-    <meta name="theme-color" content="#0a0d12" />
+    <meta name="theme-color" content="#0b0d12" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="ForkedStack" />
     <meta property="og:title" content="ForkedStack — Better tools. Fewer subscriptions." />
@@ -43,7 +43,7 @@
     </script>
     <link rel="preload" href="./fonts/space-grotesk-700.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=9" />
-    <link rel="stylesheet" href="./styles.css?v=9" />
+    <link rel="stylesheet" href="./styles.css?v=10" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -93,7 +93,7 @@
         history.replaceState(history.state, "", url.href);
       })();
     </script>
-    <noscript><style>.rig, .chips, .fork .fold { display: none !important; }</style></noscript>
+    <noscript><style>.chassis, .xray, #search-open, #sfx-toggle { display: none !important; }</style></noscript>
     <script defer src="./metrics.js?v=9"></script>
   </head>
   <body>
@@ -110,7 +110,6 @@
       <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
       <symbol id="download" viewBox="0 0 24 24"><path d="M12 15V3" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /></symbol>
       <symbol id="play" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></symbol>
-      <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14" /><path d="M12 5v14" /></symbol>
       <symbol id="star" viewBox="0 0 24 24"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z" /></symbol>
       <symbol id="git-fork" viewBox="0 0 24 24"><circle cx="12" cy="18" r="3" /><circle cx="6" cy="6" r="3" /><circle cx="18" cy="6" r="3" /><path d="M18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9" /><path d="M12 12v3" /></symbol>
       <symbol id="share" viewBox="0 0 24 24"><path d="M12 2v13" /><path d="m16 6-4-4-4 4" /><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" /></symbol>
@@ -118,87 +117,164 @@
       <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></symbol>
       <symbol id="image" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2" /><circle cx="9" cy="9" r="2" /><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" /></symbol>
       <symbol id="film" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M7 3v18" /><path d="M3 7.5h4" /><path d="M3 12h18" /><path d="M3 16.5h4" /><path d="M17 3v18" /><path d="M17 7.5h4" /><path d="M17 16.5h4" /></symbol>
+      <symbol id="volume-2" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /><path d="M16 9a5 5 0 0 1 0 6" /><path d="M19.364 18.364a9 9 0 0 0 0-12.728" /></symbol>
+      <symbol id="volume-x" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /><path d="m22 9-6 6" /><path d="m16 9 6 6" /></symbol>
+      <symbol id="scan-line" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2" /><path d="M17 3h2a2 2 0 0 1 2 2v2" /><path d="M21 17v2a2 2 0 0 1-2 2h-2" /><path d="M7 21H5a2 2 0 0 1-2-2v-2" /><path d="M7 12h10" /></symbol>
+      <symbol id="undo-2" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11" /></symbol>
+      <symbol id="corner-down-left" viewBox="0 0 24 24"><path d="M20 4v7a4 4 0 0 1-4 4H4" /><path d="m9 10-5 5 5 5" /></symbol>
     </svg>
     <a class="skip-link" href="#tools">Skip to tools</a>
 
-    <header class="topbar">
-      <a class="brand" href="./" data-go="tools">ForkedStack</a>
-      <nav class="views" aria-label="Views">
-        <a href="./" data-go="tools">Tools</a>
-        <a href="?view=episodes" data-go="episodes">Episodes</a>
-        <a href="?ep=001" data-go="001" aria-label="Voice Kit"><span><span class="wide">Voice </span>Kit</span></a>
+    <header class="dock">
+      <nav class="dock-pill" aria-label="Main">
+        <a class="brand" href="./" data-go="tools"><i class="status-dot" aria-hidden="true"></i>ForkedStack</a>
+        <div class="views">
+          <a class="views-tools" href="./" data-go="tools">Tools</a>
+          <a href="?view=episodes" data-go="episodes">Episodes</a>
+          <a href="?ep=001" data-go="001" aria-label="Voice Kit"><span><span class="wide">Voice </span>Kit</span></a>
+        </div>
+        <span class="dock-sep" aria-hidden="true"></span>
+        <button class="icon-key" type="button" id="sfx-toggle" aria-pressed="false" aria-label="Sound effects">
+          <svg class="i sfx-off" aria-hidden="true"><use href="#volume-x" /></svg>
+          <svg class="i sfx-on" aria-hidden="true"><use href="#volume-2" /></svg>
+          <span class="label">SFX</span>
+        </button>
+        <button class="icon-key" type="button" id="search-open" aria-label="Search tools and commands" aria-haspopup="dialog">
+          <svg class="i" aria-hidden="true"><use href="#search" /></svg><kbd id="search-kbd">/</kbd>
+        </button>
+        <button class="icon-key" type="button" id="theme-toggle">
+          <svg class="i to-dark" aria-hidden="true"><use href="#moon" /></svg>
+          <svg class="i to-light" aria-hidden="true"><use href="#sun" /></svg>
+          <span class="label to-dark">Dark</span><span class="label to-light">Light</span>
+        </button>
       </nav>
-      <button class="icon-key" type="button" id="search-open" aria-label="Search tools">
-        <svg class="i"><use href="#search" /></svg><span class="label">Search</span><kbd>/</kbd>
-      </button>
-      <button class="icon-key" type="button" id="theme-toggle">
-        <svg class="i to-dark"><use href="#moon" /></svg><svg class="i to-light"><use href="#sun" /></svg>
-        <span class="label to-dark">Dark</span><span class="label to-light">Light</span>
-      </button>
     </header>
 
     <main id="main">
-      <section class="hero">
+      <section class="hero" id="workbench">
         <div class="gobo" aria-hidden="true"></div>
         <div class="wrap">
-          <nav class="tray strip" id="strip" aria-label="Episodes"></nav>
-
-          <div class="fork">
-            <div class="hero-head">
-              <h1>What are you still <span class="pick">paying<i></i><i></i><i></i><i></i></span> for?</h1>
-              <p class="lede">
-                Tap your subscriptions and see the free tool behind each one, catch included.
-              </p>
+          <p class="coords" aria-hidden="true"><span>01 / WORKBENCH</span><span>REV 2.0</span></p>
+          <div class="hero-head">
+            <h1>What are you still <span class="pick">paying<i></i><i></i><i></i><i></i></span> for?</h1>
+            <p class="lede">Tap the apps you pay for, then fork the stack to see the free tool behind each one, catch included.</p>
+          </div>
+          <div class="chassis">
+            <i class="screw" aria-hidden="true"></i>
+            <i class="screw" aria-hidden="true"></i>
+            <i class="screw" aria-hidden="true"></i>
+            <i class="screw" aria-hidden="true"></i>
+            <div class="zone zone-keys">
+              <div class="zone-head">
+                <span class="coord">A · Subscriptions</span>
+                <button class="zone-btn" type="button" id="keys-more" aria-expanded="false" aria-controls="keys"></button>
+              </div>
+              <div class="keypad" id="keys" role="group" aria-label="Subscriptions you pay for"></div>
             </div>
-            <div class="chips" id="chips" role="group" aria-label="Subscriptions you pay for"></div>
-            <div class="panel rig">
-              <div class="stage" id="stage" aria-hidden="true"><div class="stack" id="stack"></div></div>
-              <div class="bill">
-                <p class="meta" id="sum-label"></p>
-                <p class="sum"><span id="sum"></span></p>
-                <p class="sum-note"><span id="note-sum"></span><span id="note-text"></span></p>
-                <div class="links">
-                  <button class="key key--primary" type="button" id="fork"><svg class="i" aria-hidden="true"><use href="#git-fork" /></svg>Fork it</button>
-                  <button class="key key--primary" type="button" id="receipt-open" hidden><svg class="i" aria-hidden="true"><use href="#share" /></svg>Share receipt</button>
-                  <button class="key" type="button" id="see-tools" hidden></button>
-                  <button class="key key--quiet" type="button" id="unfork" hidden>Undo</button>
-                </div>
+            <div class="zone zone-console">
+              <div class="zone-head"><span class="coord" id="sum-label"></span></div>
+              <div class="display">
+                <p class="sum"><span id="sum"></span><span class="per">/mo</span></p>
+                <p class="saved"><span id="saved-label">Per year</span> <span id="note-sum"></span><span class="per">/yr</span></p>
+                <canvas class="scope" id="scope" aria-hidden="true"></canvas>
+              </div>
+              <button class="fork-btn" type="button" id="fork" data-sfx="fork">
+                <svg class="i" aria-hidden="true"><use href="#git-fork" /></svg><span id="fork-label">Fork stack</span>
+              </button>
+              <div class="slot" aria-hidden="true"></div>
+              <div class="paper-wrap" aria-hidden="true"><div class="paper-clip"><div class="paper" id="paper"></div></div></div>
+              <p class="sum-note" id="note-text"></p>
+              <div class="links console-actions">
+                <button class="key key--primary" type="button" id="receipt-open" hidden>
+                  <svg class="i" aria-hidden="true"><use href="#share" /></svg>Share receipt
+                </button>
+                <button class="key" type="button" id="see-tools" hidden></button>
               </div>
             </div>
-            <details class="fold">
-              <summary><span>Prices and sources</span><svg class="i" aria-hidden="true"><use href="#down" /></svg></summary>
-              <div class="fold-body" id="prices"></div>
-            </details>
+            <nav class="zone zone-carts" aria-label="Episodes">
+              <div class="zone-head"><span class="coord">C · Episodes</span></div>
+              <div class="carts" id="strip"></div>
+            </nav>
+            <div class="chassis-foot">
+              <button class="key key--quiet" type="button" id="unfork" hidden>
+                <svg class="i" aria-hidden="true"><use href="#undo-2" /></svg>Undo
+              </button>
+              <details class="fold">
+                <summary><span>Prices and sources</span><svg class="i" aria-hidden="true"><use href="#down" /></svg></summary>
+                <div class="fold-body" id="prices"></div>
+              </details>
+            </div>
           </div>
-
           <section id="spotlight" aria-label="Episode" hidden></section>
+        </div>
+      </section>
 
-          <div class="filters">
-            <div class="search">
-              <svg class="i" aria-hidden="true"><use href="#search" /></svg>
-              <input
-                type="search"
-                id="search-input"
-                placeholder="Tool or paid app, like Adobe"
-                aria-label="Search by tool or the paid app it replaces"
-                autocomplete="off"
-                enterkeyhint="search"
-              />
-              <button class="icon-key" type="button" id="search-clear" aria-label="Clear search" hidden>
-                <svg class="i"><use href="#x" /></svg>
+      <section class="xray wrap" id="xray" aria-labelledby="xray-title">
+        <div class="module">
+          <header class="module-head">
+            <div>
+              <p class="coord" aria-hidden="true">02 / X-RAY</p>
+              <h2 id="xray-title">X-ray the license before you ship</h2>
+              <p class="module-sub">Code license, model weights or the catch, and where it runs, split apart.</p>
+            </div>
+            <div class="module-controls">
+              <div class="seg" id="xray-tools" role="group" aria-label="Tool to inspect"></div>
+              <button class="switch" type="button" id="xray-toggle" aria-pressed="false" data-sfx="key">
+                <i class="led" aria-hidden="true"></i>X-Ray <b class="sw-off">Off</b><b class="sw-on">On</b>
               </button>
             </div>
-            <div class="tray" id="categories" role="group" aria-label="Category">
-              <button class="pill" type="button" data-category="all">All</button>
-              <button class="pill" type="button" data-category="local-ai">Local AI</button>
-              <button class="pill" type="button" data-category="self-hosted">Self-Hosted</button>
-              <button class="pill" type="button" data-category="utilities">Utilities</button>
+          </header>
+          <div class="xray-body">
+            <div class="xray-stage">
+              <div class="xray-dim" aria-hidden="true"></div>
+              <div class="xray-stack" id="xray-stack" aria-hidden="true">
+                <div class="plate" style="--i:0"><span></span></div>
+                <div class="plate" style="--i:1"><span></span></div>
+                <div class="plate" style="--i:2"><span></span></div>
+              </div>
+              <ol class="xray-labels" id="xray-labels"></ol>
+            </div>
+            <div class="xray-side">
+              <p class="meta" id="xray-replaces"></p>
+              <h3 id="xray-name"></h3>
+              <p class="xray-catch" id="xray-catch"></p>
+              <p class="coord" id="xray-cmd-label"></p>
+              <div class="term">
+                <code id="xray-cmd" tabindex="0"></code>
+                <button class="copy" type="button" aria-label="Copy command">
+                  <svg class="i" aria-hidden="true"><use href="#copy" /></svg><span>Copy</span>
+                </button>
+              </div>
+              <div class="links" id="xray-links"></div>
             </div>
           </div>
         </div>
       </section>
 
       <section class="tools wrap" id="tools" tabindex="-1" aria-labelledby="result-title">
+        <p class="coord" aria-hidden="true">03 / CATALOG</p>
+        <div class="filters">
+          <div class="search">
+            <svg class="i" aria-hidden="true"><use href="#search" /></svg>
+            <input
+              type="search"
+              id="search-input"
+              placeholder="Tool or paid app, like Adobe"
+              aria-label="Search by tool or the paid app it replaces"
+              autocomplete="off"
+              enterkeyhint="search"
+            />
+            <button class="icon-key" type="button" id="search-clear" aria-label="Clear search" hidden>
+              <svg class="i" aria-hidden="true"><use href="#x" /></svg>
+            </button>
+          </div>
+          <div class="tray" id="categories" role="group" aria-label="Category">
+            <button class="pill" type="button" data-category="all">All</button>
+            <button class="pill" type="button" data-category="local-ai">Local AI</button>
+            <button class="pill" type="button" data-category="self-hosted">Self-Hosted</button>
+            <button class="pill" type="button" data-category="utilities">Utilities</button>
+          </div>
+        </div>
         <div class="result">
           <h2 id="result-title" aria-live="polite">Tools</h2>
           <button class="text-btn" type="button" data-go="tools" id="show-all" hidden>Show all tools</button>
@@ -215,37 +291,60 @@
         </p>
       </section>
 
-      <section class="wrap" aria-labelledby="offer-title">
-        <div class="offer" id="pilot-video">
-          <div>
+      <section class="studio wrap" aria-labelledby="offer-title">
+        <div class="module studio-grid" id="pilot-video">
+          <div class="studio-copy">
+            <p class="coord" aria-hidden="true">04 / STUDIO</p>
             <h2 id="offer-title">Want a video like this for your product?</h2>
             <p>
               We make vertical product videos for AI and developer tools. Send your product URL and the one feature to
               show. You get the scope, price and delivery date before any work starts.
             </p>
+            <a class="key key--primary key--lg" href="https://ig.me/m/forkedstackhq" target="_blank" rel="noopener">
+              Message us on Instagram<svg class="i" aria-hidden="true"><use href="#out" /></svg>
+            </a>
+            <ol class="steps" aria-label="How a video gets made">
+              <li><b>01</b><svg class="i" aria-hidden="true"><use href="#clock" /></svg><span>Shot List</span><svg class="i" aria-hidden="true"><use href="#right" /></svg></li>
+              <li><b>02</b><svg class="i" aria-hidden="true"><use href="#image" /></svg><span>Styleframes</span><svg class="i" aria-hidden="true"><use href="#right" /></svg></li>
+              <li><b>03</b><svg class="i" aria-hidden="true"><use href="#film" /></svg><span>60fps Master</span></li>
+            </ol>
           </div>
-          <a class="key" href="https://ig.me/m/forkedstackhq" target="_blank" rel="noopener">
-            Message us on Instagram<svg class="i" aria-hidden="true"><use href="#out" /></svg>
-          </a>
-          <ol class="steps" aria-label="How a video gets made">
-            <li><b>01</b><svg class="i" aria-hidden="true"><use href="#clock" /></svg><span>Timed Shot List</span><svg class="i" aria-hidden="true"><use href="#right" /></svg></li>
-            <li><b>02</b><svg class="i" aria-hidden="true"><use href="#image" /></svg><span>Styleframes</span><svg class="i" aria-hidden="true"><use href="#right" /></svg></li>
-            <li><b>03</b><svg class="i" aria-hidden="true"><use href="#film" /></svg><span>60fps Master</span></li>
-          </ol>
+          <div class="phone-stage" aria-hidden="true">
+            <div class="phone" id="phone">
+              <div class="phone-screen">
+                <p class="phone-tag">FORKEDSTACK</p>
+                <p class="phone-was"><s>$100/MO</s></p>
+                <p class="phone-now"><span class="pick">$0.00<i></i><i></i><i></i><i></i></span></p>
+                <p class="phone-cap">What are you still paying for?</p>
+                <div class="phone-bar"><i></i></div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
     </main>
 
     <footer class="site-footer wrap">
-      <div class="site-footer-links">
-        <a href="https://www.youtube.com/@forkedstack" target="_blank" rel="noopener">YouTube</a>
-        <a href="https://www.instagram.com/forkedstackhq/" target="_blank" rel="noopener">Instagram</a>
-        <a href="https://www.tiktok.com/@forkedstack" target="_blank" rel="noopener">TikTok</a>
-        <a href="https://www.facebook.com/profile.php?id=61597605113251" target="_blank" rel="noopener">Facebook</a>
-        <a href="https://www.pinterest.com/forkedstack/" target="_blank" rel="noopener">Pinterest</a>
-        <a href="?ep=001" data-go="001">Voice Starter Kit</a>
-        <a href="?ep=002" data-go="002">Vaultwarden Drill</a>
-        <a href="./privacy.html">Privacy</a>
+      <div class="footer-grid">
+        <div>
+          <p class="coord">Channels</p>
+          <div class="footer-links">
+            <a href="https://www.youtube.com/@forkedstack" target="_blank" rel="noopener">YouTube</a>
+            <a href="https://www.instagram.com/forkedstackhq/" target="_blank" rel="noopener">Instagram</a>
+            <a href="https://www.tiktok.com/@forkedstack" target="_blank" rel="noopener">TikTok</a>
+            <a href="https://www.facebook.com/profile.php?id=61597605113251" target="_blank" rel="noopener">Facebook</a>
+            <a href="https://www.pinterest.com/forkedstack/" target="_blank" rel="noopener">Pinterest</a>
+          </div>
+        </div>
+        <div>
+          <p class="coord">Resources</p>
+          <div class="footer-links site-footer-links">
+            <a href="?ep=001" data-go="001">Voice Starter Kit</a>
+            <a href="?ep=002" data-go="002">Vaultwarden Drill</a>
+            <a href="./privacy.html">Privacy</a>
+            <a href="https://github.com/forkedstackhq/forkedstackhq.github.io/issues/new?title=Suggest%20a%20tool" target="_blank" rel="noopener">Suggest a missing tool on GitHub</a>
+          </div>
+        </div>
       </div>
       <p>&copy; 2026 ForkedStack. Check licenses and prices yourself before commercial use.</p>
     </footer>
@@ -266,11 +365,26 @@
       </div>
     </dialog>
 
-    <script src="./catalog.js?v=9"></script>
-    <script src="./stack.js?v=9"></script>
+    <dialog class="drawer" id="drawer" aria-labelledby="drawer-title">
+      <div class="drawer-body" id="drawer-body"></div>
+    </dialog>
+
+    <dialog class="palette" id="palette" aria-label="Search and commands">
+      <div class="palette-field">
+        <svg class="i" aria-hidden="true"><use href="#search" /></svg>
+        <input id="palette-input" type="text" role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list" placeholder="Tool, paid app or command, like Figma" autocomplete="off" spellcheck="false" />
+        <kbd>Esc</kbd>
+      </div>
+      <ul class="palette-list" id="palette-list" role="listbox" aria-label="Results"></ul>
+      <p class="palette-foot" aria-hidden="true"><kbd>&uarr;</kbd><kbd>&darr;</kbd> move <kbd>&crarr;</kbd> open</p>
+    </dialog>
+
+    <script src="./catalog.js?v=10"></script>
+    <script src="./stack.js?v=10"></script>
     <script>
       (() => {
         const tools = window.FORKEDSTACK_TOOLS;
+        const subs = window.FORKEDSTACK_SUBS;
         const episodes = window.FORKEDSTACK_EPISODES;
         const categories = { "local-ai": "Local AI", "self-hosted": "Self-Hosted", utilities: "Utilities" };
         // Links from older posts: section anchors and campaign tags
@@ -286,6 +400,10 @@
         const markCurrent = (link, on) => (on ? link.setAttribute("aria-current", "true") : link.removeAttribute("aria-current"));
         const outLink = (label, url, style = "") =>
           `<a class="key ${style}" href="${url}" target="_blank" rel="noopener">${label}${icon("out")}</a>`;
+        const wasPrice = (id) => {
+          const s = subs.find((x) => x.tool === id);
+          return s ? `${s.approx ? "≈" : ""}$${Math.round(s.year / 12)}/mo` : "";
+        };
 
         let view = "tools"; // "tools", "episodes" or an episode number
         let category = "all";
@@ -300,39 +418,28 @@
           return `${quiet ? "No updates since" : "Updated"} ${date.toLocaleDateString("en-US", { month: "short", year: "numeric" })}`;
         };
 
-        const toolCard = (tool) => {
-          const badge = tool.nonCommercial
+        const badgeOf = (tool) =>
+          tool.nonCommercial
             ? `<span class="badge badge--bad">Non-commercial</span>`
             : `<span class="badge ${/^(MIT|Apache-2\.0)$/.test(tool.license) ? "badge--good" : ""}">${tool.license}</span>`;
-          const verdict = tool.nonCommercial
+
+        const verdictOf = (tool) =>
+          tool.nonCommercial
             ? `<span class="verdict bad">Not for paid work</span>`
             : tool.terms
               ? `<span class="verdict">${tool.limit}</span>`
               : `<span class="verdict good">$0</span>`;
-          return `
-            <article class="panel card" data-tool="${tool.id}">
-              <div class="card-head"><h3>${tool.name}</h3>${badge}</div>
-              <div class="swap"><span class="sr-only">Replaces</span><s>${tool.replacesApp}</s>${icon("right")}${verdict}</div>
-              <p class="card-text">${tool.summary}</p>
-              <p class="card-text catch">${icon("alert")}<span><b>Catch</b>${tool.catch}</span></p>
-              <p class="facts"><span>${icon("star")}${tool.stars < 1000 ? tool.stars : `${(tool.stars / 1000).toFixed(1)}k`}<span class="sr-only"> stars on GitHub</span></span><span>${activity(tool.updated)}</span><span class="platforms">${tool.nonCommercial ? `${tool.license} · ` : ""}${tool.platforms}</span></p>
-              <div class="card-foot">
-                ${
-                  tool.installCmd
-                    ? `<div class="term"><code tabindex="0">${tool.installCmd}</code><button class="copy" type="button" aria-label="Copy install command for ${tool.name}">${icon("copy")}<span>Copy</span></button></div>`
-                    : ""
-                }
-                <div class="actions">
-                  ${outLink("GitHub Repo", tool.repoUrl)}
-                  ${tool.guideUrl ? outLink(tool.guideLabel || "Guide", tool.guideUrl, "key--quiet") : ""}
-                  ${tool.modelUrl ? outLink("Model Card", tool.modelUrl, "key--quiet") : ""}
-                </div>
-              </div>
-            </article>`;
-        };
+
+        const toolCard = (tool) => `
+          <article class="card" data-tool="${tool.id}">
+            <div class="card-head"><h3><button class="card-open" type="button" data-open="${tool.id}" aria-haspopup="dialog">${tool.name}</button></h3>${badgeOf(tool)}</div>
+            <div class="swap"><span class="sr-only">Replaces</span><s>${tool.replacesApp}</s>${wasPrice(tool.id) ? `<s class="was">${wasPrice(tool.id)}</s>` : ""}${verdictOf(tool)}</div>
+            <p class="card-sum">${tool.summary}</p>
+            <span class="card-go" aria-hidden="true">${icon("right")}</span>
+          </article>`;
 
         const episodeCard = ([id, ep]) => `
-          <article class="panel card ep-card">
+          <article class="card ep-card">
             <p class="meta"><span>Episode ${id}</span><span>Checked ${ep.verified}</span></p>
             <h3>${ep.title}</h3>
             <p class="card-text">${ep.summary}</p>
@@ -460,6 +567,38 @@
           renderGrid();
         }
 
+        /* ---------- Tool detail drawer ---------- */
+
+        function openTool(id) {
+          const tool = tools.find((t) => t.id === id);
+          if (!tool) return;
+          $("drawer-body").innerHTML = `
+            <header class="drawer-head">
+              <div>
+                <p class="meta"><span>${categories[tool.category]}</span>${tool.episode ? `<span>EP ${tool.episode}</span>` : ""}</p>
+                <h2 id="drawer-title">${tool.name}</h2>
+              </div>
+              <form method="dialog"><button class="icon-key" aria-label="Close">${icon("x")}</button></form>
+            </header>
+            <div class="swap"><s>${tool.replacesApp}</s>${verdictOf(tool)}</div>
+            <p class="drawer-badge">${badgeOf(tool)}</p>
+            <p class="card-text">${tool.summary}</p>
+            <p class="card-text catch">${icon("alert")}<span><b>Catch</b>${tool.catch}</span></p>
+            <p class="facts"><span>${icon("star")}${tool.stars < 1000 ? tool.stars : `${(tool.stars / 1000).toFixed(1)}k`}<span class="sr-only"> stars on GitHub</span></span><span>${activity(tool.updated)}</span><span class="platforms">${tool.nonCommercial ? `${tool.license} · ` : ""}${tool.platforms}</span></p>
+            ${
+              tool.installCmd
+                ? `<div class="term"><code tabindex="0">${tool.installCmd}</code><button class="copy" type="button" aria-label="Copy install command for ${tool.name}">${icon("copy")}<span>Copy</span></button></div>`
+                : ""
+            }
+            <div class="actions">
+              ${outLink("GitHub Repo", tool.repoUrl, "key--primary")}
+              ${tool.guideUrl ? outLink(tool.guideLabel || "Guide", tool.guideUrl) : ""}
+              ${tool.modelUrl ? outLink("Model Card", tool.modelUrl) : ""}
+              <button class="key" type="button" data-inspect="${tool.id}">${icon("scan-line")}Inspect in X-Ray</button>
+            </div>`;
+          if (!$("drawer").open) $("drawer").showModal();
+        }
+
         /* ---------- Address bar: only ep, view and filter are ours; utm_* always stays ---------- */
 
         function writeUrl(method = "replaceState") {
@@ -491,11 +630,6 @@
           writeUrl("pushState"); // so Back returns to the previous view, not out of the site
           render(true);
           scrollTo({ top: 0, behavior: reduced.matches ? "auto" : "smooth" });
-        }
-
-        function focusSearch() {
-          input.focus({ preventScroll: true });
-          input.scrollIntoView({ block: "center", behavior: reduced.matches ? "auto" : "smooth" });
         }
 
         /* ---------- Actions ---------- */
@@ -532,7 +666,7 @@
           const apply = () => {
             const theme = root.dataset.theme === "light" ? "dark" : "light";
             root.dataset.theme = theme;
-            document.querySelector('meta[name="theme-color"]').content = theme === "light" ? "#f4f3ef" : "#0a0d12";
+            document.querySelector('meta[name="theme-color"]').content = theme === "light" ? "#f4f3ef" : "#0b0d12";
             try {
               localStorage.setItem("forkedstack-theme", theme);
             } catch {}
@@ -568,9 +702,24 @@
           if (event.ctrlKey || event.metaKey || event.shiftKey) return; // let the browser open a new tab
           event.preventDefault();
           go(target.dataset.go);
-          // The clicked control is gone from the page, so hand focus to the active pill
+          // The clicked control is gone from the page, so hand focus to the active cartridge
           if (target.closest("#tools")) $("strip").querySelector("[aria-current]")?.focus({ preventScroll: true });
         });
+
+        $("grid").addEventListener("click", (event) => {
+          const b = event.target.closest(".card-open");
+          if (b) openTool(b.dataset.open);
+        });
+        $("drawer").addEventListener("click", (event) => {
+          if (event.target === $("drawer")) return $("drawer").close();
+          const b = event.target.closest("[data-inspect]");
+          if (b) {
+            $("drawer").close();
+            document.dispatchEvent(new CustomEvent("fs:inspect", { detail: b.dataset.inspect }));
+          }
+        });
+        document.addEventListener("fs:open-tool", (event) => openTool(event.detail));
+        document.addEventListener("fs:go", (event) => go(event.detail));
 
         $("categories").addEventListener("click", (event) => {
           const button = event.target.closest("button");
@@ -623,13 +772,7 @@
           renderGrid();
           input.focus();
         });
-        $("search-open").addEventListener("click", focusSearch);
         $("theme-toggle").addEventListener("click", switchTheme);
-        document.addEventListener("keydown", (event) => {
-          if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey || event.target.closest("input, textarea")) return;
-          event.preventDefault();
-          focusSearch();
-        });
         for (const name of ["popstate", "hashchange"])
           addEventListener(name, () => {
             readUrl();
@@ -637,9 +780,9 @@
           });
 
         $("strip").innerHTML =
-          `<a class="pill" href="./" data-go="tools">All Tools</a>` +
+          `<a class="cart" href="./" data-go="tools" data-sfx="key"><i class="cart-led" aria-hidden="true"></i><b>ALL</b><span>All tools</span></a>` +
           Object.entries(episodes)
-            .map(([id, ep]) => `<a class="pill" href="?ep=${id}" data-go="${id}">Ep ${id} · ${ep.label}</a>`)
+            .map(([id, ep]) => `<a class="cart" href="?ep=${id}" data-go="${id}" data-sfx="key"><i class="cart-led" aria-hidden="true"></i><b>EP ${id}</b><span>${ep.label}</span></a>`)
             .join("");
         $("checked").textContent = `GitHub stars and activity read on ${today.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}.`;
         paintToggle();
@@ -647,5 +790,6 @@
         render();
       })();
     </script>
+    <script src="./workbench.js?v=10"></script>
   </body>
 </html>

@@ -23,12 +23,11 @@
   /* ---------- State ---------- */
 
   const $ = (id) => document.getElementById(id);
-  const icon = (name) => `<svg class="i" aria-hidden="true"><use href="#${name}"/></svg>`;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const track = (name, data) => document.dispatchEvent(new CustomEvent("fs:track", { detail: { name, data } }));
+  const pulse = (strength) => document.dispatchEvent(new CustomEvent("fs:pulse", { detail: strength }));
   const toolOf = (id) => tools.get(subs.get(id).tool);
-  const stage = $("stage");
-  const stack = $("stack");
+  const perMonth = (id) => money(Math.round(subs.get(id).year / 12), [id]);
   const checked = new Date(`${window.FORKEDSTACK_CHECKED}T12:00:00`).toLocaleDateString("en-US", {
     month: "short",
     day: "numeric",
@@ -40,34 +39,29 @@
   let forked = false;
   const current = () => (picks.length ? picks : EXAMPLE);
 
-  /* ---------- The 3D stack: paid app on the front of each slab, free tool on its back ---------- */
+  /* ---------- Thermal receipt preview paper inside the console ---------- */
 
-  function makeSlab(id) {
-    const tool = toolOf(id);
-    const free = tool.terms ? "" : "good";
-    const slab = document.createElement("div");
-    slab.className = "slab";
-    slab.dataset.sub = id;
-    slab.innerHTML = `
-      <div class="face front"><i class="bad"></i><span>${subs.get(id).name}</span><b class="bad">${money(subs.get(id).year, [id])}</b></div>
-      <div class="face back"><i class="${free}"></i><span>${tool.name}</span><b class="${free}">$0</b></div>
-      <div class="face left"></div><div class="face right"></div><div class="face top"></div>`;
-    return slab;
-  }
-
-  function drawStack() {
-    const ids = current();
-    const old = new Map([...stack.querySelectorAll(".slab:not(.is-out)")].map((slab) => [slab.dataset.sub, slab]));
-    stack.style.setProperty("--n", ids.length);
-    ids.forEach((id, i) => {
-      const slab = old.get(id) || makeSlab(id);
-      slab.style.setProperty("--i", i);
-      if (!old.delete(id)) stack.append(slab);
-    });
-    for (const slab of old.values()) {
-      slab.classList.add("is-out");
-      setTimeout(() => slab.remove(), reduced.matches ? 0 : 240);
-    }
+  function drawPaper(ids) {
+    const shown = ids.slice(0, 4);
+    const rest = ids.length - shown.length;
+    const rows = shown
+      .map((id) => {
+        const sub = subs.get(id);
+        const tool = toolOf(id);
+        return `
+          <div class="paper-row paper-was"><span><s>${sub.name}</s></span><span><s>${perMonth(id)}</s></span></div>
+          <div class="paper-row paper-to"><span>&rarr; ${tool.name}</span><b class="${tool.terms ? "" : "ok"}">$0</b></div>`;
+      })
+      .join("");
+    $("paper").innerHTML = `
+      <div class="paper-row paper-head"><span>ForkedStack</span><span>${checked}</span></div>
+      <div class="paper-rule"></div>
+      ${rows}
+      ${rest > 0 ? `<div class="paper-row paper-more"><span>+ ${rest} more</span><span>$0</span></div>` : ""}
+      <div class="paper-rule"></div>
+      <div class="paper-row paper-now"><span>Now</span><span>$0.00/mo</span></div>
+      <div class="paper-row paper-saved"><span>Saved</span><span>${money(total(ids), ids)}/yr</span></div>
+      <div class="barcode"></div>`;
   }
 
   // Odometer: one cell per character of the biggest possible amount, unused cells fold away
@@ -77,7 +71,7 @@
       const cells = longest.map((char, i) =>
         /\d/.test(char)
           ? `<span class="reel" style="--d:0;--k:${longest.length - 1 - i}"></span>`
-          : `<span${char === "," ? ' class="thin"' : ""}>${char}</span>`,
+          : `<span${char === "," ? ' class="thin"' : /[≈$]/.test(char) ? ' class="sym"' : ""}>${char}</span>`,
       );
       box.innerHTML = `<span class="sr-only"></span><span class="reels" aria-hidden="true">${cells.join("")}</span>`;
       void box.offsetWidth; // so the first amount rolls up from zero
@@ -95,28 +89,36 @@
     const ids = current();
     const count = toolIds(ids).length;
     const mine = shared ? "Shared stack" : "Your stack";
-    $("sum-label").textContent = `${picks.length ? mine : "Example stack"}${forked ? ", forked" : ", per year"}`;
+    $("sum-label").textContent = `${picks.length ? mine : "Example stack"} · ${forked ? "forked" : "per month"}`;
     $("sum").classList.toggle("good", forked);
-    roll($("sum"), forked ? "$0" : money(total(ids), ids));
-    $("note-sum").hidden = !forked && !picks.length;
-    roll($("note-sum"), money(forked ? total(ids) : Math.round(total(ids) / 12), ids));
+    roll($("sum"), forked ? "$0" : money(Math.round(total(ids) / 12), ids));
+    roll($("note-sum"), money(total(ids), ids));
+    $("saved-label").textContent = forked ? "Saved" : "Per year";
     $("note-text").textContent = forked
-      ? " a year you could stop paying. Hardware, electricity and your time aren't included."
+      ? "Subscription fees only. Hardware, electricity and your time aren't included."
       : picks.length
-        ? " a month. Fork it to see the free tool behind each app."
-        : "Tap the apps you pay for, or fork this one to see how it works.";
-    $("fork").hidden = forked;
+        ? "Fork it to see the free tool behind each app."
+        : "Tap the apps you pay for, or fork this example.";
+    $("fork").setAttribute("aria-disabled", String(forked));
+    $("fork-label").textContent = forked ? "Forked" : "Fork stack";
     $("receipt-open").hidden = !forked || !picks.length;
     $("see-tools").hidden = $("unfork").hidden = !forked;
     $("see-tools").textContent = `See ${count} ${count === 1 ? "tool" : "tools"}`;
-    for (const chip of $("chips").children) chip.setAttribute("aria-pressed", String(picks.includes(chip.dataset.sub)));
+    for (const key of $("keys").children) {
+      const id = key.dataset.sub;
+      key.setAttribute("aria-pressed", String(picks.includes(id)));
+      key.toggleAttribute("data-ghost", !picks.length && EXAMPLE.includes(id));
+    }
+    drawPaper(ids);
+    document.querySelector(".paper-wrap").setAttribute("aria-hidden", String(!forked));
   }
 
   function setForked(next) {
     forked = next;
-    stack.classList.toggle("is-forked", forked);
+    document.body.classList.toggle("is-forked", forked);
     drawBill();
     if (!forked) return;
+    pulse(1);
     const ids = current();
     $("announce").textContent = ids.map((id) => `${subs.get(id).name}: ${toolOf(id).name}`).join(", ");
     track("stack_fork", { apps: ids.length, per_year: total(ids), example: String(!picks.length) });
@@ -131,49 +133,10 @@
       url.searchParams.delete("stack");
       history.replaceState(history.state, "", url.href);
     }
-    drawStack();
+    pulse(0.5);
     if (picks.length) drawBill();
     else setForked(false);
   }
-
-  /* ---------- Tap to fork, drag to look behind; past a quarter turn it stays there ---------- */
-
-  let grab = null;
-  const spin = (deg) => stack.style.setProperty("--spin", `${deg}deg`);
-  stage.addEventListener("pointerdown", (event) => {
-    if (event.button) return;
-    grab = event.clientX;
-    stage.setPointerCapture(event.pointerId);
-    stack.dataset.hold = "";
-  });
-  stage.addEventListener("pointermove", (event) => {
-    if (grab !== null) return spin((event.clientX - grab) * 0.6);
-    if (event.pointerType !== "mouse" || reduced.matches) return;
-    const box = stage.getBoundingClientRect();
-    stack.style.setProperty("--tilt-y", `${((event.clientX - box.left) / box.width - 0.5) * 14}deg`);
-    stack.style.setProperty("--tilt-x", `${((event.clientY - box.top) / box.height - 0.5) * -8}deg`);
-  });
-  const release = (event) => {
-    if (grab === null) return;
-    const deg = (event.clientX - grab) * 0.6;
-    const done = event.type === "pointerup";
-    grab = null;
-    if (done && Math.abs(deg) > 90) {
-      // Half a turn of the whole stack looks the same as half a turn of every slab, so swap one for the other
-      setForked(!forked);
-      spin(deg - 180 * Math.sign(deg));
-    }
-    void stack.offsetWidth;
-    delete stack.dataset.hold;
-    spin(0);
-    if (done && Math.abs(deg) < 2) setForked(!forked);
-  };
-  stage.addEventListener("pointerup", release);
-  stage.addEventListener("pointercancel", release);
-  stage.addEventListener("pointerleave", () => {
-    stack.style.removeProperty("--tilt-x");
-    stack.style.removeProperty("--tilt-y");
-  });
 
   /* ---------- Receipt: 1080 x 1920, clear of the Stories controls at the top and bottom ---------- */
 
@@ -205,7 +168,7 @@
       c.setLineDash([]);
     };
 
-    c.fillStyle = "#0a0d12";
+    c.fillStyle = "#0b0d12";
     c.fillRect(0, 0, 1080, 1920);
     c.fillStyle = "rgba(255,255,255,0.04)";
     for (let at = 36; at < 1920; at += 72) {
@@ -266,7 +229,7 @@
     c.font = display(128);
     const zero = c.measureText("$0").width;
     const [x, y, w, h] = [886 - zero - 18, end + 94, zero + 36, 128];
-    c.fillStyle = "#34d399";
+    c.fillStyle = "#00d066";
     c.fillRect(x, y, w, h);
     text("$0", 886, end + 202, display(128), ink, "right");
     c.strokeStyle = "#ff4d00";
@@ -311,12 +274,26 @@
 
   /* ---------- Wiring ---------- */
 
-  $("chips").innerHTML = [...subs.values()]
+  const FIRST = 6;
+  $("keys").innerHTML = [...subs.values()]
     .map(
-      (sub) =>
-        `<button class="chip" type="button" data-sub="${sub.id}"><span class="tick">${icon("plus")}${icon("check")}</span>${sub.name}</button>`,
+      (sub, i) => `
+      <button class="keycap" type="button" data-sub="${sub.id}" data-sfx="key" aria-pressed="false"${i >= FIRST ? " data-extra" : ""}>
+        <i class="led" aria-hidden="true"></i>
+        <span class="keycap-name">${sub.name}</span>
+        <span class="keycap-plan">${sub.plan.split(",")[0]}</span>
+        <b class="keycap-price">${perMonth(sub.id)}<small>/mo</small></b>
+      </button>`,
     )
     .join("");
+  const setMore = (open) => {
+    $("keys").toggleAttribute("data-all", open);
+    $("keys-more").setAttribute("aria-expanded", String(open));
+    $("keys-more").textContent = open ? "Fewer apps" : `+${subs.size - FIRST} more`;
+  };
+  $("keys-more").addEventListener("click", () => setMore(!$("keys").hasAttribute("data-all")));
+  setMore(picks.some((id) => [...subs.keys()].indexOf(id) >= FIRST));
+
   $("prices").innerHTML = `
     <p>US prices without tax, read on ${checked}. ≈ marks a price from a third-party page, because the official one didn't show US dollars.</p>
     <table>
@@ -329,11 +306,12 @@
         .join("")}</tbody>
     </table>`;
 
-  $("chips").addEventListener("click", (event) => {
-    const chip = event.target.closest("button");
-    if (chip) toggle(chip.dataset.sub);
+  $("keys").addEventListener("click", (event) => {
+    const key = event.target.closest(".keycap");
+    if (key) toggle(key.dataset.sub);
   });
   $("fork").addEventListener("click", () => {
+    if (forked) return;
     setForked(true);
     $(picks.length ? "receipt-open" : "see-tools").focus({ preventScroll: true });
   });
@@ -352,6 +330,5 @@
     else if (event.target.closest(".copy")) track("stack_share", { method: "link" });
   });
 
-  drawStack();
   drawBill();
 })();
