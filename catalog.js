@@ -333,6 +333,40 @@ window.FORKEDSTACK_SUBS = [
 
 // compare.rows cells: "text" or ["text", "good" | "bad"]; tones follow the same colour rules as the tool cards.
 window.FORKEDSTACK_EPISODES = {
+  "010": {
+    label: "Smart TV",
+    title: "Your TV takes fingerprints. Not yours.",
+    summary:
+      "If you said yes at setup, a smart TV can fingerprint what you watch: live TV, even what you plug into HDMI. It’s called automatic content recognition, and you can turn it off. Look for the name your brand uses.",
+    verified: "Dec 25, 2026",
+    links: [
+      { label: "Northeastern study (PDF)", url: "https://watchingthewatchers.github.io/watchingthewatchers/paper.pdf" },
+      { label: "2024 study", url: "https://arxiv.org/abs/2409.06203" },
+      { label: "Samsung support", url: "https://www.samsung.com/us/support/answer/ANS10010616/" },
+      { label: "LG statement", url: "https://www.lg.com/us/newsroom/corporate/statement-understanding-privacy-on-lg-smart-tvs" },
+    ],
+    video: { src: "./media/tv.mp4", poster: "./media/tv.jpg", vtt: "./media/tv.vtt", length: "0:30" },
+    compare: {
+      title: "What to turn off, and does it work",
+      head: ["Look for this in the settings"],
+      rows: [
+        ["Samsung", "Viewing Information Services"],
+        ["LG", "Live Plus"],
+        ["Sony, Google TV", "Samba Interactive TV"],
+        ["Vizio", "Viewing Data"],
+        ["Roku TV", "Use info from TV inputs"],
+        ["Fire TV", "Automatic Content Recognition"],
+        ["Can’t find it?", "Menus vary by model and year. Try the search in your TV’s settings"],
+        ["Study", "Northeastern University, 12 smart TVs tested in the US"],
+        ["LG, switched off", "The tracking traffic stopped"],
+        ["Samsung, switched off", "Traffic that looks like tracking still appeared in 41 of 60 antenna tests. It’s encrypted, so nobody outside can tell what’s in it. A 2024 study saw none after opting out"],
+        ["Netflix and YouTube", "Not tracked in these tests"],
+        ["What the companies say", "Samsung and LG say it’s optional and needs your consent"],
+        ["The researchers’ advice", "Keep the TV offline and stream from a separate device that doesn’t do this"],
+        ["Our part", "The scenes and menus in the video are illustrations"],
+      ],
+    },
+  },
   "008": {
     label: "Wi-Fi",
     title: "Your Wi-Fi can recognize your walk",

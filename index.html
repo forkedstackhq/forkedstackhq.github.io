@@ -389,7 +389,7 @@
       <p class="palette-foot" aria-hidden="true"><kbd>&uarr;</kbd><kbd>&darr;</kbd> move <kbd>&crarr;</kbd> open</p>
     </dialog>
 
-    <script src="./catalog.js?v=11"></script>
+    <script src="./catalog.js?v=12"></script>
     <script src="./stack.js?v=10"></script>
     <script>
       (() => {
@@ -469,7 +469,7 @@
             },
           ],
           ...Object.entries(episodes),
-        ];
+        ].sort(([a], [b]) => b.localeCompare(a)); // newest first
 
         const fold = (title, body, open, aside = "") => `
           <details class="fold" ${open ? "open" : ""}>
