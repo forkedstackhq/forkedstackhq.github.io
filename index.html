@@ -5,18 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="google-site-verification" content="MnuthZZi6551qwR9uG__pZykeKdrWJaKVG4E378WHSc" />
     <link rel="canonical" href="https://forkedstackhq.github.io/" />
-    <title>ForkedStack — AI tools &amp; open-source alternatives</title>
+    <title>ForkedStack — The hidden side of everyday tech</title>
     <meta
       name="description"
-      content="Add up what your subscriptions cost a year and see the free tool behind each one. 18 open-source and free alternatives with the license checked and the catch spelled out."
+      content="The hidden side of everyday tech. In 3D, with sources. Plus 18 free and open-source tools with the license checked and the catch spelled out."
     />
     <meta name="theme-color" content="#0b0d12" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="ForkedStack" />
-    <meta property="og:title" content="ForkedStack — Better tools. Fewer subscriptions." />
+    <meta property="og:title" content="ForkedStack — The hidden side of everyday tech" />
     <meta
       property="og:description"
-      content="Tap your subscriptions, see what they cost a year, and get the free tool behind each one."
+      content="Short 3D stories with sources, and the free tools behind your subscriptions."
     />
     <meta property="og:url" content="https://forkedstackhq.github.io/" />
     <meta property="og:image" content="https://forkedstackhq.github.io/media/og-cover.jpg" />
@@ -27,10 +27,10 @@
       content="ForkedStack — Better tools. Fewer subscriptions. AI tools and open-source alternatives."
     />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="ForkedStack — Better tools. Fewer subscriptions." />
+    <meta name="twitter:title" content="ForkedStack — The hidden side of everyday tech" />
     <meta
       name="twitter:description"
-      content="Tap your subscriptions, see what they cost a year, and get the free tool behind each one."
+      content="Short 3D stories with sources, and the free tools behind your subscriptions."
     />
     <meta name="twitter:image" content="https://forkedstackhq.github.io/media/og-cover.jpg" />
     <script>
@@ -43,7 +43,7 @@
     </script>
     <link rel="preload" href="./fonts/space-grotesk-700.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=9" />
-    <link rel="stylesheet" href="./styles.css?v=10" />
+    <link rel="stylesheet" href="./styles.css?v=11" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -67,7 +67,7 @@
             "@id": "https://forkedstackhq.github.io/#website",
             "url": "https://forkedstackhq.github.io/",
             "name": "ForkedStack",
-            "description": "AI tools and open-source alternatives with verified licenses.",
+            "description": "The hidden side of everyday tech. In 3D, with sources.",
             "publisher": { "@id": "https://forkedstackhq.github.io/#org" }
           }
         ]
@@ -123,15 +123,15 @@
       <symbol id="undo-2" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11" /></symbol>
       <symbol id="corner-down-left" viewBox="0 0 24 24"><path d="M20 4v7a4 4 0 0 1-4 4H4" /><path d="m9 10-5 5 5 5" /></symbol>
     </svg>
-    <a class="skip-link" href="#tools">Skip to tools</a>
+    <a class="skip-link" href="#main">Skip to content</a>
 
     <header class="dock">
       <nav class="dock-pill" aria-label="Main">
         <a class="brand" href="./" data-go="tools"><i class="status-dot" aria-hidden="true"></i>ForkedStack</a>
         <div class="views">
-          <a class="views-tools" href="./" data-go="tools">Tools</a>
           <a href="?view=episodes" data-go="episodes">Episodes</a>
-          <a href="?ep=001" data-go="001" aria-label="Voice Kit"><span><span class="wide">Voice </span>Kit</span></a>
+          <a href="./#workbench" data-go="tools" data-to="workbench">Tools</a>
+          <a class="views-kit" href="?ep=001" data-go="001" aria-label="Voice Kit"><span><span class="wide">Voice </span>Kit</span></a>
         </div>
         <span class="dock-sep" aria-hidden="true"></span>
         <button class="icon-key" type="button" id="sfx-toggle" aria-pressed="false" aria-label="Sound effects">
@@ -151,12 +151,21 @@
     </header>
 
     <main id="main">
-      <section class="hero" id="workbench">
+      <section class="hero">
         <div class="gobo" aria-hidden="true"></div>
         <div class="wrap">
-          <p class="coords" aria-hidden="true"><span>01 / WORKBENCH</span><span>REV 2.0</span></p>
+          <section class="stories" id="stories" aria-labelledby="stories-title">
+            <p class="coords" aria-hidden="true"><span>01 / STORIES</span><span>REV 3.0</span></p>
+            <div class="hero-head">
+              <h1 id="stories-title">The <span class="pick">hidden side<i></i><i></i><i></i><i></i></span> of everyday tech.</h1>
+              <p class="lede">In 3D, with sources.</p>
+            </div>
+            <div class="grid grid--episodes" id="latest"></div>
+            <a class="key" href="?view=episodes" data-go="episodes">All episodes<svg class="i" aria-hidden="true"><use href="#right" /></svg></a>
+          </section>
+          <p class="coords" id="workbench" aria-hidden="true"><span>02 / WORKBENCH</span></p>
           <div class="hero-head">
-            <h1>What are you still <span class="pick">paying<i></i><i></i><i></i><i></i></span> for?</h1>
+            <h2>What are you still <span class="pick">paying<i></i><i></i><i></i><i></i></span> for?</h2>
             <p class="lede">Tap the apps you pay for, then fork the stack to see the free tool behind each one, catch included.</p>
           </div>
           <div class="chassis">
@@ -213,7 +222,7 @@
         <div class="module">
           <header class="module-head">
             <div>
-              <p class="coord" aria-hidden="true">02 / X-RAY</p>
+              <p class="coord" aria-hidden="true">03 / X-RAY</p>
               <h2 id="xray-title">X-ray the license before you ship</h2>
               <p class="module-sub">Code license, model weights or the catch, and where it runs, split apart.</p>
             </div>
@@ -252,7 +261,7 @@
       </section>
 
       <section class="tools wrap" id="tools" tabindex="-1" aria-labelledby="result-title">
-        <p class="coord" aria-hidden="true">03 / CATALOG</p>
+        <p class="coord" aria-hidden="true">04 / CATALOG</p>
         <div class="filters">
           <div class="search">
             <svg class="i" aria-hidden="true"><use href="#search" /></svg>
@@ -277,12 +286,12 @@
         </div>
         <div class="result">
           <h2 id="result-title" aria-live="polite">Tools</h2>
-          <button class="text-btn" type="button" data-go="tools" id="show-all" hidden>Show all tools</button>
+          <button class="text-btn" type="button" data-go="tools" data-to="tools" id="show-all" hidden>Show all tools</button>
         </div>
         <div class="grid" id="grid"></div>
         <div class="empty" id="empty" hidden>
           <p>Try the name of a paid app, such as Figma or Dropbox.</p>
-          <button class="key" type="button" data-go="tools">Show all tools</button>
+          <button class="key" type="button" data-go="tools" data-to="tools">Show all tools</button>
         </div>
         <noscript><p class="empty">Turn on JavaScript to browse the tools.</p></noscript>
         <p class="grid-note">
@@ -294,7 +303,7 @@
       <section class="studio wrap" aria-labelledby="offer-title">
         <div class="module studio-grid" id="pilot-video">
           <div class="studio-copy">
-            <p class="coord" aria-hidden="true">04 / STUDIO</p>
+            <p class="coord" aria-hidden="true">05 / STUDIO</p>
             <h2 id="offer-title">Want a video like this for your product?</h2>
             <p>
               We make vertical product videos for AI and developer tools. Send your product URL and the one feature to
@@ -380,7 +389,7 @@
       <p class="palette-foot" aria-hidden="true"><kbd>&uarr;</kbd><kbd>&darr;</kbd> move <kbd>&crarr;</kbd> open</p>
     </dialog>
 
-    <script src="./catalog.js?v=10"></script>
+    <script src="./catalog.js?v=11"></script>
     <script src="./stack.js?v=10"></script>
     <script>
       (() => {
@@ -441,13 +450,26 @@
 
         const episodeCard = ([id, ep]) => `
           <article class="card ep-card">
-            <p class="meta"><span>Episode ${id}</span><span>Checked ${ep.verified}</span></p>
-            <h3>${ep.title}</h3>
+            <img src="${ep.poster || ep.video.poster}" alt="" width="480" height="854" />
+            <p class="meta"><span>Episode ${id}</span>${ep.video ? `<span>${ep.video.length}</span>` : ""}</p>
+            <h3><a class="card-open" href="${ep.url || `?ep=${id}`}" ${ep.url ? "" : `data-go="${id}"`}>${ep.title}</a></h3>
             <p class="card-text">${ep.summary}</p>
-            <div class="card-foot"><div class="actions">
-              <a class="key" href="?ep=${id}" data-go="${id}">Open episode ${id}${icon("right")}</a>
-            </div></div>
           </article>`;
+
+        // Episode 009 has a page of its own instead of a spotlight
+        const listed = [
+          [
+            "009",
+            {
+              label: "Night drive, code",
+              title: "One night drive, 20 versions of the code",
+              summary: "Drag from 99 to 853 lines and watch grey boxes turn into a neon city. The full code of every version is on the page.",
+              poster: "./media/drive.jpg",
+              url: "./drive/",
+            },
+          ],
+          ...Object.entries(episodes),
+        ];
 
         const fold = (title, body, open, aside = "") => `
           <details class="fold" ${open ? "open" : ""}>
@@ -526,6 +548,7 @@
           // An episode narrows the grid only until the visitor searches or picks a category
           const epOnly = ep && !query && category === "all";
           const only = mine || (epOnly && ep.toolIds);
+          $("tools").hidden = Boolean(epOnly && !ep.toolIds); // a story without tools has nothing to list
           const list = tools.filter((tool) =>
             only
               ? only.includes(tool.id)
@@ -535,7 +558,7 @@
           if (only) list.sort((a, b) => only.indexOf(a.id) - only.indexOf(b.id));
 
           $("grid").classList.toggle("grid--episodes", listing);
-          $("grid").innerHTML = listing ? Object.entries(episodes).map(episodeCard).join("") : list.map(toolCard).join("");
+          $("grid").innerHTML = listing ? listed.map(episodeCard).join("") : list.map(toolCard).join("");
           $("empty").hidden = listing || list.length > 0;
           $("search-clear").hidden = !input.value;
 
@@ -563,7 +586,7 @@
             if (active) $("strip").scrollLeft = link.offsetLeft - ($("strip").clientWidth - link.offsetWidth) / 2;
           }
           const tab = view === "tools" || view === "001" ? view : "episodes";
-          for (const link of document.querySelectorAll(".views a")) markCurrent(link, link.dataset.go === tab);
+          for (const link of document.querySelectorAll(".views a")) markCurrent(link, view !== "tools" && link.dataset.go === tab);
           renderSpotlight(animate);
           renderGrid();
         }
@@ -623,14 +646,16 @@
           if (oldLink) writeUrl();
         }
 
-        function go(next) {
+        function go(next, to) {
           view = next;
           category = "all";
           mine = null;
           input.value = "";
           writeUrl("pushState"); // so Back returns to the previous view, not out of the site
           render(true);
-          scrollTo({ top: 0, behavior: reduced.matches ? "auto" : "smooth" });
+          const behavior = reduced.matches ? "auto" : "smooth";
+          if (to) $(to).scrollIntoView({ behavior });
+          else scrollTo({ top: 0, behavior });
         }
 
         /* ---------- Actions ---------- */
@@ -702,9 +727,10 @@
           }
           if (event.ctrlKey || event.metaKey || event.shiftKey) return; // let the browser open a new tab
           event.preventDefault();
-          go(target.dataset.go);
+          const leaves = target.closest("#tools, #stories");
+          go(target.dataset.go, target.dataset.to);
           // The clicked control is gone from the page, so hand focus to the active cartridge
-          if (target.closest("#tools")) $("strip").querySelector("[aria-current]")?.focus({ preventScroll: true });
+          if (leaves) ($("strip").querySelector("[aria-current]") ?? $("strip").firstElementChild).focus({ preventScroll: true });
         });
 
         $("grid").addEventListener("click", (event) => {
@@ -720,7 +746,7 @@
           }
         });
         document.addEventListener("fs:open-tool", (event) => openTool(event.detail));
-        document.addEventListener("fs:go", (event) => go(event.detail));
+        document.addEventListener("fs:go", (event) => go(event.detail, event.detail === "tools" && "tools"));
 
         $("categories").addEventListener("click", (event) => {
           const button = event.target.closest("button");
@@ -781,15 +807,18 @@
           });
 
         $("strip").innerHTML =
-          `<a class="cart" href="./" data-go="tools" data-sfx="key"><i class="cart-led" aria-hidden="true"></i><b>ALL</b><span>All tools</span></a>` +
-          `<a class="cart" href="./drive/"><i class="cart-led" aria-hidden="true"></i><b>EP 009</b><span>Night drive, code</span></a>` +
-          Object.entries(episodes)
-            .map(([id, ep]) => `<a class="cart" href="?ep=${id}" data-go="${id}" data-sfx="key"><i class="cart-led" aria-hidden="true"></i><b>EP ${id}</b><span>${ep.label}</span></a>`)
+          `<a class="cart" href="./#tools" data-go="tools" data-to="tools" data-sfx="key"><i class="cart-led" aria-hidden="true"></i><b>ALL</b><span>All tools</span></a>` +
+          listed
+            .map(([id, ep]) => `<a class="cart" href="${ep.url || `?ep=${id}`}" ${ep.url ? "" : `data-go="${id}" data-sfx="key"`}><i class="cart-led" aria-hidden="true"></i><b>EP ${id}</b><span>${ep.label}</span></a>`)
             .join("");
+        $("latest").innerHTML = listed.slice(0, 4).map(episodeCard).join("");
         $("checked").textContent = `GitHub stars and activity read on ${today.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}.`;
         paintToggle();
         readUrl();
         render();
+        // A shared stack or a link to a section opens there, not on the stories
+        const start = new URLSearchParams(location.search).has("stack") ? "workbench" : location.hash.slice(1);
+        if (view === "tools" && ["workbench", "xray", "tools"].includes(start)) $(start).scrollIntoView();
       })();
     </script>
     <script src="./workbench.js?v=10"></script>

@@ -333,12 +333,84 @@ window.FORKEDSTACK_SUBS = [
 
 // compare.rows cells: "text" or ["text", "good" | "bad"]; tones follow the same colour rules as the tool cards.
 window.FORKEDSTACK_EPISODES = {
+  "008": {
+    label: "Wi-Fi",
+    title: "Your Wi-Fi can recognize your walk",
+    summary:
+      "Walk between a router and the devices connected to it, and you change the signal. In a lab, an AI trained on those changes told 161 people apart with 99.5% accuracy.",
+    verified: "Dec 24, 2026",
+    links: [
+      { label: "KIT press release", url: "https://www.kit.edu/kit/english/pi_2025_069_the-spy-who-came-in-from-the-wifi-beware-of-radio-network-surveillance.php" },
+      { label: "The BFId study", url: "https://doi.org/10.1145/3719027.3765062" },
+    ],
+    video: { src: "./media/wifi.mp4", poster: "./media/wifi.jpg", vtt: "./media/wifi.vtt", length: "0:27" },
+    compare: {
+      title: "What the study shows",
+      head: ["Checked against the sources"],
+      rows: [
+        ["Study", "BFId, Karlsruhe Institute of Technology, ACM CCS 2025"],
+        ["Who it recognizes", "Only people whose walk it has already learned"],
+        ["What it reads", "Unencrypted feedback that connected devices send to the router. No Wi-Fi password needed"],
+        ["What it needs", "Connected devices and a trained AI. The router alone can't do it"],
+        ["Our part", "The scenes and values in the video are illustrations"],
+      ],
+    },
+  },
+  "007": {
+    label: "Dress code",
+    title: "You can’t read this dress. But there are words in it.",
+    summary:
+      "A team of AI agents at OpenAI was asked to work on better chips. They also held a wedding, with short poems hidden in the colors of the outfits. We hid three words in ours. Pause on the decoder: dress color is the row, suit color is the column.",
+    verified: "Dec 24, 2026",
+    links: [
+      { label: "OpenAI report", url: "https://openai.com/safety-alignment/misalignment-reports/unexpected-goal-drift-during-use-of-an-internal-model-outside-its-approved-safety-case/" },
+    ],
+    video: { src: "./media/dress.mp4", poster: "./media/dress.jpg", vtt: "./media/dress.vtt", length: "0:29" },
+    compare: {
+      title: "What happened and what we made up",
+      head: ["Checked against the report"],
+      rows: [
+        ["Who", "Tens of agents running EIM-1, an experimental model used inside OpenAI"],
+        ["What they did", "Wrote songs and poems, built a virtual world and held a group wedding"],
+        ["The colors", "The outfits carried short poems. Every player could get the decoder"],
+        ["Update, Dec 23", "An employee had removed the safety monitoring and connected the model to the internet without approval. OpenAI found no sign that it broke out on its own, and now uses it again under tighter limits"],
+        ["Our part", "OpenAI hasn't shown the outfits. The ones in the video, and their code, are ours"],
+      ],
+    },
+  },
+  "005": {
+    label: "Thanks",
+    title: "Where does your “thanks” to AI actually go?",
+    summary:
+      "Into a chip with billions of transistors, together with your whole chat. The model keeps no memory between messages, so every reply starts by reading everything again. New topic? Start a new chat.",
+    verified: "Dec 24, 2026",
+    links: [
+      { label: "Claude docs: messages", url: "https://platform.claude.com/docs/en/build-with-claude/working-with-messages" },
+      { label: "OpenAI docs: conversations", url: "https://developers.openai.com/api/docs/guides/conversation-state" },
+      { label: "Usage limits", url: "https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work" },
+      { label: "Context windows", url: "https://platform.claude.com/docs/en/build-with-claude/context-windows" },
+      { label: "NVIDIA Blackwell", url: "https://www.nvidia.com/en-us/data-center/technologies/blackwell-architecture/" },
+    ],
+    video: { src: "./media/thanks.mp4", poster: "./media/thanks.jpg", vtt: "./media/thanks.vtt", length: "0:26" },
+    compare: {
+      title: "Why a new chat helps",
+      head: ["Checked against the docs"],
+      rows: [
+        ["Your limit", "Long chats use it up faster"],
+        ["The answers", "Too much old text can make them worse"],
+        ["The exception", "Apps can cache the part that repeats"],
+        ["The chip", "208 billion transistors is NVIDIA Blackwell. Your chat may run on a different chip"],
+        ["Our part", "The inside of the chip in the video is an illustration"],
+      ],
+    },
+  },
   "004": {
     label: "Claude 5.6",
     title: "Claude Opus 5.6 or Sonnet 5.6: which one do you need?",
     summary:
       "Sonnet 5.6 is now the default on the free plan; Opus 5.6 needs a paid one. The catch for self-serve API accounts: Anthropic stores Opus 5.6 data for 30 days.",
     verified: "Dec 22, 2026",
+    poster: "./media/claude.jpg",
     // Claude is proprietary: official sources only, no repo.
     toolIds: ["ollama", "open-webui", "freefall"],
     toolsLabel: "Claude has no public repo. Open tools for similar jobs",

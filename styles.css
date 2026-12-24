@@ -491,13 +491,35 @@ body:not([data-view="tools"]) .xray {
   margin-top: 8px;
 }
 
-.hero h1 {
+.hero-head :is(h1, h2) {
   max-width: 14ch;
   margin-inline: auto;
   font-size: clamp(38px, 5.4vw, 76px);
   line-height: 1.04;
   letter-spacing: -0.045em;
   text-wrap: balance;
+}
+
+.hero-head h1 {
+  max-width: 18ch;
+}
+
+.hero-head h2 {
+  font-size: clamp(32px, 4.2vw, 56px);
+  line-height: 1.2;
+}
+
+.stories .grid {
+  margin: 28px 0 16px;
+}
+
+.stories .card-text {
+  display: none;
+}
+
+body[data-view="tools"] .stories + .coords {
+  margin-top: 72px;
+  scroll-margin-top: 84px;
 }
 
 .lede {
@@ -1134,6 +1156,7 @@ body.is-forked .paper-wrap {
 }
 
 /* Episode views collapse the calculator chassis to the cartridge strip */
+body:not([data-view="tools"]) .stories,
 body:not([data-view="tools"]) .hero-head,
 body:not([data-view="tools"]) .zone-keys,
 body:not([data-view="tools"]) .zone-console,
@@ -1742,6 +1765,10 @@ td {
   font-variant-numeric: tabular-nums;
 }
 
+td:only-of-type {
+  width: auto;
+}
+
 #prices tbody th {
   position: relative;
   height: 44px;
@@ -1943,7 +1970,7 @@ td:last-child {
 }
 
 .grid--episodes {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
 .card {
@@ -2064,11 +2091,22 @@ td:last-child {
 .ep-card {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
+  padding: 10px 10px 16px;
 }
 
-.ep-card .card-foot {
-  margin-top: auto;
+.ep-card img {
+  width: 100%;
+  height: auto;
+  margin-bottom: 4px;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: var(--r-key);
+}
+
+.ep-card h3 {
+  font-size: 17px;
+  text-wrap: pretty;
 }
 
 .badge {
@@ -2839,7 +2877,7 @@ html:has(dialog[open]) {
     min-width: 136px;
   }
 
-  .grid {
+  .grid:not(.grid--episodes) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
@@ -2865,7 +2903,7 @@ html:has(dialog[open]) {
     padding-top: 12px;
   }
 
-  .hero h1 {
+  .hero-head :is(h1, h2) {
     font-size: clamp(34px, 10vw, 48px);
   }
 
@@ -3026,9 +3064,20 @@ html:has(dialog[open]) {
     display: none;
   }
 
-  .grid,
-  .grid--episodes {
+  .grid:not(.grid--episodes) {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .grid--episodes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ep-card h3 {
+    font-size: 15.5px;
+  }
+
+  .ep-card .card-text {
+    display: none;
   }
 
   .studio-grid {
@@ -3113,7 +3162,7 @@ html:has(dialog[open]) {
 }
 
 @media (max-width: 560px) {
-  .views .views-tools,
+  .views .views-kit,
   .icon-key .label,
   .icon-key kbd,
   .dock .wide,
@@ -3143,8 +3192,21 @@ html:has(dialog[open]) {
   }
 }
 
-@media (max-width: 385px) {
-  .views a:last-child {
+/* Both switches stay reachable from search */
+@media (max-width: 410px) {
+  #sfx-toggle {
+    display: none;
+  }
+}
+
+@media (max-width: 370px) {
+  .views a {
+    padding: 0 5px;
+  }
+}
+
+@media (max-width: 350px) {
+  #theme-toggle {
     display: none;
   }
 }
