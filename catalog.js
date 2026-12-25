@@ -333,6 +333,33 @@ window.FORKEDSTACK_SUBS = [
 
 // compare.rows cells: "text" or ["text", "good" | "bad"]; tones follow the same colour rules as the tool cards.
 window.FORKEDSTACK_EPISODES = {
+  "011": {
+    label: "QR Code",
+    title: "I broke this QR code. It still works.",
+    summary:
+      "This QR code is cut into 70 pieces. Only 26 hold the link, the other 44 are backup. That’s why it still scans with 22 pieces broken. One more, or one hit to a corner, and it’s dead.",
+    verified: "Dec 25, 2026",
+    links: [
+      { label: "How the backup works", url: "https://www.qrcode.com/en/about/error_correction.html" },
+      { label: "QR code history", url: "https://www.qrcode.com/en/history/" },
+    ],
+    video: { src: "./media/qr.mp4", poster: "./media/qr.jpg", vtt: "./media/qr.vtt", length: "0:23" },
+    compare: {
+      title: "The numbers behind the video",
+      head: ["In this code"],
+      rows: [
+        ["Pieces", "70, with 8 small squares each"],
+        ["For the link", "26"],
+        ["For backup", "44. Repairing one broken piece takes two of them"],
+        ["The limit", "22 broken pieces, if 11 fall in each half. A 12th in one half kills it"],
+        ["The corners", "The three big squares help a scanner find the code. They have no backup"],
+        ["Our test, 22 broken", "Read 40 times out of 40, with ZXing, ZBar and OpenCV"],
+        ["Our test, 23 broken", "Read 0 times out of 40"],
+        ["Other QR codes", "Size and backup level vary, so most codes survive less than this one"],
+        ["Name", "QR Code is a registered trademark of DENSO WAVE INCORPORATED"],
+      ],
+    },
+  },
   "010": {
     label: "Smart TV",
     title: "Your TV takes fingerprints. Not yours.",

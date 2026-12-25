@@ -43,7 +43,7 @@
     </script>
     <link rel="preload" href="./fonts/space-grotesk-700.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=9" />
-    <link rel="stylesheet" href="./styles.css?v=14" />
+    <link rel="stylesheet" href="./styles.css?v=15" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -390,7 +390,8 @@
       <p class="palette-foot" aria-hidden="true"><kbd>&uarr;</kbd><kbd>&darr;</kbd> move <kbd>&crarr;</kbd> open</p>
     </dialog>
 
-    <script src="./catalog.js?v=12"></script>
+    <script src="./catalog.js?v=13"></script>
+    <script src="./labs.js?v=1"></script>
     <script src="./stack.js?v=10"></script>
     <script>
       (() => {
@@ -494,6 +495,7 @@
           box.innerHTML = "";
           if (!ep) return;
           const { video, compare, checklist, kit } = ep;
+          const lab = window.FORKEDSTACK_LABS[view];
           const wide = matchMedia("(min-width: 761px)").matches;
           box.className = `panel spot${video ? "" : " spot--wide"}`;
           box.toggleAttribute("data-enter", animate);
@@ -516,6 +518,15 @@
               <p>${ep.summary}</p>
               <div class="links">${ep.links.map((link, i) => outLink(link.label, link.url, i ? "" : "key--primary")).join("")}</div>
             </div>
+            ${
+              lab
+                ? `<section class="lab" aria-labelledby="lab-title">
+                    <div><h3 id="lab-title">${lab.title}</h3><p class="lab-hint">${lab.hint}</p></div>
+                    ${lab.html}
+                    <p class="lab-note">${lab.note}</p>
+                  </section>`
+                : ""
+            }
             <div class="spot-side">
               ${
                 kit
@@ -540,6 +551,7 @@
                   : ""
               }
             </div>`;
+          if (lab) lab.start(box.querySelector(".lab"));
         }
 
         function renderGrid() {
@@ -759,6 +771,7 @@
         });
 
         $("spotlight").addEventListener("change", (event) => {
+          if (!event.target.closest(".check")) return;
           const list = event.target.closest(".fold");
           const boxes = [...list.querySelectorAll("input")];
           list.querySelector(".count").textContent = `${boxes.filter((box) => box.checked).length}/${boxes.length}`;
