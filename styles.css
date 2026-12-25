@@ -2768,6 +2768,12 @@ html:has(dialog[open]) {
 }
 
 /* Theme circular clip-path wipe */
+/* the root snapshot also covers the scrollbar, which counts as 15px of sideways overflow during the theme wipe */
+html:active-view-transition {
+  overflow: hidden;
+  scrollbar-gutter: stable; /* keeps the width, so nothing jumps */
+}
+
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
