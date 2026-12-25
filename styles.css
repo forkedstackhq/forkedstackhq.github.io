@@ -141,6 +141,7 @@
 }
 
 html {
+  overflow-x: clip; /* without it the viewport takes body's clip as hidden, and the page can still shift sideways */
   background: var(--bg);
   -webkit-text-size-adjust: 100%;
 }
