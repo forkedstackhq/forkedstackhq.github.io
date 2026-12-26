@@ -337,13 +337,13 @@
       });
 
       const tokens = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-      const pool = [...toolItems, ...epItems, ...actions];
+      const pool = [...epItems, ...toolItems, ...actions];
       const matches = tokens.length
         ? pool.filter((item) => {
             const hay = `${item.label} ${item.hint} ${item.keys}`.toLowerCase();
             return tokens.every((tok) => hay.includes(tok));
           })
-        : [...actions, ...toolItems.slice(0, 6), ...epItems];
+        : [...epItems.slice(0, 6), ...actions, ...toolItems.slice(0, 6)];
 
       if (query.trim()) {
         const raw = query.trim();

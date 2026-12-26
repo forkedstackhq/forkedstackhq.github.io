@@ -8,7 +8,7 @@
     <title>ForkedStack — The hidden side of everyday tech</title>
     <meta
       name="description"
-      content="The hidden side of everyday tech. In 3D, with sources. Plus 18 free and open-source tools with the license checked and the catch spelled out."
+      content="The hidden side of everyday tech. In 3D, with sources. Short videos about your TV, your Wi-Fi, your phone and the apps on it."
     />
     <meta name="theme-color" content="#0b0d12" />
     <meta property="og:type" content="website" />
@@ -16,10 +16,10 @@
     <meta property="og:title" content="ForkedStack — The hidden side of everyday tech" />
     <meta
       property="og:description"
-      content="Short 3D stories with sources, and the free tools behind your subscriptions."
+      content="In 3D, with sources. Short videos about your TV, your Wi-Fi, your phone and the apps on it."
     />
     <meta property="og:url" content="https://forkedstackhq.github.io/" />
-    <meta property="og:image" content="https://forkedstackhq.github.io/media/og-cover.jpg" />
+    <meta property="og:image" content="https://forkedstackhq.github.io/media/og-cover.jpg?v=2" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta
@@ -30,9 +30,9 @@
     <meta name="twitter:title" content="ForkedStack — The hidden side of everyday tech" />
     <meta
       name="twitter:description"
-      content="Short 3D stories with sources, and the free tools behind your subscriptions."
+      content="In 3D, with sources. Short videos about your TV, your Wi-Fi, your phone and the apps on it."
     />
-    <meta name="twitter:image" content="https://forkedstackhq.github.io/media/og-cover.jpg" />
+    <meta name="twitter:image" content="https://forkedstackhq.github.io/media/og-cover.jpg?v=2" />
     <script>
       try {
         if (localStorage.getItem("forkedstack-theme") === "light") {
@@ -43,7 +43,7 @@
     </script>
     <link rel="preload" href="./fonts/space-grotesk-700.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=9" />
-    <link rel="stylesheet" href="./styles.css?v=17" />
+    <link rel="stylesheet" href="./styles.css?v=18" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -132,7 +132,6 @@
           <a href="?view=episodes" data-go="episodes">Episodes</a>
           <a href="./#workbench" data-go="tools" data-to="workbench">Tools</a>
           <a href="./#pilot-video" data-go="tools" data-to="pilot-video">Studio</a>
-          <a class="views-kit" href="?ep=001" data-go="001" aria-label="Voice Kit"><span><span class="wide">Voice </span>Kit</span></a>
         </div>
         <span class="dock-sep" aria-hidden="true"></span>
         <button class="icon-key" type="button" id="sfx-toggle" aria-pressed="false" aria-label="Sound effects">
@@ -140,7 +139,7 @@
           <svg class="i sfx-on" aria-hidden="true"><use href="#volume-2" /></svg>
           <span class="label">SFX</span>
         </button>
-        <button class="icon-key" type="button" id="search-open" aria-label="Search tools and commands" aria-haspopup="dialog">
+        <button class="icon-key" type="button" id="search-open" aria-label="Search episodes, tools and commands" aria-haspopup="dialog">
           <svg class="i" aria-hidden="true"><use href="#search" /></svg><kbd id="search-kbd">/</kbd>
         </button>
         <button class="icon-key" type="button" id="theme-toggle">
@@ -416,7 +415,7 @@
     <dialog class="palette" id="palette" aria-label="Search and commands">
       <div class="palette-field">
         <svg class="i" aria-hidden="true"><use href="#search" /></svg>
-        <input id="palette-input" type="text" role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list" placeholder="Tool, paid app or command, like Figma" autocomplete="off" spellcheck="false" />
+        <input id="palette-input" type="text" role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list" placeholder="Episode, tool or command, like Wi-Fi" autocomplete="off" spellcheck="false" />
         <kbd>Esc</kbd>
       </div>
       <ul class="palette-list" id="palette-list" role="listbox" aria-label="Results"></ul>
@@ -863,7 +862,7 @@
           listed
             .map(([id, ep]) => `<a class="cart" href="${ep.url || `?ep=${id}`}" ${ep.url ? "" : `data-go="${id}" data-sfx="key"`}><i class="cart-led" aria-hidden="true"></i><b>EP ${id}</b><span>${ep.label}</span></a>`)
             .join("");
-        $("latest").innerHTML = listed.slice(0, 4).map(episodeCard).join("");
+        $("latest").innerHTML = listed.slice(0, 8).map(episodeCard).join("");
         $("checked").textContent = `GitHub stars and activity read on ${today.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}.`;
         paintToggle();
         readUrl();
@@ -873,6 +872,6 @@
         if (view === "tools" && ["workbench", "xray", "tools", "pilot-video"].includes(start)) $(start).scrollIntoView();
       })();
     </script>
-    <script src="./workbench.js?v=11"></script>
+    <script src="./workbench.js?v=12"></script>
   </body>
 </html>

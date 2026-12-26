@@ -551,7 +551,8 @@ body:not([data-view="tools"]) .xray {
 }
 
 .hero-head h2 {
-  font-size: clamp(32px, 4.2vw, 56px);
+  max-width: none;
+  font-size: clamp(26px, 3vw, 38px);
   line-height: 1.2;
 }
 
@@ -3673,7 +3674,7 @@ html:active-view-transition {
     padding-top: 12px;
   }
 
-  .hero-head :is(h1, h2) {
+  .hero-head h1 {
     font-size: clamp(34px, 10vw, 48px);
   }
 
