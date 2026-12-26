@@ -333,6 +333,31 @@ window.FORKEDSTACK_SUBS = [
 
 // compare.rows cells: "text" or ["text", "good" | "bad"]; tones follow the same colour rules as the tool cards.
 window.FORKEDSTACK_EPISODES = {
+  "013": {
+    label: "Hidden Cat",
+    title: "You can’t screenshot this cat.",
+    summary:
+      "Pause the first six seconds and the cat is gone. Every frame there is random noise. The cat’s dots slide up, everything else slides down, and your brain groups whatever moves together.",
+    verified: "Dec 26, 2026",
+    links: [
+      { label: "Read the study", url: "https://arxiv.org/abs/2505.24867" },
+    ],
+    video: { src: "./media/cat.mp4", poster: "./media/cat.jpg", vtt: "./media/cat.vtt", length: "0:23" },
+    compare: {
+      title: "The numbers behind the video",
+      head: ["What we know"],
+      rows: [
+        ["The study", "Time Blindness, accepted to CVPR 2026. It used videos built like this one"],
+        ["AI models", "29 tested, all scored 0%. GPT-4o and Gemini 2.5 Pro were among them"],
+        ["People", "98% on average. Only six people took part"],
+        ["Newer AI", "May do better. The study doesn’t cover it"],
+        ["This exact video", "Nobody has tested it on AI"],
+        ["Screenshot", "Catches noise, for as long as the panel fills the screen"],
+        ["Screen recording", "Catches the cat, because it records the motion"],
+        ["Good to know", "The video has a flickering pattern and a synthetic voice. The 3D scenes were coded by Claude Opus 5.6"],
+      ],
+    },
+  },
   "011": {
     label: "QR Code",
     title: "I broke this QR code. It still works.",

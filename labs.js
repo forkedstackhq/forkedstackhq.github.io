@@ -167,6 +167,55 @@
   };
 
   /* ---------- Shared parts ---------- */
+  /* ---------- Episode 013: a cat that exists only in motion ---------- */
+  // Same noise and same cat as the panel in the video, at half its height: a dot is 1 pixel wide and 3 tall.
+  const CAT = { cols: 124, rows: 432, dot: 3, loop: 512 };
+  const noise = (seed) =>
+    Uint8Array.from({ length: CAT.loop * CAT.cols }, () => {
+      seed = (seed + 0x6d2b79f5) | 0;
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) >>> 31;
+    });
+  const inCat = (x, y) => {
+    const u = x - 15.5;
+    let d = (1 - Math.hypot(u / 10.42, (y - 20.08) / 8.96)) * 9.6;
+    for (const side of [-1, 1]) {
+      const lean = 7.2 - u * side;
+      d = Math.max(d, Math.min((y - 5.5 - Math.abs(lean) / (lean > 0 ? 0.82 : 0.25)) * 0.45, 17 - y));
+      d = Math.min(d, Math.max(Math.abs(u - side * 4) - 1.04, Math.abs(y - 19) - 1.54));
+    }
+    return d > 0;
+  };
+  let catData; // made on first use, the other episodes don't need it
+  // One still picture: 0 or 1 per pixel, plus 2 inside the cat. `up` and `down` say how far each group has slid.
+  const catFrame = (up, down) => {
+    const { cols, rows, dot, loop } = CAT;
+    catData ??= {
+      inside: noise(1303),
+      outside: noise(1304),
+      mask: Uint8Array.from({ length: 31 * 36 }, (_, i) => inCat((i % 31) + 0.5, Math.floor(i / 31) + 0.5)),
+    };
+    const { inside, outside, mask } = catData;
+    const from = (y) => (((Math.floor(y / dot) % loop) + loop) % loop) * cols;
+    const out = new Uint8Array(cols * rows);
+    for (let y = 0; y < rows; y++) {
+      const a = from(y + up);
+      const b = from(y - down);
+      const cells = Math.floor(y / 12) * 31;
+      for (let x = 0; x < cols; x++) out[y * cols + x] = mask[cells + (x >> 2)] ? inside[a + x] + 2 : outside[b + x];
+    }
+    return out;
+  };
+  const drawCat = (canvas, s) => {
+    const ctx = canvas.getContext("2d");
+    const image = ctx.createImageData(CAT.cols, CAT.rows);
+    const colors = [0xff000000, 0xffffffff, ...(s.color ? [0xff00174d, 0xff004dff] : [0xff000000, 0xffffffff])]; // ABGR
+    const px = new Uint32Array(image.data.buffer);
+    catFrame(Math.floor(s.up), Math.floor(s.down)).forEach((v, i) => (px[i] = colors[v]));
+    ctx.putImageData(image, 0, 0);
+  };
+
   const act = (name, label, main = "") => `<button class="key ${main && "key--primary"}" type="button" data-act="${name}" data-sfx="key">${label}</button>`;
   const seg = (key, label, options) =>
     `<div class="seg" role="group" aria-label="${label}">${options
@@ -182,6 +231,60 @@
 
   // Each lab: state() gives a fresh state, paint(tools, state, changed key) runs after every change, `on` handles its own buttons.
   const labs = {
+    "013": {
+      title: "Freeze the cat",
+      hint: "Set the dots moving, then freeze them. Or leave them moving and take a real screenshot.",
+      state: () => ({ on: false, seen: false, same: false, color: false, up: 0, down: 0 }),
+      html: `<canvas class="lab-cat" width="${CAT.cols}" height="${CAT.rows}" role="img" aria-label="Panel of black and white dots. A cat appears only while the dots move."></canvas>
+        ${verdict}
+        ${row(act("go", "Move the dots", "main"))}
+        ${onOff("same", "Slide every dot the same way")}
+        ${onOff("color", "Color the cat’s dots")}`,
+      note: "Drawn live in your browser with the same cat and the same random dots as the video. The pattern flickers while it moves.",
+      on: {
+        go(s) {
+          s.on = !s.on;
+          s.seen = true;
+        },
+      },
+      paint({ el, out, tone }, s) {
+        const canvas = el.querySelector("canvas");
+        // Stop on whole dots, or cut dots along the edge would hint at the shape
+        if (!s.on) for (const way of ["up", "down"]) s[way] = Math.round(s[way] / CAT.dot) * CAT.dot;
+        drawCat(canvas, s);
+        if (s.on && !s.running) {
+          s.running = true;
+          let last = performance.now();
+          const tick = (now) => {
+            s.running = s.on && canvas.isConnected; // another episode replaces the canvas
+            if (!s.running) return;
+            const step = Math.min(Math.max(now - last, 0), 50) * 0.06; // 60 rows a second on any screen
+            last = now;
+            s.up += s.same ? -step : step;
+            s.down += step;
+            const { top, bottom } = canvas.getBoundingClientRect();
+            if (bottom > 0 && top < innerHeight) drawCat(canvas, s);
+            requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        }
+        el.querySelector("[data-act=go]").textContent = s.on ? "Freeze" : "Move the dots";
+        tone(s.color ? "warn" : s.on ? (s.same ? "bad" : "good") : s.seen ? "bad" : "");
+        out(
+          "verdict",
+          s.color
+            ? "<b>Now anyone can see it.</b> The color does the job that motion did before."
+            : s.on
+              ? s.same
+                ? "<b>No cat, even in motion.</b> When every dot slides down together, nothing stands out."
+                : "<b>There’s the cat.</b> Its dots slide up, all the others slide down."
+              : s.seen
+                ? "<b>Gone.</b> A still picture can’t show which way a dot was going."
+                : "<b>Only noise so far.</b> Something is hiding in there.",
+        );
+      },
+    },
+
     "011": {
       title: "Break it yourself",
       hint: "This is the real code from the video. Tap pieces to break them and see how much the backup can take.",
@@ -550,5 +653,5 @@
 
   window.FORKEDSTACK_LABS = Object.fromEntries(Object.entries(labs).map(([id, lab]) => [id, { ...lab, start: (el) => start(el, lab) }]));
   // For tools/site_labs.test.cjs in the production repo
-  window.FORKEDSTACK_LAB_MATH = { ROWS, BREAKS, pieces, qrState, encode, GRID, reread, pickModel, apiCost, recover, canEarn };
+  window.FORKEDSTACK_LAB_MATH = { ROWS, BREAKS, pieces, qrState, encode, GRID, reread, pickModel, apiCost, recover, canEarn, CAT, catFrame };
 })();

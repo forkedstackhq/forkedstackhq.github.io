@@ -2271,6 +2271,17 @@ td:last-child {
   cursor: pointer;
 }
 
+/* 013: the cat in the noise */
+
+.lab-cat {
+  display: block;
+  width: min(100%, 372px);
+  aspect-ratio: 31 / 36;
+  margin-inline: auto;
+  border-radius: 10px;
+  image-rendering: pixelated;
+}
+
 /* 011: the code itself */
 
 .lab-qr {
