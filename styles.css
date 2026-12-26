@@ -5414,3 +5414,20 @@ input {
     width: 100%;
   }
 }
+
+/* Copies painted once ahead of the first scroll, see warmUp in index.html */
+.warm-up {
+  position: fixed;
+  inset: 0;
+  z-index: 99;
+  overflow: clip;
+  opacity: 0.004;
+  pointer-events: none;
+}
+
+.warm-up > * {
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin: 0;
+}
