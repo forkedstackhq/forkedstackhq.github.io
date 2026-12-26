@@ -467,23 +467,45 @@
     });
   }
 
-  /* ---------- 5. Studio 9:16 Phone Reveal ---------- */
+  /* ---------- 5. Studio 9:16 Phone Reveal & Sample Switcher ---------- */
 
   const phone = $("phone");
+  const studioReel = $("studio-reel");
+  const studioSeg = $("studio-seg");
+
   if (phone) {
     if (reduced.matches || !window.IntersectionObserver) {
       phone.classList.add("is-live");
     } else {
       const io = new IntersectionObserver(
         (entries) => {
-          if (entries.some((entry) => entry.isIntersecting)) {
-            phone.classList.add("is-live");
-            io.disconnect();
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              phone.classList.add("is-live");
+              if (studioReel) studioReel.play().catch(() => {});
+            } else if (studioReel) {
+              studioReel.pause();
+            }
           }
         },
-        { threshold: 0.4 },
+        { threshold: 0.35 },
       );
       io.observe(phone);
     }
+  }
+
+  if (studioSeg && studioReel) {
+    studioSeg.addEventListener("click", (event) => {
+      const btn = event.target.closest("button[data-src]");
+      if (!btn || btn.getAttribute("aria-pressed") === "true") return;
+      for (const b of studioSeg.querySelectorAll("button")) {
+        b.setAttribute("aria-pressed", String(b === btn));
+      }
+      studioReel.pause();
+      studioReel.poster = btn.dataset.poster || "";
+      studioReel.src = btn.dataset.src;
+      studioReel.load();
+      if (!reduced.matches) studioReel.play().catch(() => {});
+    });
   }
 })();

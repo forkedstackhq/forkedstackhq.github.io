@@ -24,7 +24,7 @@
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content="ForkedStack — Better tools. Fewer subscriptions. AI tools and open-source alternatives."
+      content="ForkedStack — The hidden side of everyday tech. In 3D, with sources."
     />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="ForkedStack — The hidden side of everyday tech" />
@@ -43,7 +43,7 @@
     </script>
     <link rel="preload" href="./fonts/space-grotesk-700.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=9" />
-    <link rel="stylesheet" href="./styles.css?v=15" />
+    <link rel="stylesheet" href="./styles.css?v=16" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -88,13 +88,13 @@
         )
           return;
         tags.set("utm_source", "instagram");
-        tags.set("utm_campaign", "ep003_freefall");
+        tags.set("utm_campaign", "bio_profile");
         tags.set("utm_content", "bio");
         history.replaceState(history.state, "", url.href);
       })();
     </script>
     <noscript><style>.chassis, .xray, #search-open, #sfx-toggle { display: none !important; }</style></noscript>
-    <script defer src="./metrics.js?v=9"></script>
+    <script defer src="./metrics.js?v=10"></script>
   </head>
   <body>
     <svg width="0" height="0" style="position: absolute" aria-hidden="true">
@@ -131,6 +131,7 @@
         <div class="views">
           <a href="?view=episodes" data-go="episodes">Episodes</a>
           <a href="./#workbench" data-go="tools" data-to="workbench">Tools</a>
+          <a href="./#pilot-video" data-go="tools" data-to="pilot-video">Studio</a>
           <a class="views-kit" href="?ep=001" data-go="001" aria-label="Voice Kit"><span><span class="wide">Voice </span>Kit</span></a>
         </div>
         <span class="dock-sep" aria-hidden="true"></span>
@@ -156,6 +157,11 @@
         <div class="wrap">
           <section class="stories" id="stories" aria-labelledby="stories-title">
             <p class="coords" aria-hidden="true"><span>01 / STORIES</span><span>REV 3.0</span></p>
+            <div class="qr-hit">
+              <span class="badge badge--good">22 / 70 pieces broken</span>
+              <p>Scanned the broken QR code? <b>It worked.</b></p>
+              <a class="key" href="?ep=011" data-go="011" data-sfx="key">Break it yourself<svg class="i" aria-hidden="true"><use href="#right" /></svg></a>
+            </div>
             <div class="hero-head">
               <h1 id="stories-title">The <span class="pick">hidden side<i></i><i></i><i></i><i></i></span> of everyday tech.</h1>
               <p class="lede">In 3D, with sources.</p>
@@ -305,29 +311,56 @@
         <div class="module studio-grid" id="pilot-video">
           <div class="studio-copy">
             <p class="coord" aria-hidden="true">05 / STUDIO</p>
-            <h2 id="offer-title">Want a video like this for your product?</h2>
+            <h2 id="offer-title">Want a 3D video like this for your product?</h2>
             <p>
-              We make vertical product videos for AI and developer tools. Send your product URL and the one feature to
-              show. You get the scope, price and delivery date before any work starts.
+              We code 60fps 3D launch and explainer videos for AI, security and developer tools in Three.js. Because
+              every scene is code, updating a feature or re-rendering 9:16 + 16:9 takes minutes instead of a reshoot.
             </p>
-            <a class="key key--primary key--lg" href="https://ig.me/m/forkedstackhq" target="_blank" rel="noopener">
-              Message us on Instagram<svg class="i" aria-hidden="true"><use href="#out" /></svg>
-            </a>
+            <div class="studio-specs" aria-label="Pilot package details">
+              <span class="badge badge--good">Pilot slot · from $650</span>
+              <span>20–30s master (9:16 + 16:9)</span>
+              <span>5-day delivery</span>
+            </div>
+            <div class="links">
+              <a
+                class="key key--primary key--lg"
+                data-studio-cta
+                href="https://github.com/forkedstackhq/forkedstackhq.github.io/issues/new?title=3D%20product%20video%20brief&amp;body=Product%20URL%3A%20%0AOne%20feature%20to%20show%3A%20%0ATarget%20launch%20date%3A%20"
+                target="_blank"
+                rel="noopener"
+              >
+                Send a 3-line brief<svg class="i" aria-hidden="true"><use href="#out" /></svg>
+              </a>
+              <a class="key key--lg" href="https://ig.me/m/forkedstackhq" target="_blank" rel="noopener">
+                Message on Instagram<svg class="i" aria-hidden="true"><use href="#out" /></svg>
+              </a>
+            </div>
             <ol class="steps" aria-label="How a video gets made">
               <li><b>01</b><svg class="i" aria-hidden="true"><use href="#clock" /></svg><span>Shot List</span><svg class="i" aria-hidden="true"><use href="#right" /></svg></li>
               <li><b>02</b><svg class="i" aria-hidden="true"><use href="#image" /></svg><span>Styleframes</span><svg class="i" aria-hidden="true"><use href="#right" /></svg></li>
               <li><b>03</b><svg class="i" aria-hidden="true"><use href="#film" /></svg><span>60fps Master</span></li>
             </ol>
           </div>
-          <div class="phone-stage" aria-hidden="true">
+          <div class="phone-stage">
             <div class="phone" id="phone">
-              <div class="phone-screen">
-                <p class="phone-tag">FORKEDSTACK</p>
-                <p class="phone-was"><s>$100/MO</s></p>
-                <p class="phone-now"><span class="pick">$0.00<i></i><i></i><i></i><i></i></span></p>
-                <p class="phone-cap">What are you still paying for?</p>
-                <div class="phone-bar"><i></i></div>
+              <div class="phone-screen phone-screen--video">
+                <video
+                  id="studio-reel"
+                  data-studio-preview
+                  src="./media/qr.mp4"
+                  poster="./media/qr.jpg"
+                  muted
+                  loop
+                  playsinline
+                  preload="none"
+                  aria-label="Coded 3D product video sample"
+                ></video>
               </div>
+            </div>
+            <div class="seg studio-seg" id="studio-seg" role="group" aria-label="3D sample reels">
+              <button class="seg-btn" type="button" aria-pressed="true" data-src="./media/qr.mp4" data-poster="./media/qr.jpg" data-sfx="key">QR Physics</button>
+              <button class="seg-btn" type="button" aria-pressed="false" data-src="./media/tv.mp4" data-poster="./media/tv.jpg" data-sfx="key">Smart TV</button>
+              <button class="seg-btn" type="button" aria-pressed="false" data-src="./drive/loop/v20.mp4" data-poster="./media/drive.jpg" data-sfx="key">853 LOC</button>
             </div>
           </div>
         </div>
@@ -777,10 +810,15 @@
           list.querySelector(".count").textContent = `${boxes.filter((box) => box.checked).length}/${boxes.length}`;
         });
 
-        // One thing plays at a time
+        // One thing plays at a time (silent Studio preview excluded)
         document.addEventListener(
           "play",
-          (event) => document.querySelectorAll("video, audio").forEach((media) => media !== event.target && media.pause()),
+          (event) => {
+            if (event.target instanceof Element && event.target.hasAttribute("data-studio-preview")) return;
+            document
+              .querySelectorAll("video:not([data-studio-preview]), audio")
+              .forEach((media) => media !== event.target && media.pause());
+          },
           true,
         );
 
@@ -832,9 +870,9 @@
         render();
         // A shared stack or a link to a section opens there, not on the stories
         const start = new URLSearchParams(location.search).has("stack") ? "workbench" : location.hash.slice(1);
-        if (view === "tools" && ["workbench", "xray", "tools"].includes(start)) $(start).scrollIntoView();
+        if (view === "tools" && ["workbench", "xray", "tools", "pilot-video"].includes(start)) $(start).scrollIntoView();
       })();
     </script>
-    <script src="./workbench.js?v=10"></script>
+    <script src="./workbench.js?v=11"></script>
   </body>
 </html>

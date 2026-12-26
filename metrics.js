@@ -59,7 +59,7 @@
     const link = event.target.closest('a');
     if (!link) return;
     if (link.pathname.endsWith('/ForkedStack-Voice-Kit.zip')) track('kit_download_click');
-    else if (link.hostname === 'ig.me') track('contact_click');
+    else if (link.hostname === 'ig.me' || link.hasAttribute('data-studio-cta')) track('contact_click');
     else if (link.pathname.endsWith('/START-HERE.html')) track('guide_open');
     else if (['github.com','huggingface.co','docs.n8n.io'].includes(link.hostname)) track('tool_click', {tool_path:link.pathname});
   });
