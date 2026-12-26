@@ -7,7 +7,96 @@
   const subs = window.FORKEDSTACK_SUBS || [];
   const episodes = window.FORKEDSTACK_EPISODES || {};
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const finePointer = matchMedia("(hover: hover) and (pointer: fine)");
   const icon = (name) => `<svg class="i" aria-hidden="true"><use href="#${name}"/></svg>`;
+
+  /* ---------- 0. Scroll-reactive Dock, Sliding Hardware Thumbs & 3D Spring Solver ---------- */
+
+  const syncDock = () => document.documentElement.toggleAttribute("data-scrolled", window.scrollY > 16);
+  addEventListener("scroll", syncDock, { passive: true });
+  syncDock();
+
+  function springTilt(zone, apply) {
+    if (!zone || reduced.matches || !finePointer.matches) return () => {};
+    let x = 0, y = 0, tx = 0, ty = 0, vx = 0, vy = 0, raf = 0, last = 0;
+    const step = (now) => {
+      const dt = Math.min((now - last) / 1000 || 0.016, 0.032);
+      last = now;
+      vx = (vx + (tx - x) * 150 * dt) * Math.exp(-16 * dt);
+      vy = (vy + (ty - y) * 150 * dt) * Math.exp(-16 * dt);
+      x += vx * dt;
+      y += vy * dt;
+      if (Math.abs(tx - x) + Math.abs(ty - y) + (Math.abs(vx) + Math.abs(vy)) * 0.08 > 0.004) {
+        apply(x, y, false);
+        raf = requestAnimationFrame(step);
+      } else {
+        x = tx;
+        y = ty;
+        vx = vy = raf = last = 0;
+        apply(x, y, x === 0 && y === 0);
+      }
+    };
+    const wake = () => {
+      if (!raf && !reduced.matches) {
+        last = 0;
+        raf = requestAnimationFrame(step);
+      }
+    };
+    zone.addEventListener(
+      "pointermove",
+      (e) => {
+        const r = zone.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        tx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width - 0.5) * 2));
+        ty = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height - 0.5) * 2));
+        wake();
+      },
+      { passive: true },
+    );
+    zone.addEventListener("pointerleave", () => {
+      tx = 0;
+      ty = 0;
+      wake();
+    });
+    return (ix = 0, iy = 0) => {
+      if (reduced.matches) return;
+      vx += ix;
+      vy += iy;
+      wake();
+    };
+  }
+
+  function wireSlidingThumbs() {
+    const groups = ["stage-set", "categories", "xray-tools", "studio-seg"].map($).filter(Boolean);
+    const sync = (group, snap = false) => {
+      const active = group.querySelector('[aria-pressed="true"], [aria-current="true"]');
+      if (!active || !active.offsetWidth) {
+        delete group.dataset.thumb;
+        return;
+      }
+      group.style.setProperty("--tx", `${active.offsetLeft}px`);
+      group.style.setProperty("--ty", `${active.offsetTop}px`);
+      group.style.setProperty("--tw", `${active.offsetWidth}px`);
+      group.style.setProperty("--th", `${active.offsetHeight}px`);
+      if (snap || !group.dataset.thumb) {
+        group.dataset.thumb = "ready";
+        requestAnimationFrame(() => {
+          if (group.dataset.thumb === "ready") group.dataset.thumb = "live";
+        });
+      }
+    };
+    for (const group of groups) {
+      sync(group, true);
+      new MutationObserver(() => sync(group, false)).observe(group, {
+        subtree: true,
+        childList: true,
+        attributes: true,
+        attributeFilter: ["aria-pressed", "aria-current"],
+      });
+      if (window.ResizeObserver) new ResizeObserver(() => sync(group, true)).observe(group);
+    }
+    if (document.fonts?.ready) document.fonts.ready.then(() => groups.forEach((g) => sync(g, true)));
+  }
 
   /* ---------- 1. Synthesized Web Audio SFX (default OFF, no external files) ---------- */
 
@@ -108,10 +197,37 @@
     function drawScope() {
       if (!width || !height) return;
       sc.clearRect(0, 0, width, height);
-      sc.strokeStyle = getComputedStyle(scope).color;
-      sc.lineWidth = 1.5;
-      sc.beginPath();
       const mid = height / 2;
+      sc.fillStyle = "rgba(255, 255, 255, 0.11)";
+      for (let i = 1; i < 12; i++) {
+        const tx = Math.round((width * i) / 12);
+        sc.fillRect(tx, Math.round(mid - (i % 3 === 0 ? 4 : 2)), 1, i % 3 === 0 ? 9 : 5);
+      }
+      const color = getComputedStyle(scope).color;
+      if (energy > 0.02) {
+        sc.save();
+        sc.globalAlpha = 0.28 * energy;
+        sc.strokeStyle = color;
+        sc.lineWidth = 1.25;
+        sc.beginPath();
+        for (let x = 0; x <= width; x += 3) {
+          const u = x / width - 0.5;
+          const env = Math.exp(-(u * u) / 0.055);
+          const y = mid - energy * env * Math.sin(x * 0.085 - phase * 0.8) * height * 0.28;
+          if (x === 0) sc.moveTo(x, y);
+          else sc.lineTo(x, y);
+        }
+        sc.stroke();
+        sc.restore();
+      }
+      sc.save();
+      sc.strokeStyle = color;
+      sc.lineWidth = 1.6;
+      if (energy > 0.02) {
+        sc.shadowColor = color;
+        sc.shadowBlur = 10 * energy;
+      }
+      sc.beginPath();
       for (let x = 0; x <= width; x += 2) {
         const u = x / width - 0.5;
         const env = Math.exp(-(u * u) / 0.04);
@@ -120,6 +236,7 @@
         else sc.lineTo(x, y);
       }
       sc.stroke();
+      sc.restore();
     }
 
     function stepScope() {
@@ -230,10 +347,39 @@
       xrayToggle.setAttribute("aria-pressed", String(state.on));
     }
 
+    const xraySide = xray.querySelector(".xray-side");
+    const nudgeXray = springTilt(xrayStack.parentElement, (x, y, rest) => {
+      if (rest) {
+        xrayStack.style.transform = "";
+        xrayStack.style.removeProperty("--gx");
+        xrayStack.style.removeProperty("--gy");
+      } else {
+        xrayStack.style.transform = `rotateX(${(60 - y * 7).toFixed(2)}deg) rotateZ(${(-40 + x * 9).toFixed(2)}deg)`;
+        xrayStack.style.setProperty("--gx", `${(40 + x * 30).toFixed(1)}%`);
+        xrayStack.style.setProperty("--gy", `${(30 + y * 28).toFixed(1)}%`);
+      }
+    });
+
+    function pulseScan() {
+      if (reduced.matches) return;
+      delete xrayStack.dataset.scan;
+      void xrayStack.offsetWidth;
+      xrayStack.dataset.scan = "1";
+      nudgeXray(0.9, -1.3);
+      xraySide?.animate(
+        [
+          { opacity: 0.35, filter: "blur(3px)", transform: "translateY(4px)" },
+          { opacity: 1, filter: "blur(0px)", transform: "none" },
+        ],
+        { duration: 220, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+      );
+    }
+
     function setOpen(next) {
       state.on = next;
       xray.classList.toggle("is-open", state.on);
       xrayToggle.setAttribute("aria-pressed", String(state.on));
+      nudgeXray(0, next ? -1.4 : 1.1);
     }
 
     xrayToggle.addEventListener("click", () => setOpen(!state.on));
@@ -252,14 +398,17 @@
     });
     xrayTools.addEventListener("click", (event) => {
       const btn = event.target.closest("[data-xray]");
-      if (!btn) return;
+      if (!btn || btn.dataset.xray === state.tool) return;
       state.tool = btn.dataset.xray;
+      state.on = true;
       renderXray();
+      pulseScan();
     });
     document.addEventListener("fs:inspect", (event) => {
       state.tool = event.detail;
       state.on = true;
       renderXray();
+      pulseScan();
       xray.scrollIntoView({ block: "start", behavior: reduced.matches ? "auto" : "smooth" });
     });
 
@@ -481,6 +630,20 @@
   const phone = $("phone");
   const studioReel = $("studio-reel");
   const studioSeg = $("studio-seg");
+  const nudgePhone = springTilt(phone?.parentElement, (x, y, rest) => {
+    if (!phone.classList.contains("is-live")) return;
+    if (rest) {
+      delete phone.dataset.tilt;
+      phone.style.transform = "";
+      phone.style.removeProperty("--gx");
+      phone.style.removeProperty("--gy");
+    } else {
+      phone.dataset.tilt = "1";
+      phone.style.transform = `perspective(1200px) rotateY(${(-12 + x * 10).toFixed(2)}deg) rotateX(${(6 - y * 8).toFixed(2)}deg) rotateZ(${(1 + x * 1.3).toFixed(2)}deg)`;
+      phone.style.setProperty("--gx", `${(50 + x * 36).toFixed(1)}%`);
+      phone.style.setProperty("--gy", `${(28 + y * 30).toFixed(1)}%`);
+    }
+  });
 
   if (phone) {
     if (reduced.matches || !window.IntersectionObserver) {
@@ -504,17 +667,29 @@
   }
 
   if (studioSeg && studioReel) {
+    let swapTimer = 0;
     studioSeg.addEventListener("click", (event) => {
       const btn = event.target.closest("button[data-src]");
       if (!btn || btn.getAttribute("aria-pressed") === "true") return;
       for (const b of studioSeg.querySelectorAll("button")) {
         b.setAttribute("aria-pressed", String(b === btn));
       }
+      clearTimeout(swapTimer);
+      nudgePhone(2.2, -0.8);
+      const settle = () => {
+        clearTimeout(swapTimer);
+        studioReel.classList.remove("is-swapping");
+      };
+      if (!reduced.matches) studioReel.classList.add("is-swapping");
       studioReel.pause();
       studioReel.poster = btn.dataset.poster || "";
       studioReel.src = btn.dataset.src;
+      studioReel.addEventListener("loadeddata", settle, { once: true });
+      swapTimer = setTimeout(settle, 240);
       studioReel.load();
-      if (!reduced.matches) studioReel.play().catch(() => {});
+      if (!reduced.matches) studioReel.play().catch(settle);
     });
   }
+
+  wireSlidingThumbs();
 })();

@@ -9,7 +9,7 @@
 <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=9">
 <script>try{if(localStorage.getItem("forkedstack-theme")==="light"){document.documentElement.dataset.theme="light";document.querySelector('meta[name="theme-color"]').content="#f4f3ef"}}catch{}</script>
 <title>Privacy · ForkedStack</title>
-<link rel="stylesheet" href="./styles.css?v=21">
+<link rel="stylesheet" href="./styles.css?v=22">
 <style>
 .prose{max-width:calc(68ch + 40px);padding-block:clamp(120px,16vh,168px) 72px;font-size:17px;line-height:1.7;color:var(--ink-2)}
 .prose h1{margin-bottom:28px;color:var(--ink);font-size:clamp(38px,6vw,60px);line-height:1.04;letter-spacing:-.035em}
@@ -58,16 +58,36 @@
 </footer>
 <script>
   const root = document.documentElement;
+  const syncDock = () => root.toggleAttribute("data-scrolled", window.scrollY > 16);
+  addEventListener("scroll", syncDock, { passive: true });
+  syncDock();
   const toggle = document.getElementById("theme-toggle");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const nameToggle = () => toggle.setAttribute("aria-label", `Switch to ${root.dataset.theme === "light" ? "dark" : "light"} theme`);
-  toggle.onclick = () => {
-    const theme = root.dataset.theme === "light" ? "dark" : "light";
-    root.dataset.theme = theme;
-    document.querySelector('meta[name="theme-color"]').content = theme === "light" ? "#f4f3ef" : "#0b0d12";
-    try {
-      localStorage.setItem("forkedstack-theme", theme);
-    } catch {}
-    nameToggle();
+  toggle.onclick = (event) => {
+    const apply = () => {
+      const theme = root.dataset.theme === "light" ? "dark" : "light";
+      root.dataset.theme = theme;
+      document.querySelector('meta[name="theme-color"]').content = theme === "light" ? "#f4f3ef" : "#0b0d12";
+      try {
+        localStorage.setItem("forkedstack-theme", theme);
+      } catch {}
+      nameToggle();
+    };
+    if (!document.startViewTransition || reduced.matches) return apply();
+    const box = event.currentTarget.getBoundingClientRect();
+    const at = `${box.left + box.width / 2}px ${box.top + box.height / 2}px`;
+    root.dataset.vt = "theme";
+    const vt = document.startViewTransition(apply);
+    vt.ready
+      .then(() =>
+        root.animate(
+          { clipPath: [`circle(0% at ${at})`, `circle(150% at ${at})`] },
+          { duration: 480, easing: "cubic-bezier(0.65, 0, 0.35, 1)", pseudoElement: "::view-transition-new(root)" },
+        ),
+      )
+      .catch(() => {});
+    vt.finished.finally(() => delete root.dataset.vt);
   };
   nameToggle();
 </script>

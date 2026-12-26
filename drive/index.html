@@ -27,7 +27,7 @@
     </script>
     <link rel="preload" href="../fonts/space-grotesk-700.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/svg+xml" href="../favicon.svg?v=9" />
-    <link rel="stylesheet" href="../styles.css?v=21" />
+    <link rel="stylesheet" href="../styles.css?v=22" />
     <style>
       .intro { padding: 28px 0 22px; }
       .intro h1 { font-size: clamp(32px, 4.6vw, 56px); line-height: 1.05; letter-spacing: -0.04em; }
@@ -37,7 +37,8 @@
       .screen { position: relative; isolation: isolate; }
       .glow { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; filter: blur(36px) saturate(1.5); opacity: 0.55; pointer-events: none; }
       [data-theme="light"] .glow { opacity: 0.4; }
-      .shot { view-transition-name: cover; position: relative; height: clamp(300px, 100svh - 350px, 675px); border-radius: var(--r-zone); overflow: hidden; background: var(--well); }
+      .shot { view-transition-name: cover; position: relative; height: clamp(300px, 100svh - 350px, 675px); border-radius: var(--r-zone); overflow: hidden; background: var(--well); box-shadow: 0 24px 48px -24px rgba(0, 0, 0, 0.72); }
+      .shot::after { content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14); pointer-events: none; }
       .layer, .layer > * { position: absolute; inset: 0; width: 100%; height: 100%; }
       .layer > * { object-fit: cover; object-position: 50% 60%; }
       .layer.top { z-index: 1; }
@@ -135,7 +136,7 @@
             <canvas class="glow" id="glow" width="18" height="32" aria-hidden="true"></canvas>
             <div class="shot">
               <div class="layer top"><img src="img/v20.webp" width="720" height="1280" alt="" /><video muted loop playsinline aria-hidden="true" tabindex="-1"></video></div>
-              <div class="layer"><img alt="" /><video muted loop playsinline aria-hidden="true" tabindex="-1"></video></div>
+              <div class="layer"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="" /><video muted loop playsinline aria-hidden="true" tabindex="-1"></video></div>
               <div class="gate" id="gate"></div>
               <button class="key on-shot" type="button" id="tour"><svg class="i" aria-hidden="true"><use href="#play" /></svg><span>Play all 20</span></button>
               <button class="key on-shot" type="button" id="motion"><svg class="i" aria-hidden="true"><use href="#pause" /></svg></button>
@@ -476,15 +477,34 @@ rig.render(create(), 1420, 64);</code></pre>
         });
 
         const root = document.documentElement;
+        const syncDock = () => root.toggleAttribute("data-scrolled", window.scrollY > 16);
+        addEventListener("scroll", syncDock, { passive: true });
+        syncDock();
         const nameToggle = () => $("theme-toggle").setAttribute("aria-label", `Switch to ${root.dataset.theme === "light" ? "dark" : "light"} theme`);
-        $("theme-toggle").addEventListener("click", () => {
-          const theme = root.dataset.theme === "light" ? "dark" : "light";
-          root.dataset.theme = theme;
-          document.querySelector('meta[name="theme-color"]').content = theme === "light" ? "#f4f3ef" : "#0b0d12";
-          try {
-            localStorage.setItem("forkedstack-theme", theme);
-          } catch {}
-          nameToggle();
+        $("theme-toggle").addEventListener("click", (event) => {
+          const apply = () => {
+            const theme = root.dataset.theme === "light" ? "dark" : "light";
+            root.dataset.theme = theme;
+            document.querySelector('meta[name="theme-color"]').content = theme === "light" ? "#f4f3ef" : "#0b0d12";
+            try {
+              localStorage.setItem("forkedstack-theme", theme);
+            } catch {}
+            nameToggle();
+          };
+          if (!document.startViewTransition || still.matches) return apply();
+          const box = event.currentTarget.getBoundingClientRect();
+          const at = `${box.left + box.width / 2}px ${box.top + box.height / 2}px`;
+          root.dataset.vt = "theme";
+          const vt = document.startViewTransition(apply);
+          vt.ready
+            .then(() =>
+              root.animate(
+                { clipPath: [`circle(0% at ${at})`, `circle(150% at ${at})`] },
+                { duration: 480, easing: "cubic-bezier(0.65, 0, 0.35, 1)", pseudoElement: "::view-transition-new(root)" },
+              ),
+            )
+            .catch(() => {});
+          vt.finished.finally(() => delete root.dataset.vt);
         });
 
         nameToggle();
