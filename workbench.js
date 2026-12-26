@@ -67,9 +67,9 @@
   }
 
   function wireSlidingThumbs() {
-    const groups = ["stage-set", "categories", "xray-tools", "studio-seg"].map($).filter(Boolean);
+    const groups = ["dock-views", "stage-set", "categories", "xray-tools", "studio-seg"].map($).filter(Boolean);
     const sync = (group, snap = false) => {
-      const active = group.querySelector('[aria-pressed="true"], [aria-current="true"]');
+      const active = group.querySelector('[aria-pressed="true"], [aria-current], [data-active]');
       if (!active || !active.offsetWidth) {
         delete group.dataset.thumb;
         return;
@@ -91,84 +91,278 @@
         subtree: true,
         childList: true,
         attributes: true,
-        attributeFilter: ["aria-pressed", "aria-current"],
+        attributeFilter: ["aria-pressed", "aria-current", "data-active"],
       });
       if (window.ResizeObserver) new ResizeObserver(() => sync(group, true)).observe(group);
     }
     if (document.fonts?.ready) document.fonts.ready.then(() => groups.forEach((g) => sync(g, true)));
   }
 
-  /* ---------- 1. Synthesized Web Audio SFX (default OFF, no external files) ---------- */
+  function wireDockSpy() {
+    const nav = $("dock-views");
+    if (!nav) return;
+    const epLink = nav.querySelector('[data-go="episodes"]');
+    const toolsLink = nav.querySelector('[data-to="workbench"]');
+    const studioLink = nav.querySelector('[data-to="pilot-video"]');
+    const update = () => {
+      if (document.body.dataset.view !== "tools") {
+        epLink?.removeAttribute("data-active");
+        toolsLink?.removeAttribute("data-active");
+        studioLink?.removeAttribute("data-active");
+        return;
+      }
+      const y = window.scrollY + window.innerHeight * 0.62;
+      const stories = $("stories");
+      const wb = $("workbench");
+      const st = $("pilot-video");
+      const inStudio = st && y >= st.getBoundingClientRect().top + window.scrollY;
+      const inTools = !inStudio && wb && y >= wb.getBoundingClientRect().top + window.scrollY;
+      const inEps = !inStudio && !inTools && window.scrollY > 180 && stories && y >= stories.getBoundingClientRect().top + window.scrollY;
+      if (epLink) epLink.toggleAttribute("data-active", Boolean(inEps));
+      if (toolsLink) toolsLink.toggleAttribute("data-active", Boolean(inTools));
+      if (studioLink) studioLink.toggleAttribute("data-active", Boolean(inStudio));
+    };
+    addEventListener("scroll", update, { passive: true });
+    new MutationObserver(update).observe(document.body, { attributes: true, attributeFilter: ["data-view"] });
+    update();
+  }
 
-  let sfxOn = false;
+  /* ---------- 1. Studio Foley Web Audio Synthesizer (zero external files, mastered bus) ---------- */
+
+  let sfxOn = !reduced.matches;
+  try {
+    const saved = localStorage.getItem("forkedstack-sfx");
+    if (saved === "off") sfxOn = false;
+    else if (saved === "on") sfxOn = true;
+  } catch {}
   let ctx = null;
+  let master = null;
   let noise = null;
 
   function audio() {
     if (!ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       ctx = new AC();
-      noise = ctx.createBuffer(1, Math.round(ctx.sampleRate * 0.02), ctx.sampleRate);
+      const comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -14;
+      comp.knee.value = 12;
+      comp.ratio.value = 4;
+      comp.attack.value = 0.002;
+      comp.release.value = 0.12;
+      master = ctx.createGain();
+      master.gain.value = 0.82;
+      master.connect(comp).connect(ctx.destination);
+
+      noise = ctx.createBuffer(1, Math.round(ctx.sampleRate * 0.045), ctx.sampleRate);
       const data = noise.getChannelData(0);
-      for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length) ** 2;
+      for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length) ** 1.8;
     }
     if (ctx.state === "suspended") ctx.resume();
     return ctx;
   }
 
-  function tick(at = 0, pitch = 1, level = 1) {
+  function routeOut(c, pan = 0) {
+    if (!c.createStereoPanner) return master;
+    const p = c.createStereoPanner();
+    p.pan.value = Math.max(-0.85, Math.min(0.85, pan));
+    p.connect(master);
+    return p;
+  }
+
+  // Lubed mechanical studio micro-switch ("thock")
+  function keySwitch(at = 0, pitch = 1, level = 1, pan = 0) {
     const c = audio();
     const t = c.currentTime + at;
+    const out = routeOut(c, pan);
+    const p = pitch * (0.975 + Math.random() * 0.05);
+
     const src = c.createBufferSource();
     src.buffer = noise;
     const band = c.createBiquadFilter();
     band.type = "bandpass";
-    band.frequency.value = 3200 * pitch;
-    band.Q.value = 1.2;
+    band.frequency.value = 2500 * p;
+    band.Q.value = 1.6;
     const g = c.createGain();
-    g.gain.setValueAtTime(0.3 * level, t);
-    g.gain.exponentialRampToValueAtTime(0.001, t + 0.02);
-    src.connect(band).connect(g).connect(c.destination);
+    g.gain.setValueAtTime(0.24 * level, t);
+    g.gain.exponentialRampToValueAtTime(0.0008, t + 0.016);
+    src.connect(band).connect(g).connect(out);
     src.start(t);
 
-    const o = c.createOscillator();
-    o.frequency.setValueAtTime(1400 * pitch, t);
-    o.frequency.exponentialRampToValueAtTime(380 * pitch, t + 0.03);
-    const og = c.createGain();
-    og.gain.setValueAtTime(0.15 * level, t);
-    og.gain.exponentialRampToValueAtTime(0.001, t + 0.035);
-    o.connect(og).connect(c.destination);
-    o.start(t);
-    o.stop(t + 0.04);
+    const body = c.createOscillator();
+    body.type = "triangle";
+    body.frequency.setValueAtTime(360 * p, t);
+    body.frequency.exponentialRampToValueAtTime(115 * p, t + 0.028);
+    const bg = c.createGain();
+    bg.gain.setValueAtTime(0.18 * level, t);
+    bg.gain.exponentialRampToValueAtTime(0.0008, t + 0.032);
+    body.connect(bg).connect(out);
+    body.start(t);
+    body.stop(t + 0.036);
+  }
+
+  // Modal synthesis of glazed porcelain tile (inharmonic Chladni plate ratios 1 : 2.18 : 3.91)
+  function ceramicTile(at = 0, pitch = 1, level = 1, pan = 0) {
+    const c = audio();
+    const t = c.currentTime + at;
+    const out = routeOut(c, pan);
+
+    const hit = c.createBufferSource();
+    hit.buffer = noise;
+    const hp = c.createBiquadFilter();
+    hp.type = "bandpass";
+    hp.frequency.value = 3800 * pitch;
+    hp.Q.value = 2.4;
+    const hg = c.createGain();
+    hg.gain.setValueAtTime(0.22 * level, t);
+    hg.gain.exponentialRampToValueAtTime(0.0008, t + 0.011);
+    hit.connect(hp).connect(hg).connect(out);
+    hit.start(t);
+
+    const modes = [
+      [760, 0.15, 0.055, "sine"],
+      [1655, 0.105, 0.036, "triangle"],
+      [2970, 0.06, 0.021, "sine"],
+    ];
+    for (const [freq, amp, dur, type] of modes) {
+      const o = c.createOscillator();
+      o.type = type;
+      o.frequency.setValueAtTime(freq * pitch, t);
+      o.frequency.exponentialRampToValueAtTime(freq * pitch * 0.96, t + dur);
+      const og = c.createGain();
+      og.gain.setValueAtTime(amp * level, t);
+      og.gain.exponentialRampToValueAtTime(0.0006, t + dur);
+      o.connect(og).connect(out);
+      o.start(t);
+      o.stop(t + dur + 0.005);
+    }
+
+    if (level > 0.65) {
+      const sub = c.createOscillator();
+      sub.frequency.setValueAtTime(132 * pitch, t);
+      sub.frequency.exponentialRampToValueAtTime(58, t + 0.05);
+      const sg = c.createGain();
+      sg.gain.setValueAtTime(0.16 * level, t);
+      sg.gain.exponentialRampToValueAtTime(0.0008, t + 0.055);
+      sub.connect(sg).connect(out);
+      sub.start(t);
+      sub.stop(t + 0.06);
+    }
+  }
+
+  // Studio Xenon Lamp Power-Up (Light) vs Velvet Blackout Relay (Dark)
+  function themeSwitch(toLight = true, pan = 0) {
+    const c = audio();
+    const t = c.currentTime;
+    ceramicTile(0, toLight ? 1.12 : 0.86, 0.85, pan);
+
+    if (toLight) {
+      const notes = [440, 659.25, 987.77, 1318.51];
+      notes.forEach((freq, i) => {
+        const start = t + 0.018 + i * 0.024;
+        const out = routeOut(c, pan + (i % 2 ? 0.24 : -0.24));
+        const o = c.createOscillator();
+        o.type = i < 2 ? "triangle" : "sine";
+        o.frequency.setValueAtTime(freq * 0.985, start);
+        o.frequency.exponentialRampToValueAtTime(freq, start + 0.07);
+        const lp = c.createBiquadFilter();
+        lp.type = "lowpass";
+        lp.frequency.setValueAtTime(1100, start);
+        lp.frequency.exponentialRampToValueAtTime(5200, start + 0.22);
+        const g = c.createGain();
+        g.gain.setValueAtTime(0.001, start);
+        g.gain.linearRampToValueAtTime(0.075 / (1 + i * 0.28), start + 0.022);
+        g.gain.exponentialRampToValueAtTime(0.0006, start + 0.34);
+        o.connect(lp).connect(g).connect(out);
+        o.start(start);
+        o.stop(start + 0.36);
+      });
+    } else {
+      [
+        [523.25, 196, -0.18, "triangle", 0.11],
+        [261.63, 98, 0.18, "sine", 0.14],
+      ].forEach(([f0, f1, pOff, type, amp]) => {
+        const out = routeOut(c, pan + pOff);
+        const o = c.createOscillator();
+        o.type = type;
+        o.frequency.setValueAtTime(f0, t + 0.012);
+        o.frequency.exponentialRampToValueAtTime(f1, t + 0.28);
+        const lp = c.createBiquadFilter();
+        lp.type = "lowpass";
+        lp.frequency.setValueAtTime(2600, t + 0.012);
+        lp.frequency.exponentialRampToValueAtTime(320, t + 0.28);
+        const g = c.createGain();
+        g.gain.setValueAtTime(amp, t + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0006, t + 0.3);
+        o.connect(lp).connect(g).connect(out);
+        o.start(t + 0.012);
+        o.stop(t + 0.32);
+      });
+      keySwitch(0.13, 0.76, 0.45, pan);
+    }
   }
 
   const sounds = {
-    key: () => tick(),
-    fork: () => {
-      tick(0, 0.55, 1.4);
-      for (let i = 1; i <= 10; i++) tick(0.1 + i * 0.064, 1.6, 0.3);
+    key: (opts) => keySwitch(0, 1, 0.95, opts?.pan || 0),
+    wall: (opts) => {
+      const p0 = opts?.pan || 0;
+      ceramicTile(0, 0.96, 1.05, p0);
+      const steps = [
+        [0.028, 1.05, 0.56, -0.14],
+        [0.058, 1.13, 0.48, 0.16],
+        [0.092, 1.22, 0.41, -0.28],
+        [0.131, 1.31, 0.34, 0.32],
+        [0.175, 1.41, 0.28, -0.44],
+        [0.225, 1.5, 0.22, 0.48],
+        [0.282, 1.61, 0.16, -0.58],
+        [0.346, 1.72, 0.11, 0.62],
+      ];
+      for (const [at, pitch, lvl, spread] of steps) ceramicTile(at, pitch, lvl, p0 * 0.5 + spread);
+    },
+    theme: (opts) => themeSwitch(Boolean(opts?.toLight), opts?.pan || 0),
+    copy: (opts) => {
+      ceramicTile(0, 1.35, 0.55, opts?.pan || 0);
+      ceramicTile(0.055, 1.78, 0.48, opts?.pan || 0);
+    },
+    fork: (opts) => {
+      const p0 = opts?.pan || 0;
+      ceramicTile(0, 0.62, 1.25, p0);
+      for (let i = 1; i <= 10; i++) keySwitch(0.08 + i * 0.058, 1.35 + i * 0.03, 0.36, p0);
+      ceramicTile(0.68, 1.32, 0.55, p0 - 0.15);
+      ceramicTile(0.74, 1.76, 0.62, p0 + 0.15);
     },
   };
 
-  function playSfx(name) {
+  function playSfx(name, opts) {
     if (!sfxOn || !sounds[name]) return;
     try {
-      sounds[name]();
+      sounds[name](opts);
     } catch {}
   }
+
+  window.FORKEDSTACK_SFX = playSfx;
+  document.addEventListener("fs:sfx", (event) => {
+    const d = event.detail;
+    if (typeof d === "string") playSfx(d);
+    else if (d?.name) playSfx(d.name, d);
+  });
 
   document.addEventListener("click", (event) => {
     const el = event.target.closest("[data-sfx]");
     if (!el || el.getAttribute("aria-disabled") === "true") return;
-    playSfx(el.dataset.sfx);
+    const pan = window.innerWidth ? ((event.clientX || window.innerWidth / 2) / window.innerWidth) * 1.3 - 0.65 : 0;
+    playSfx(el.dataset.sfx, { pan });
   });
 
   const sfxToggle = $("sfx-toggle");
   if (sfxToggle) {
+    sfxToggle.setAttribute("aria-pressed", String(sfxOn));
     sfxToggle.addEventListener("click", () => {
       sfxOn = !sfxOn;
       sfxToggle.setAttribute("aria-pressed", String(sfxOn));
-      if (sfxOn) playSfx("key");
+      try {
+        localStorage.setItem("forkedstack-sfx", sfxOn ? "on" : "off");
+      } catch {}
+      if (sfxOn) playSfx("copy");
     });
   }
 
@@ -691,5 +885,6 @@
     });
   }
 
+  wireDockSpy();
   wireSlidingThumbs();
 })();

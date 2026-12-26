@@ -27,7 +27,7 @@
     </script>
     <link rel="preload" href="../fonts/space-grotesk-700.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/svg+xml" href="../favicon.svg?v=9" />
-    <link rel="stylesheet" href="../styles.css?v=22" />
+    <link rel="stylesheet" href="../styles.css?v=23" />
     <style>
       .intro { padding: 28px 0 22px; }
       .intro h1 { font-size: clamp(32px, 4.6vw, 56px); line-height: 1.05; letter-spacing: -0.04em; }
@@ -110,17 +110,19 @@
 
     <header class="dock">
       <nav class="dock-pill" aria-label="Main">
-        <a class="brand" href="../"><i class="status-dot" aria-hidden="true"></i>ForkedStack</a>
+        <a class="brand" href="../"><i class="status-dot" aria-hidden="true"></i><span>ForkedStack</span></a>
         <div class="views">
-          <a href="../?view=episodes">Episodes</a>
+          <a href="../?view=episodes" aria-current="page">Episodes</a>
           <a href="../#workbench">Tools</a>
           <a href="../#pilot-video">Studio</a>
         </div>
         <span class="dock-sep" aria-hidden="true"></span>
-        <button class="icon-key" type="button" id="theme-toggle">
-          <svg class="i to-dark" aria-hidden="true"><use href="#moon" /></svg>
-          <svg class="i to-light" aria-hidden="true"><use href="#sun" /></svg>
-        </button>
+        <div class="dock-tools">
+          <button class="icon-key" type="button" id="theme-toggle">
+            <svg class="i to-dark" aria-hidden="true"><use href="#moon" /></svg>
+            <svg class="i to-light" aria-hidden="true"><use href="#sun" /></svg>
+          </button>
+        </div>
       </nav>
     </header>
 
@@ -480,29 +482,74 @@ rig.render(create(), 1420, 64);</code></pre>
         const syncDock = () => root.toggleAttribute("data-scrolled", window.scrollY > 16);
         addEventListener("scroll", syncDock, { passive: true });
         syncDock();
+        let actx = null;
+        function themeAudio(toLight) {
+          if (still.matches) return;
+          try { if (localStorage.getItem("forkedstack-sfx") === "off") return; } catch {}
+          try {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            actx ??= new AC();
+            if (actx.state === "suspended") actx.resume();
+            const t = actx.currentTime;
+            const freqs = toLight ? [440, 659.25, 987.77, 1318.51] : [523.25, 261.63];
+            freqs.forEach((f, i) => {
+              const o = actx.createOscillator();
+              const g = actx.createGain();
+              o.type = i % 2 ? "sine" : "triangle";
+              const s = t + (toLight ? i * 0.024 : 0);
+              o.frequency.setValueAtTime(f, s);
+              if (!toLight) o.frequency.exponentialRampToValueAtTime(f * 0.38, s + 0.26);
+              g.gain.setValueAtTime(toLight ? 0.055 / (1 + i * 0.3) : 0.09, s);
+              g.gain.exponentialRampToValueAtTime(0.0006, s + 0.3);
+              o.connect(g).connect(actx.destination);
+              o.start(s);
+              o.stop(s + 0.32);
+            });
+          } catch {}
+        }
         const nameToggle = () => $("theme-toggle").setAttribute("aria-label", `Switch to ${root.dataset.theme === "light" ? "dark" : "light"} theme`);
         $("theme-toggle").addEventListener("click", (event) => {
+          const btn = event.currentTarget;
+          const nextTheme = root.dataset.theme === "light" ? "dark" : "light";
+          const toLight = nextTheme === "light";
+          themeAudio(toLight);
+          btn.dataset.spin = "";
+          void btn.offsetWidth;
+          btn.dataset.spin = "1";
           const apply = () => {
-            const theme = root.dataset.theme === "light" ? "dark" : "light";
-            root.dataset.theme = theme;
-            document.querySelector('meta[name="theme-color"]').content = theme === "light" ? "#f4f3ef" : "#0b0d12";
+            root.dataset.theme = nextTheme;
+            document.querySelector('meta[name="theme-color"]').content = toLight ? "#f4f3ef" : "#0b0d12";
             try {
-              localStorage.setItem("forkedstack-theme", theme);
+              localStorage.setItem("forkedstack-theme", nextTheme);
             } catch {}
             nameToggle();
           };
           if (!document.startViewTransition || still.matches) return apply();
-          const box = event.currentTarget.getBoundingClientRect();
-          const at = `${box.left + box.width / 2}px ${box.top + box.height / 2}px`;
+          const box = btn.getBoundingClientRect();
+          const cx = box.left + box.width / 2;
+          const cy = box.top + box.height / 2;
+          const maxR = Math.hypot(Math.max(cx, innerWidth - cx), Math.max(cy, innerHeight - cy)) + 28;
+          const at = `${cx}px ${cy}px`;
           root.dataset.vt = "theme";
           const vt = document.startViewTransition(apply);
           vt.ready
-            .then(() =>
+            .then(() => {
+              const timing = { duration: 560, easing: "cubic-bezier(0.22, 1, 0.36, 1)" };
               root.animate(
-                { clipPath: [`circle(0% at ${at})`, `circle(150% at ${at})`] },
-                { duration: 480, easing: "cubic-bezier(0.65, 0, 0.35, 1)", pseudoElement: "::view-transition-new(root)" },
-              ),
-            )
+                {
+                  clipPath: [`circle(0px at ${at})`, `circle(${maxR}px at ${at})`],
+                  filter: [toLight ? "brightness(1.16) contrast(1.04)" : "brightness(1.22) saturate(1.18)", "brightness(1) contrast(1)"],
+                },
+                { ...timing, pseudoElement: "::view-transition-new(root)" },
+              );
+              root.animate(
+                {
+                  transform: ["scale(1)", "scale(0.988)"],
+                  filter: ["brightness(1)", toLight ? "brightness(1.08)" : "brightness(0.82)"],
+                },
+                { ...timing, pseudoElement: "::view-transition-old(root)" },
+              );
+            })
             .catch(() => {});
           vt.finished.finally(() => delete root.dataset.vt);
         });
