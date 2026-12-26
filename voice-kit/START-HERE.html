@@ -7,21 +7,78 @@
 <link rel="icon" type="image/svg+xml" href="../favicon.svg?v=4">
 <title>Free AI Voice Starter Kit · ForkedStack</title>
 <style>
-*{box-sizing:border-box}body{max-width:780px;padding:24px;margin:auto;font:17px/1.55 system-ui;color:#172222;background:#fafbf8}
-header{background:#101618;color:white;border-radius:20px;padding:28px}h1,h2{line-height:1.1;letter-spacing:-.04em}h1{font-size:clamp(35px,6vw,60px);margin:18px 0}
-i{font-family:Georgia;color:#47e1aa}a{color:#006849;text-underline-offset:3px}header a{color:#47e1aa}h2{margin-top:36px}
-pre{background:#e2eee8;padding:14px;border-radius:10px;overflow:auto;font-size:14px}code{overflow-wrap:anywhere}
-label{display:block;padding:7px 0}audio{max-width:100%}input{accent-color:#007257}
-@media print{body{font-size:11pt;padding:0}header,header a,i{color:black;padding:0}section,pre{break-inside:avoid}audio{display:none}pre{white-space:pre-wrap}}
+@font-face{font-family:"Space Grotesk";src:url(../fonts/space-grotesk-700.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Plus Jakarta Sans";src:url(../fonts/jakarta-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Plus Jakarta Sans";src:url(../fonts/jakarta-700.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url(../fonts/jetbrains-mono-500.woff2) format("woff2");font-weight:500;font-display:swap}
+:root{color-scheme:dark;--bg:#0b0d12;--module:#11141b;--well:#07090d;--raised:#1d222c;--line:rgba(255,255,255,.12);--ink:#f5f6f8;--ink-2:#aeb5c2;--ink-3:#858d9c;--accent:#ff4d00;--consent-ink:var(--ink);--consent-ink-2:var(--ink-2);--consent-line:var(--line);--consent-key:var(--raised);--consent-solid:var(--module);accent-color:var(--accent);scrollbar-color:var(--ink-3) transparent}
+:root[data-theme="light"]{color-scheme:light;--bg:#f4f3ef;--module:#fff;--well:#e9e7e0;--raised:#fff;--line:#d3d1c9;--ink:#111318;--ink-2:#4a505c;--ink-3:#646a76;--consent-bg:rgba(255,255,255,.94)}
+*{box-sizing:border-box}
+body{max-width:800px;margin:auto;padding:20px 20px 56px;background:var(--bg);color:var(--ink-2);font:400 17px/1.65 "Plus Jakarta Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+::selection{background:var(--accent);color:#0b0d12}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+nav{display:flex;align-items:center;justify-content:space-between;font-size:15px}
+nav a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-weight:700;text-decoration:none}
+#theme-toggle{display:grid;place-items:center;width:44px;height:44px;margin-right:-12px;border:0;background:none;color:var(--ink-2);cursor:pointer}
+#theme-toggle svg{width:18px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+:root:not([data-theme="light"]) .to-dark,:root[data-theme="light"] .to-light{display:none}
+h1,h2{color:var(--ink);font-family:"Space Grotesk",system-ui,sans-serif;font-weight:700;text-wrap:balance}
+h1{margin:clamp(28px,7vw,64px) 0 20px;font-size:clamp(42px,9vw,78px);line-height:1;letter-spacing:-.04em}
+h2{margin:52px 0 12px;font-size:28px;line-height:1.15;letter-spacing:-.025em}
+header p{max-width:52ch;font-size:19px}
+p,ul{margin:0 0 16px;text-wrap:pretty}
+strong{color:var(--ink)}
+a{color:var(--ink);text-decoration-color:var(--accent);text-decoration-thickness:1.5px;text-underline-offset:4px}
+main a:hover{text-decoration-thickness:2.5px}
+ul{padding-left:20px}li{padding:4px 0;font-variant-numeric:tabular-nums}li::marker{color:var(--ink-3)}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:500;color:var(--ink)}
+code{font-size:.88em;overflow-wrap:anywhere}
+pre{margin:10px 0 22px;padding:18px;border:1px solid var(--line);border-radius:8px;background:var(--well);font-size:14px;line-height:1.75;overflow:auto}
+.listen{margin:36px 0 40px;padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--module)}
+.listen p{margin:0}
+.listen .quote{margin-top:14px;color:var(--ink)}
+audio{display:block;width:100%;margin-top:14px}
+.player{display:flex;align-items:center;gap:16px;margin-top:16px}
+.player[hidden]{display:none}
+.player button{flex:none;display:grid;place-items:center;width:56px;height:56px;border:0;border-radius:50%;background:var(--accent);color:#0b0d12;cursor:pointer;transition:transform 120ms ease,background-color 150ms ease}
+.player button:hover{background:#ff6320}.player button:active{transform:scale(.95)}
+.player button svg{width:20px;fill:currentColor}
+.player .on,.player.playing .off{display:none}.player.playing .on{display:block}
+.wave{position:relative;flex:1;height:72px;min-width:0}
+.wave svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--ink-3);stroke-width:2.6;stroke-linecap:butt}
+.wave svg+svg{stroke:var(--accent);clip-path:inset(0 var(--left,100%) 0 0)}
+.wave input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.wave:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:4px;border-radius:4px}
+label{display:grid;grid-template-columns:20px 1fr;gap:14px;padding:14px 0;border-top:1px solid var(--line);cursor:pointer;transition:color 150ms ease}
+label:hover{color:var(--ink)}label input{width:20px;height:20px;margin:4px 0 0}
+label:has(:checked){color:var(--ink-3)}
+label+p{margin-top:0;padding-top:18px;border-top:1px solid var(--line)}
+#fs-settings{color:var(--ink-2);font:inherit;font-size:14px}
+@media(prefers-reduced-motion:no-preference){
+@view-transition{navigation:auto}
+.wave svg:first-child{animation:speak 760ms cubic-bezier(.22,1,.36,1) 120ms backwards}
+@keyframes speak{from{clip-path:inset(0 100% 0 0);transform:scaleY(.12)}}
+}
+@media print{:root,:root[data-theme]{color-scheme:light;--bg:#fff;--module:#fff;--well:#fff;--line:#999;--ink:#000;--ink-2:#000}body{max-width:none;padding:0;font-size:11pt}h1{margin-top:0;font-size:32pt}section,pre,label{break-inside:avoid}pre{white-space:pre-wrap}nav,audio,.player{display:none}}
 </style>
-<header><a href="https://forkedstackhq.github.io/">ForkedStack</a> &nbsp; / &nbsp; 001
-<h1>Free AI Voice<br><i>Starter Kit</i></h1>
-Create your first English voiceover on your computer, then check the terms before you publish.</header>
+<meta name="theme-color" content="#0b0d12">
+<script>try{if(localStorage.getItem("forkedstack-theme")==="light"){document.documentElement.dataset.theme="light";document.querySelector('meta[name="theme-color"]').content="#f4f3ef"}}catch{}</script>
+<nav><a href="https://forkedstackhq.github.io/">ForkedStack</a><button type="button" id="theme-toggle" aria-label="Switch theme"><svg class="to-light" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" /></svg><svg class="to-dark" aria-hidden="true" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /></svg></button></nav>
+<header>
+<h1>Free AI Voice Starter Kit</h1>
+<p>Create your first English voiceover on your computer, then check the terms before you publish.</p>
+</header>
 <main>
 <p>You'll need a computer with <a href="https://www.python.org/downloads/">Python 3.12</a>, internet access for setup and space for the model files and Python packages. This example uses a built-in voice. You can run it offline after setup.</p>
+<div class="listen">
 <p><strong>Listen to the result</strong> · Kokoro, af_bella, normal speed</p>
 <audio controls preload="none" src="example.wav"></audio>
-<p>“Before you publish your next video, check two licenses. One covers the code. The other covers the model weights.”</p>
+<div class="player" hidden>
+<button type="button" aria-label="Play the sample"><svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg><svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+<div class="wave"><svg viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true"><path d="M2 16.8v66.4M7 32.8v34.4M12 24.4v51.3M17 33.2v33.5M22 33.6v32.8M27 25.3v49.3M32 20.1v59.8M37 31.2v37.6M42 33.4v33.2M47 29.2v41.5M52 30.7v38.7M57 29.3v41.3M62 42.1v15.7M67 41.6v16.9M72 31.5v37M77 34.6v30.9M82 41.2v17.6M87 39.2v21.5M92 39v21.9M97 41.7v16.6M102 48v4M107 37.7v24.6M112 27.8v44.5M117 35.3v29.5M122 35.9v28.1M127 28.1v43.7M132 33v34M137 27v46M142 28.5v42.9M147 35.4v29.2M152 35.9v28.3M157 40.1v19.9M162 39.9v20.1M167 43.8v12.4M172 40.2v19.5M177 37.3v25.4M182 48v4M187 48v4M192 48v4M197 48v4M202 48v4M207 35v29.9M212 15.3v69.4M217 20.7v58.6M222 30.8v38.5M227 30.1v39.8M232 14.8v70.3M237 31.2v37.6M242 37v26M247 24.4v51.3M252 43.1v13.9M257 41.3v17.5M262 39.5v21M267 43v13.9M272 43.3v13.4M277 48v4M282 48v4M287 48v4M292 48v4M297 26.5v47M302 14.1v71.8M307 2v96M312 21.7v56.7M317 21.9v56.2M322 40.9v18.1M327 18.4v63.3M332 29v42M337 31.5v36.9M342 29.7v40.5M347 13.5v73M352 26.3v47.3M357 26.3v47.5M362 30.8v38.5M367 34v32M372 34.5v31M377 40.8v18.4M382 44.7v10.6M387 39.3v21.4M392 38.7v22.6M397 46.5v7"/></svg><svg viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true"><path d="M2 16.8v66.4M7 32.8v34.4M12 24.4v51.3M17 33.2v33.5M22 33.6v32.8M27 25.3v49.3M32 20.1v59.8M37 31.2v37.6M42 33.4v33.2M47 29.2v41.5M52 30.7v38.7M57 29.3v41.3M62 42.1v15.7M67 41.6v16.9M72 31.5v37M77 34.6v30.9M82 41.2v17.6M87 39.2v21.5M92 39v21.9M97 41.7v16.6M102 48v4M107 37.7v24.6M112 27.8v44.5M117 35.3v29.5M122 35.9v28.1M127 28.1v43.7M132 33v34M137 27v46M142 28.5v42.9M147 35.4v29.2M152 35.9v28.3M157 40.1v19.9M162 39.9v20.1M167 43.8v12.4M172 40.2v19.5M177 37.3v25.4M182 48v4M187 48v4M192 48v4M197 48v4M202 48v4M207 35v29.9M212 15.3v69.4M217 20.7v58.6M222 30.8v38.5M227 30.1v39.8M232 14.8v70.3M237 31.2v37.6M242 37v26M247 24.4v51.3M252 43.1v13.9M257 41.3v17.5M262 39.5v21M267 43v13.9M272 43.3v13.4M277 48v4M282 48v4M287 48v4M292 48v4M297 26.5v47M302 14.1v71.8M307 2v96M312 21.7v56.7M317 21.9v56.2M322 40.9v18.1M327 18.4v63.3M332 29v42M337 31.5v36.9M342 29.7v40.5M347 13.5v73M352 26.3v47.3M357 26.3v47.5M362 30.8v38.5M367 34v32M372 34.5v31M377 40.8v18.4M382 44.7v10.6M387 39.3v21.4M392 38.7v22.6M397 46.5v7"/></svg><input type="range" min="0" max="7.02" step="0.01" value="0" aria-label="Position in the sample, seconds"></div>
+</div>
+<p class="quote">“Before you publish your next video, check two licenses. One covers the code. The other covers the model weights.”</p>
+</div>
 <h2>1. Get the two model files</h2>
 <p>Extract the <a href="https://forkedstackhq.github.io/ForkedStack-Voice-Kit.zip">starter ZIP</a> first if you're reading online. Save both files beside <code>narrate.py</code>. Keep the exact filenames.</p>
 <ul>
@@ -55,4 +112,47 @@ Create your first English voiceover on your computer, then check the terms befor
 <label><input type="checkbox"> Confirm permission for the voice, script and music. Keep any required notices and attribution.</label>
 <label><input type="checkbox"> Check the platform’s disclosure rules and listen for errors in the exported audio.</label>
 <p>If permission is unclear, ask the rights holder before publishing. A model license alone cannot guarantee monetization.</p></section>
-</main><script defer src="../metrics.js?v=7"></script></html>
+</main>
+<script>
+{
+  const root = document.documentElement;
+  const toggle = document.getElementById("theme-toggle");
+  const nameToggle = () => toggle.setAttribute("aria-label", `Switch to ${root.dataset.theme === "light" ? "dark" : "light"} theme`);
+  toggle.onclick = () => {
+    const theme = root.dataset.theme === "light" ? "dark" : "light";
+    root.dataset.theme = theme;
+    document.querySelector('meta[name="theme-color"]').content = theme === "light" ? "#f4f3ef" : "#0b0d12";
+    try {
+      localStorage.setItem("forkedstack-theme", theme);
+    } catch {}
+    nameToggle();
+  };
+  nameToggle();
+
+  // The waveform above is the real one of example.wav; it lights up as the voice speaks
+  const audio = document.querySelector("audio");
+  const player = document.querySelector(".player");
+  const [play, wave, seek] = ["button", ".wave", "input"].map((q) => player.querySelector(q));
+  audio.controls = false;
+  audio.style.display = "none";
+  player.hidden = false;
+  const paint = () => {
+    seek.value = audio.currentTime;
+    wave.style.setProperty("--left", `${100 - (audio.currentTime / seek.max) * 100}%`);
+    if (!audio.paused) requestAnimationFrame(paint);
+  };
+  play.onclick = () => (audio.paused ? audio.play().catch(() => {}) : audio.pause());
+  seek.oninput = () => {
+    audio.currentTime = seek.value;
+    paint();
+  };
+  for (const name of ["play", "pause", "seeked"])
+    audio.addEventListener(name, () => {
+      player.classList.toggle("playing", !audio.paused);
+      play.setAttribute("aria-label", audio.paused ? "Play the sample" : "Pause the sample");
+      paint();
+    });
+  audio.onended = () => (audio.currentTime = 0);
+}
+</script>
+<script defer src="../metrics.js?v=11"></script></html>

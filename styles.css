@@ -566,12 +566,12 @@ body:not([data-view="tools"]) .xray {
 @media (max-width: 899px) {
   .stage {
     min-height: 0;
-    padding: calc(64px + min(92vw, 440px)) 0 40px;
+    padding: calc(64px + min(92vw, 440px, 46svh)) 0 40px;
   }
 
   .wall {
     bottom: auto;
-    height: calc(64px + min(98vw, 470px));
+    height: calc(64px + min(98vw, 470px, 49svh));
   }
 
   .stage-cover {
@@ -584,6 +584,17 @@ body:not([data-view="tools"]) .xray {
 
   .wall::after {
     display: none;
+  }
+}
+
+/* Smallest phones: leave room for the whole headline above the cookie bar */
+@media (max-width: 899px) and (max-height: 600px) {
+  .stage {
+    padding-top: calc(64px + 36svh);
+  }
+
+  .wall {
+    height: calc(64px + 39svh);
   }
 }
 
@@ -705,7 +716,14 @@ body:not([data-view="tools"]) .xray {
   padding: 0.04em 0.12em 0.14em;
   margin: 0 0.04em;
   line-height: 1;
+}
+
+.pick::before {
+  content: "";
+  position: absolute;
+  inset: 0;
   box-shadow: 0 0 0 1.5px var(--accent);
+  pointer-events: none;
 }
 
 .pick i {
@@ -1961,9 +1979,15 @@ body:not([data-view="tools"]) .cart {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
 }
 
-.spot[data-enter] {
-  animation: rise 220ms var(--ease);
+/* The cover lands first, then the text follows it in reading order */
+.spot[data-enter] .spot-main > * {
+  animation: rise 320ms var(--ease) backwards;
 }
+
+.spot[data-enter] .spot-main > :nth-child(1) { animation-delay: 90ms; }
+.spot[data-enter] .spot-main > :nth-child(2) { animation-delay: 135ms; }
+.spot[data-enter] .spot-main > :nth-child(3) { animation-delay: 180ms; }
+.spot[data-enter] .spot-main > :nth-child(n + 4) { animation-delay: 225ms; }
 
 @keyframes rise {
   from {
@@ -3898,16 +3922,163 @@ html:has(dialog[open]) {
 }
 
 /* Theme circular clip-path wipe */
-/* the root snapshot also covers the scrollbar, which counts as 15px of sideways overflow during the theme wipe */
-html:active-view-transition {
-  overflow: hidden;
-  scrollbar-gutter: stable; /* keeps the width, so nothing jumps */
-}
-
-::view-transition-old(root),
-::view-transition-new(root) {
+html:is([data-vt="theme"], [data-vt="grid"])::view-transition-old(root),
+html:is([data-vt="theme"], [data-vt="grid"])::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
+}
+
+::view-transition {
+  pointer-events: none; /* a second click counts right away */
+}
+
+/* Between pages and views the content crossfades while the episode cover flies to its new place */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+::view-transition-group(root) {
+  animation-duration: 260ms;
+}
+
+::view-transition-group(cover) {
+  z-index: 2;
+  overflow: clip;
+  border-radius: var(--r-key);
+  animation-duration: 460ms;
+  animation-timing-function: var(--ease);
+}
+
+::view-transition-old(cover),
+::view-transition-new(cover) {
+  height: 100%;
+  object-fit: cover;
+}
+
+html[data-vt="grid"] .card[data-tool] {
+  view-transition-name: var(--vt);
+  view-transition-class: tool;
+}
+
+::view-transition-old(.tool),
+::view-transition-new(.tool) {
+  height: 100%;
+  overflow: clip;
+  object-fit: none; /* a card that changes size must not stretch its text */
+  object-position: 0 0;
+}
+
+::view-transition-group(.tool) {
+  animation-duration: 340ms;
+  animation-timing-function: var(--ease);
+}
+
+/* a card that only leaves or only arrives is quicker than one that moves */
+::view-transition-old(.tool):only-child {
+  animation-duration: 140ms;
+}
+
+::view-transition-new(.tool):only-child {
+  animation-duration: 240ms;
+}
+
+/* ---------- Drawn, not just shown ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The frame around the key words is pulled open from its top left corner, like in a design tool */
+  .pick {
+    view-timeline: --pick;
+  }
+
+  .pick::before,
+  .pick i {
+    animation: 640ms cubic-bezier(0.65, 0, 0.35, 1) 220ms backwards;
+  }
+
+  .pick::before {
+    animation-name: pull-frame;
+  }
+
+  .pick i:nth-child(2) {
+    animation-name: pull-x;
+  }
+
+  .pick i:nth-child(3) {
+    animation-name: pull-y;
+  }
+
+  .pick i:nth-child(4) {
+    animation-name: pull-x, pull-y;
+  }
+
+  @supports (animation-timeline: view()) {
+    /* Further down the page the scroll does the pulling */
+    #workbench .pick::before,
+    #workbench .pick i,
+    .hero-head .pick::before,
+    .hero-head .pick i {
+      animation-duration: auto;
+      animation-delay: 0s;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --pick;
+      animation-range: cover 12% cover 38%;
+    }
+
+    /* Covers swing flat as they enter the rail and turn away as they leave */
+    .rail .ep-shot {
+      animation: swing-in linear both, swing-out linear forwards;
+      animation-timeline: view(inline);
+      animation-range: entry 0% entry 100%, exit 0% exit 100%;
+    }
+  }
+}
+
+@keyframes pull-frame {
+  from {
+    right: 100%;
+    bottom: 100%;
+  }
+}
+
+@keyframes pull-x {
+  from {
+    right: calc(100% - 3px);
+  }
+}
+
+@keyframes pull-y {
+  from {
+    bottom: calc(100% - 3px);
+  }
+}
+
+@keyframes swing-in {
+  from {
+    transform: perspective(900px) rotateY(-28deg) scale(0.94);
+  }
+}
+
+@keyframes swing-out {
+  to {
+    transform: perspective(900px) rotateY(28deg) scale(0.94);
+  }
+}
+
+::selection {
+  background: var(--accent);
+  color: #0b0d12;
+}
+
+html {
+  accent-color: var(--accent);
+  scrollbar-color: var(--ink-3) transparent;
+}
+
+input {
+  caret-color: var(--accent);
 }
 
 /* ---------- Hover & Specular Border Beam (desktop fine pointer only) ---------- */
@@ -3941,12 +4112,7 @@ html:active-view-transition {
   }
 
   .card:hover {
-    transform: translateY(-2px);
     border-color: var(--line-2);
-  }
-
-  .ep-card.card:hover {
-    transform: none;
   }
 
   .ep-card:hover .ep-shot img {

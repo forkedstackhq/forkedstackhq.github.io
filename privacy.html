@@ -4,16 +4,40 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="How ForkedStack uses GitHub Pages and optional Google Analytics cookies.">
-<meta name="theme-color" content="#0a0d12">
+<meta name="theme-color" content="#0b0d12">
 <link rel="canonical" href="https://forkedstackhq.github.io/privacy.html">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=9">
 <script>try{if(localStorage.getItem("forkedstack-theme")==="light"){document.documentElement.dataset.theme="light";document.querySelector('meta[name="theme-color"]').content="#f4f3ef"}}catch{}</script>
 <title>Privacy · ForkedStack</title>
-<style>:root{color-scheme:dark;--bg:#0a0d12;--ink:#f8fafc}:root[data-theme="light"]{color-scheme:light;--bg:#f4f3ef;--ink:#111318}body{background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,sans-serif;max-width:680px;margin:5vh auto;padding:20px}a{color:inherit;text-underline-offset:3px}main>a{display:inline-flex;align-items:center;min-height:44px}:focus-visible{outline:2px solid #ff4d00;outline-offset:2px}h1{letter-spacing:-.03em}h2{font-size:21px;margin-top:32px}</style>
+<link rel="stylesheet" href="./styles.css?v=21">
+<style>
+.prose{max-width:calc(68ch + 40px);padding-block:clamp(120px,16vh,168px) 72px;font-size:17px;line-height:1.7;color:var(--ink-2)}
+.prose h1{margin-bottom:28px;color:var(--ink);font-size:clamp(38px,6vw,60px);line-height:1.04;letter-spacing:-.035em}
+.prose h2{margin:44px 0 12px;color:var(--ink);font-size:24px;line-height:1.2;letter-spacing:-.02em}
+.prose p+p{margin-top:16px}
+.prose a{color:var(--ink);text-decoration-color:var(--accent);text-underline-offset:4px;text-decoration-thickness:1.5px}
+.prose a:hover{text-decoration-thickness:2.5px}
+</style>
 </head>
 <body>
-<main>
-<a href="./">← ForkedStack</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" /></symbol><symbol id="moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /></symbol></svg>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="dock">
+      <nav class="dock-pill" aria-label="Main">
+        <a class="brand" href="./"><i class="status-dot" aria-hidden="true"></i>ForkedStack</a>
+        <div class="views">
+          <a href="./?view=episodes">Episodes</a>
+          <a href="./#workbench">Tools</a>
+          <a href="./#pilot-video">Studio</a>
+        </div>
+        <span class="dock-sep" aria-hidden="true"></span>
+        <button class="icon-key" type="button" id="theme-toggle" aria-label="Switch theme">
+          <svg class="i to-dark" aria-hidden="true"><use href="#moon" /></svg>
+          <svg class="i to-light" aria-hidden="true"><use href="#sun" /></svg>
+        </button>
+      </nav>
+</header>
+<main class="wrap prose" id="main">
 <h1>Privacy and analytics</h1>
 <p>ForkedStack hosts this site on <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages" target="_blank" rel="noopener">GitHub Pages</a>. GitHub receives technical requests including your IP address when serving pages and downloads. You can use the entire site without analytics cookies.</p>
 <h2>Google Analytics</h2>
@@ -24,5 +48,28 @@
 <p>We remember your selection in the forkedstack-analytics cookie for 180 days. If allowed, Analytics uses _ga cookies configured for up to 180 days to distinguish browsers and sessions. You can withdraw consent by choosing Analytics settings at the bottom of the homepage or online guide and selecting Decline. This clears the analytics cookies and returns that page to cookieless measurement. Reload other open tabs after changing your choice.</p>
 <p>For privacy questions or requests, <a href="https://ig.me/m/forkedstackhq" target="_blank" rel="noopener">contact ForkedStack on Instagram</a>.</p>
 </main>
+<footer class="site-footer wrap">
+  <div class="footer-links">
+    <a href="./#tools">All tools</a>
+    <a href="./?view=episodes">Episodes</a>
+    <a href="./drive/">Night drive code</a>
+  </div>
+  <p>&copy; 2026 ForkedStack</p>
+</footer>
+<script>
+  const root = document.documentElement;
+  const toggle = document.getElementById("theme-toggle");
+  const nameToggle = () => toggle.setAttribute("aria-label", `Switch to ${root.dataset.theme === "light" ? "dark" : "light"} theme`);
+  toggle.onclick = () => {
+    const theme = root.dataset.theme === "light" ? "dark" : "light";
+    root.dataset.theme = theme;
+    document.querySelector('meta[name="theme-color"]').content = theme === "light" ? "#f4f3ef" : "#0b0d12";
+    try {
+      localStorage.setItem("forkedstack-theme", theme);
+    } catch {}
+    nameToggle();
+  };
+  nameToggle();
+</script>
 </body>
 </html>

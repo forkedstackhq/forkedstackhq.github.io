@@ -43,7 +43,7 @@
     </script>
     <link rel="preload" href="./fonts/space-grotesk-700.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=9" />
-    <link rel="stylesheet" href="./styles.css?v=20" />
+    <link rel="stylesheet" href="./styles.css?v=21" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -94,7 +94,7 @@
       })();
     </script>
     <noscript><style>.stage { display: block !important; } .stage-set, .row-head, .rail, .try, .hero-head, .chassis, .xray, #search-open, #sfx-toggle { display: none !important; }</style></noscript>
-    <script defer src="./metrics.js?v=10"></script>
+    <script defer src="./metrics.js?v=11"></script>
   </head>
   <body>
     <svg width="0" height="0" style="position: absolute" aria-hidden="true">
@@ -498,7 +498,7 @@
               : `<span class="verdict good">$0</span>`;
 
         const toolCard = (tool) => `
-          <article class="card" data-tool="${tool.id}">
+          <article class="card" data-tool="${tool.id}" style="--vt: tool-${tool.id}">
             <div class="card-head"><h3><button class="card-open" type="button" data-open="${tool.id}" aria-haspopup="dialog">${tool.name}</button></h3>${badgeOf(tool)}</div>
             <div class="swap"><span class="sr-only">Replaces</span><s>${tool.replacesApp}</s>${wasPrice(tool.id) ? `<s class="was">${wasPrice(tool.id)}</s>` : ""}${verdictOf(tool)}</div>
             <p class="card-sum">${tool.summary}</p>
@@ -736,7 +736,7 @@
           else if (view === "episodes" || legacyCampaign[url.searchParams.get("utm_campaign")]) url.searchParams.set("view", view);
           if (category !== "all") url.searchParams.set("filter", category);
           url.hash = "";
-          history[method](history.state, "", url.href.replace(/#$/, ""));
+          history[method](method === "pushState" ? null : history.state, "", url.href.replace(/#$/, ""));
         }
 
         function readUrl() {
@@ -749,16 +749,64 @@
           if (oldLink) writeUrl();
         }
 
-        function go(next, to) {
-          view = next;
-          category = "all";
-          mine = null;
-          input.value = "";
-          writeUrl("pushState"); // so Back returns to the previous view, not out of the site
-          render(true);
-          const behavior = reduced.matches ? "auto" : "smooth";
-          if (to) $(to).scrollIntoView({ behavior });
-          else scrollTo({ top: 0, behavior });
+        /* ---------- Moving between views ---------- */
+
+        let transition;
+
+        // styles.css reads data-vt: "theme" wipes, "view" crossfades, "grid" moves the cards that stay
+        function morph(kind, update) {
+          if (!document.startViewTransition || reduced.matches) return void update();
+          root.dataset.vt = kind;
+          const current = (transition = document.startViewTransition(update));
+          current.ready.catch(() => {}); // a newer transition skips this one; the update itself still runs
+          current.finished.finally(() => transition === current && delete root.dataset.vt);
+          return current;
+        }
+
+        // The cover of an episode as it is on screen now: the open episode, or its card
+        const coverOf = (id) =>
+          [
+            view === id && $("spotlight").querySelector(".spot-media"),
+            ...[...document.querySelectorAll(`.ep-card [data-go="${id}"]`)].map((a) => a.closest(".ep-card").querySelector(".ep-shot")),
+          ].find((el) => {
+            const box = el && el.getBoundingClientRect();
+            return box && box.width && box.bottom > 0 && box.top < innerHeight && box.right > 0 && box.left < innerWidth;
+          });
+
+        function nameCover(el) {
+          for (const old of document.querySelectorAll(".ep-shot, .spot-media")) old.style.viewTransitionName = "";
+          if (el) el.style.viewTransitionName = "cover";
+        }
+
+        function switchView(next, update) {
+          const from = view;
+          nameCover(coverOf(next) || coverOf(from));
+          const run = morph("view", () => {
+            update();
+            nameCover(coverOf(view) || coverOf(from));
+          });
+          if (run) run.finished.finally(() => transition === run && nameCover());
+          else nameCover();
+        }
+
+        function go(next, to, after) {
+          const stays = next === view;
+          const update = () => {
+            view = next;
+            category = "all";
+            mine = null;
+            input.value = "";
+            history.scrollRestoration = "manual";
+            history.replaceState({ ...history.state, y: scrollY }, "");
+            writeUrl("pushState"); // so Back returns to the previous view, not out of the site
+            render(true);
+            const behavior = stays && !reduced.matches ? "smooth" : "instant";
+            if (to) $(to).scrollIntoView({ behavior });
+            else scrollTo({ top: 0, behavior });
+            after?.();
+          };
+          if (stays) update();
+          else switchView(next, update);
         }
 
         /* ---------- Actions ---------- */
@@ -801,12 +849,10 @@
             } catch {}
             paintToggle();
           };
-          if (!document.startViewTransition || reduced.matches) return apply();
           const box = event.currentTarget.getBoundingClientRect();
           const at = `${box.left + box.width / 2}px ${box.top + box.height / 2}px`;
-          document
-            .startViewTransition(apply)
-            .ready.then(() =>
+          morph("theme", apply)
+            ?.ready.then(() =>
               root.animate(
                 { clipPath: [`circle(0% at ${at})`, `circle(150% at ${at})`] },
                 { duration: 480, easing: "cubic-bezier(0.65, 0, 0.35, 1)", pseudoElement: "::view-transition-new(root)" },
@@ -831,9 +877,10 @@
           if (event.ctrlKey || event.metaKey || event.shiftKey) return; // let the browser open a new tab
           event.preventDefault();
           const leaves = target.closest("#tools, #stories, #stage, #try, #spotlight");
-          go(target.dataset.go, target.dataset.to);
           // The clicked control is gone from the page, so hand focus to the active cartridge
-          if (leaves) (view === "tools" ? $("tools") : $("strip").querySelector("[aria-current]") ?? $("strip").firstElementChild).focus({ preventScroll: true });
+          go(target.dataset.go, target.dataset.to, () => {
+            if (leaves) (view === "tools" ? $("tools") : $("strip").querySelector("[aria-current]") ?? $("strip").firstElementChild).focus({ preventScroll: true });
+          });
         });
 
         $("grid").addEventListener("click", (event) => {
@@ -857,7 +904,7 @@
           category = button.dataset.category;
           mine = null;
           writeUrl();
-          renderGrid();
+          morph("grid", renderGrid);
         });
 
         $("spotlight").addEventListener("change", (event) => {
@@ -909,11 +956,27 @@
           input.focus();
         });
         $("theme-toggle").addEventListener("click", switchTheme);
+        // Back swaps the view one frame late, so the page puts the scroll back itself; a reload still leaves it to the browser
+        addEventListener("pagehide", () => (history.scrollRestoration = "auto"));
         for (const name of ["popstate", "hashchange"])
-          addEventListener(name, () => {
+          addEventListener(name, (event) => {
+            const from = view;
             readUrl();
-            render();
+            const next = view;
+            view = from;
+            const update = () => {
+              view = next;
+              render();
+              if (next !== from) scrollTo({ top: event.state?.y ?? 0, behavior: "instant" });
+            };
+            if (next === from || event.hasUAVisualTransition) update();
+            else switchView(next, update);
           });
+        // Episode 009 is another page; its cover flies there too
+        document.addEventListener("click", (event) => {
+          const card = event.target.closest('.card-open[href="./drive/"]')?.closest(".ep-card");
+          if (card) nameCover(card.querySelector(".ep-shot"));
+        });
 
         $("strip").innerHTML =
           `<a class="cart" href="./#tools" data-go="tools" data-to="tools" data-sfx="key"><i class="cart-led" aria-hidden="true"></i><b>ALL</b><span>All tools</span></a>` +

@@ -8,16 +8,22 @@
   ui.innerHTML = `
     <style>
       #fs-settings {color:inherit;background:none;border:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:44px;padding:0}
-      #fs-consent {position:fixed;bottom:18px;right:18px;box-sizing:border-box;width:min(380px, calc(100% - 36px));z-index:1000;background:var(--consent-bg, rgba(17,22,34,0.94));backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%);color:var(--consent-ink, #f8fafc);padding:16px;border:1px solid var(--consent-line, rgba(255,255,255,0.14));border-radius:24px;box-shadow:0 18px 40px -16px rgba(0,0,0,0.55);font:13.5px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;max-height:80vh;overflow:auto;opacity:1;transform:translateY(0) scale(1);transition:opacity 180ms cubic-bezier(0.23,1,0.32,1),transform 180ms cubic-bezier(0.23,1,0.32,1)}
-      @starting-style {#fs-consent {opacity:0;transform:translateY(12px) scale(0.98)}}
-      #fs-consent[data-closing="true"] {opacity:0;transform:translateY(10px) scale(0.98);pointer-events:none}
-      #fs-consent strong {display:block;font:700 14.5px/1.3 "Space Grotesk",system-ui,sans-serif;letter-spacing:-0.02em;margin-bottom:5px}
-      #fs-consent p {margin:0;color:var(--consent-ink-2, #aeb6c4)}
-      #fs-consent a {color:inherit;padding:14px 0;font-weight:600;text-underline-offset:3px}
-      #fs-consent .fs-actions {display:flex;gap:8px;margin-top:14px}
-      #fs-consent button {flex:1;min-height:44px;background:var(--consent-key, #1a202d);color:inherit;border:1px solid var(--consent-line, rgba(255,255,255,0.14));border-radius:8px;padding:7px 12px;font:600 12.5px system-ui,sans-serif;cursor:pointer;transition:transform 120ms cubic-bezier(0.23,1,0.32,1),background-color 150ms ease,color 150ms ease}
+      #fs-consent {position:fixed;inset:auto 0 0;z-index:1000;box-sizing:border-box;display:grid;gap:8px;padding:10px 14px max(10px, env(safe-area-inset-bottom));border:solid var(--consent-line, rgba(255,255,255,0.14));border-width:1px 0 0;border-radius:14px 14px 0 0;background:var(--consent-bg, rgba(17,22,34,0.94));backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%);box-shadow:0 -14px 34px -18px rgba(0,0,0,0.55);color:var(--consent-ink, #f8fafc);transition:transform 420ms cubic-bezier(0.22,1,0.36,1),opacity 200ms ease}
+      @starting-style {#fs-consent {opacity:0;transform:translateY(100%)}}
+      #fs-consent[data-closing="true"] {opacity:0;transform:translateY(40%);transition-duration:160ms;pointer-events:none}
+      #fs-consent p {margin:0;color:var(--consent-ink-2, #aeb6c4);font:400 12.5px/1.42 "Plus Jakarta Sans",system-ui,sans-serif;text-wrap:pretty}
+      #fs-consent strong {color:var(--consent-ink, #f8fafc);font-weight:700}
+      #fs-consent a {color:inherit;padding:12px 0;font-weight:600;text-underline-offset:3px}
+      #fs-consent .fs-actions {display:flex;gap:8px}
+      #fs-consent button {flex:1;min-height:44px;background:var(--consent-key, #1a202d);color:inherit;border:1px solid var(--consent-line, rgba(255,255,255,0.14));border-radius:8px;padding:7px 12px;font:600 13px "Plus Jakarta Sans",system-ui,sans-serif;cursor:pointer;transition:transform 120ms cubic-bezier(0.23,1,0.32,1),background-color 150ms ease,color 150ms ease}
       #fs-consent button:active {transform:scale(0.97)}
-      @media (min-width:821px) {.site-footer #fs-consent {left:18px;right:auto}}
+      body:has(#fs-consent:not([hidden])) {padding-bottom:150px}
+      @media (min-width:761px) {
+        #fs-consent {inset:auto 0 16px;width:min(760px, calc(100% - 36px));margin-inline:auto;grid-template-columns:1fr auto;align-items:center;gap:20px;padding:10px 10px 10px 18px;border-width:1px;border-radius:16px;box-shadow:0 22px 48px -20px rgba(0,0,0,0.6)}
+        #fs-consent p {font-size:13px}
+        #fs-consent button {min-width:92px}
+        body:has(#fs-consent:not([hidden])) {padding-bottom:96px}
+      }
       @media (hover:hover) and (pointer:fine) {#fs-consent button:hover {border-color:currentColor}}
       @media (prefers-reduced-transparency:reduce) {#fs-consent {background:var(--consent-solid, #111622);backdrop-filter:none;-webkit-backdrop-filter:none}}
       @media (prefers-reduced-motion:reduce) {#fs-consent,#fs-consent button {transition:none;transform:none}}
@@ -25,8 +31,7 @@
     </style>
     <button type="button" id="fs-settings">Analytics settings</button>
     <section hidden id="fs-consent" aria-label="Analytics cookies">
-      <strong>Allow analytics cookies?</strong>
-      <p>Google Analytics measures visits without cookies. Allow cookies to help distinguish sessions and measure reel plays and outbound clicks. <a href="/privacy.html" target="_blank" rel="noopener">Privacy</a></p>
+      <p><strong>Allow analytics cookies?</strong> They help distinguish sessions and measure reel plays and outbound clicks. Google Analytics counts visits either way. <a href="/privacy.html" target="_blank" rel="noopener">Privacy</a></p>
       <div class="fs-actions"><button type="button" id="fs-no">Decline</button><button type="button" id="fs-yes">Allow</button></div>
     </section>`;
   (document.querySelector('.site-footer-links') || document.querySelector('.site-footer') || document.body).append(ui);
