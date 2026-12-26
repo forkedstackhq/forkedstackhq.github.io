@@ -139,7 +139,7 @@
   let master = null;
   let noise = null;
 
-  function audio() {
+  function openAudio() {
     if (!ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       ctx = new AC();
@@ -157,6 +157,12 @@
       const data = noise.getChannelData(0);
       for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length) ** 1.8;
     }
+  }
+  // Opening the sound output can block the page for 0.2 s: do it once with the load, not in the first click.
+  addEventListener("load", () => sfxOn && window.AudioContext && openAudio(), { once: true });
+
+  function audio() {
+    openAudio();
     if (ctx.state === "suspended") ctx.resume();
     return ctx;
   }

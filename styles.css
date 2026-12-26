@@ -4076,7 +4076,9 @@ td .bad {
   width: 260px;
   height: 360px;
   border-radius: 50%;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 18%, transparent), transparent);
+  /* Not color-mix: Chrome stops for 200 ms to prepare that gradient mid-scroll. */
+  background: radial-gradient(closest-side, var(--accent), transparent);
+  opacity: 0.18;
   filter: blur(16px);
   pointer-events: none;
 }

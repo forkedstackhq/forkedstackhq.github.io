@@ -43,7 +43,7 @@
     </script>
     <link rel="preload" href="./fonts/space-grotesk-700.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=9" />
-    <link rel="stylesheet" href="./styles.css?v=24" />
+    <link rel="stylesheet" href="./styles.css?v=25" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -97,6 +97,10 @@
     <script defer src="./metrics.js?v=11"></script>
   </head>
   <body>
+    <script>
+      // The home view is known before the page is drawn; otherwise it first shows without the wall and then jumps.
+      if (!/[?&](ep|view|utm_campaign=ep00)/.test(location.search) && !location.hash) document.body.dataset.view = "tools";
+    </script>
     <svg width="0" height="0" style="position: absolute" aria-hidden="true">
       <!-- Lucide -->
       <symbol id="search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></symbol>
@@ -1085,7 +1089,7 @@
         if (view === "tools" && ["workbench", "xray", "tools", "pilot-video"].includes(start)) $(start).scrollIntoView();
       })();
     </script>
-    <script src="./workbench.js?v=16"></script>
+    <script src="./workbench.js?v=17"></script>
     <script type="module">
       // The 3D wall loads after everything else; without it the page still works.
       const canvas = document.getElementById("wall");
@@ -1118,9 +1122,21 @@
           watch.href = `?ep=${ep}`;
         }
       };
+      // A link to an episode opens with the wall hidden: load it only once it is on the page.
+      const shown = () =>
+        new Promise((done) => {
+          const eye = new ResizeObserver(() => {
+            if (!canvas.clientWidth) return;
+            eye.disconnect();
+            requestAnimationFrame(done);
+          });
+          eye.observe(canvas);
+        });
       const start = async () => {
-        const { mount } = await import("./wall.js?v=4");
-        const wall = mount(canvas, { still: matchMedia("(prefers-reduced-motion: reduce)").matches });
+        await shown();
+        const { mount } = await import("./wall.js?v=5");
+        await shown();
+        const wall = await mount(canvas, { still: matchMedia("(prefers-reduced-motion: reduce)").matches });
         canvas.parentElement.classList.add("on");
         set.inert = false;
         set.addEventListener("click", (e) => {
