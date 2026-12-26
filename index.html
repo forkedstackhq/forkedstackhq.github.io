@@ -43,7 +43,7 @@
     </script>
     <link rel="preload" href="./fonts/space-grotesk-700.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=9" />
-    <link rel="stylesheet" href="./styles.css?v=18" />
+    <link rel="stylesheet" href="./styles.css?v=20" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -93,7 +93,7 @@
         history.replaceState(history.state, "", url.href);
       })();
     </script>
-    <noscript><style>.chassis, .xray, #search-open, #sfx-toggle { display: none !important; }</style></noscript>
+    <noscript><style>.stage { display: block !important; } .stage-set, .row-head, .rail, .try, .hero-head, .chassis, .xray, #search-open, #sfx-toggle { display: none !important; }</style></noscript>
     <script defer src="./metrics.js?v=10"></script>
   </head>
   <body>
@@ -151,26 +151,53 @@
     </header>
 
     <main id="main">
+      <section class="stage hero-stage" id="stage" aria-labelledby="stage-title">
+        <div class="wall" aria-hidden="true"><canvas id="wall"></canvas><noscript><img class="stage-cover" src="./media/cat.jpg" alt="" width="480" height="854" /></noscript></div>
+        <div class="wrap">
+          <div class="stage-copy">
+            <h1 id="stage-title">The <span class="pick">hidden side<i></i><i></i><i></i><i></i></span> of everyday tech.</h1>
+            <p class="lede">In 3D, with sources.</p>
+            <div class="stage-set" id="stage-set" role="group" aria-label="Picture on the wall" inert>
+              <button type="button" data-show="013" data-sfx="key" aria-pressed="true">Cat</button>
+              <button type="button" data-show="011" data-sfx="key" aria-pressed="false">QR code</button>
+              <button type="button" data-show="010" data-sfx="key" aria-pressed="false">TV</button>
+              <button type="button" data-show="008" data-sfx="key" aria-pressed="false">Wi-Fi</button>
+              <button type="button" data-show="003" data-sfx="key" aria-pressed="false">$0</button>
+            </div>
+            <p class="stage-title" id="stage-ep" aria-live="polite">You can’t screenshot this cat.</p>
+            <div class="links">
+              <a class="key key--primary" id="stage-watch" href="?ep=013" data-go="013" data-sfx="key">Watch it<svg class="i" aria-hidden="true"><use href="#right" /></svg></a>
+              <a class="key" href="?view=episodes" data-go="episodes">All episodes</a>
+            </div>
+          </div>
+        </div>
+      </section>
       <section class="hero">
         <div class="gobo" aria-hidden="true"></div>
         <div class="wrap">
           <section class="stories" id="stories" aria-labelledby="stories-title">
-            <p class="coords" aria-hidden="true"><span>01 / STORIES</span><span>REV 3.0</span></p>
             <div class="qr-hit">
-              <span class="badge badge--good">22 / 70 pieces broken</span>
               <p>Scanned the broken QR code? <b>It worked.</b></p>
               <a class="key" href="?ep=011" data-go="011" data-sfx="key">Break it yourself<svg class="i" aria-hidden="true"><use href="#right" /></svg></a>
             </div>
-            <div class="hero-head">
-              <h1 id="stories-title">The <span class="pick">hidden side<i></i><i></i><i></i><i></i></span> of everyday tech.</h1>
-              <p class="lede">In 3D, with sources.</p>
+            <div class="row-head">
+              <h2 id="stories-title">Latest episodes</h2>
+              <div class="rail-keys">
+                <button class="icon-key" type="button" data-rail="-1" aria-label="Newer episodes" disabled><svg class="i flip" aria-hidden="true"><use href="#right" /></svg></button>
+                <button class="icon-key" type="button" data-rail="1" aria-label="Older episodes"><svg class="i" aria-hidden="true"><use href="#right" /></svg></button>
+              </div>
             </div>
-            <h2 class="sr-only">Latest episodes</h2>
-            <div class="grid grid--episodes" id="latest"></div>
-            <a class="key" href="?view=episodes" data-go="episodes">All episodes<svg class="i" aria-hidden="true"><use href="#right" /></svg></a>
+            <div class="rail" id="latest" tabindex="0" role="group" aria-label="Episodes, newest first"></div>
           </section>
-          <p class="coords" id="workbench" aria-hidden="true"><span>02 / WORKBENCH</span></p>
-          <div class="hero-head">
+          <section class="try" id="try" aria-labelledby="try-title">
+            <div class="try-side">
+              <h2 id="try-title">Try it yourself</h2>
+              <p class="lede">Small experiments from the episodes, running live in your browser.</p>
+              <div class="try-list" id="try-list" role="group" aria-label="Experiment"></div>
+            </div>
+            <div class="try-bench" id="try-lab"></div>
+          </section>
+          <div class="hero-head" id="workbench">
             <h2>What are you still <span class="pick">paying<i></i><i></i><i></i><i></i></span> for?</h2>
             <p class="lede">Tap the apps you pay for, then fork the stack to see the free tool behind each one, catch included.</p>
           </div>
@@ -181,7 +208,7 @@
             <i class="screw" aria-hidden="true"></i>
             <div class="zone zone-keys">
               <div class="zone-head">
-                <span class="coord">A · Subscriptions</span>
+                <span class="coord">Your subscriptions</span>
                 <button class="zone-btn" type="button" id="keys-more" aria-expanded="false" aria-controls="keys"></button>
               </div>
               <div class="keypad" id="keys" role="group" aria-label="Subscriptions you pay for"></div>
@@ -207,7 +234,6 @@
               </div>
             </div>
             <nav class="zone zone-carts" aria-label="Episodes">
-              <div class="zone-head"><span class="coord">C · Episodes</span></div>
               <div class="carts" id="strip"></div>
             </nav>
             <div class="chassis-foot">
@@ -228,7 +254,6 @@
         <div class="module">
           <header class="module-head">
             <div>
-              <p class="coord" aria-hidden="true">03 / X-RAY</p>
               <h2 id="xray-title">X-ray the license before you ship</h2>
               <p class="module-sub">Code license, model weights or the catch, and where it runs, split apart.</p>
             </div>
@@ -267,7 +292,10 @@
       </section>
 
       <section class="tools wrap" id="tools" tabindex="-1" aria-labelledby="result-title">
-        <p class="coord" aria-hidden="true">04 / CATALOG</p>
+        <div class="result">
+          <h2 id="result-title" aria-live="polite">Tools</h2>
+          <button class="text-btn" type="button" data-go="tools" data-to="tools" id="show-all" hidden>Show all tools</button>
+        </div>
         <div class="filters">
           <div class="search">
             <svg class="i" aria-hidden="true"><use href="#search" /></svg>
@@ -290,10 +318,6 @@
             <button class="pill" type="button" data-category="utilities">Utilities</button>
           </div>
         </div>
-        <div class="result">
-          <h2 id="result-title" aria-live="polite">Tools</h2>
-          <button class="text-btn" type="button" data-go="tools" data-to="tools" id="show-all" hidden>Show all tools</button>
-        </div>
         <div class="grid" id="grid"></div>
         <div class="empty" id="empty" hidden>
           <p>Try the name of a paid app, such as Figma or Dropbox.</p>
@@ -309,7 +333,6 @@
       <section class="studio wrap" aria-labelledby="offer-title">
         <div class="module studio-grid" id="pilot-video">
           <div class="studio-copy">
-            <p class="coord" aria-hidden="true">05 / STUDIO</p>
             <h2 id="offer-title">Want a 3D video like this for your product?</h2>
             <p>
               We code 60fps 3D launch and explainer videos for AI, security and developer tools in Three.js. Because
@@ -484,7 +507,7 @@
 
         const episodeCard = ([id, ep]) => `
           <article class="card ep-card">
-            <img src="${ep.poster || ep.video.poster}" alt="" width="480" height="854" />
+            <div class="ep-shot"${ep.video ? ` data-preview="${ep.video.src}"` : ""}><img src="${ep.poster || ep.video.poster}" alt="" width="480" height="854" loading="lazy" /></div>
             <p class="meta"><span>Episode ${id}</span>${ep.video ? `<span>${ep.video.length}</span>` : ""}</p>
             <h3><a class="card-open" href="${ep.url || `?ep=${id}`}" ${ep.url ? "" : `data-go="${id}"`}>${ep.title}</a></h3>
             <p class="card-text">${ep.summary}</p>
@@ -518,6 +541,16 @@
             <thead><tr><td></td>${head.map((name) => `<th scope="col">${name}</th>`).join("")}</tr></thead>
             <tbody>${rows.map(([name, ...cells]) => `<tr><th scope="row">${name}</th>${cells.map(cell).join("")}</tr>`).join("")}</tbody>
           </table>`;
+        };
+
+        // Newer and older episode under the open one
+        const neighbour = (step) => {
+          const entry = listed[listed.findIndex(([id]) => id === view) + step];
+          if (!entry) return "<span></span>";
+          const [id, ep] = entry;
+          return `<a class="spot-step" rel="${step < 0 ? "next" : "prev"}" href="${ep.url || `?ep=${id}`}" ${ep.url ? "" : `data-go="${id}"`} data-sfx="key">
+            <img src="${ep.poster || ep.video.poster}" alt="" width="480" height="854" loading="lazy" />
+            <span><small>${step < 0 ? "Newer" : "Older"}</small><b>${ep.title}</b></span></a>`;
         };
 
         function renderSpotlight(animate) {
@@ -582,7 +615,8 @@
                     )
                   : ""
               }
-            </div>`;
+            </div>
+            <nav class="spot-steps" aria-label="Other episodes">${neighbour(-1)}${neighbour(1)}</nav>`;
           if (lab) lab.start(box.querySelector(".lab"));
         }
 
@@ -634,6 +668,30 @@
           for (const link of document.querySelectorAll(".views a")) markCurrent(link, view !== "tools" && link.dataset.go === tab);
           renderSpotlight(animate);
           renderGrid();
+          if (view !== "tools") $("try-lab").replaceChildren(); // the same lab may open in the episode
+          else if (labSeen) startLab(labOpen);
+        }
+
+        /* ---------- Labs on the home page ---------- */
+
+        const homeLabs = ["013", "011", "008", "007", "005"];
+        let labOpen = homeLabs[0];
+        let labSeen = false;
+
+        function startLab(id) {
+          labOpen = id;
+          const lab = window.FORKEDSTACK_LABS[id];
+          const el = document.createElement("div");
+          el.className = "lab";
+          el.innerHTML = `
+            <div><h3>${lab.title}</h3><p class="lab-hint">${lab.hint}</p></div>
+            ${lab.html}
+            <p class="lab-note">${lab.note}</p>
+            <a class="key" href="?ep=${id}" data-go="${id}" data-sfx="key">${icon("play")}Watch the episode</a>`;
+          $("try-lab").replaceChildren(el);
+          $("try-lab").dataset.lab = id;
+          lab.start(el);
+          for (const b of $("try-list").children) b.setAttribute("aria-pressed", String(b.dataset.lab === id));
         }
 
         /* ---------- Tool detail drawer ---------- */
@@ -772,10 +830,10 @@
           }
           if (event.ctrlKey || event.metaKey || event.shiftKey) return; // let the browser open a new tab
           event.preventDefault();
-          const leaves = target.closest("#tools, #stories");
+          const leaves = target.closest("#tools, #stories, #stage, #try, #spotlight");
           go(target.dataset.go, target.dataset.to);
           // The clicked control is gone from the page, so hand focus to the active cartridge
-          if (leaves) ($("strip").querySelector("[aria-current]") ?? $("strip").firstElementChild).focus({ preventScroll: true });
+          if (leaves) (view === "tools" ? $("tools") : $("strip").querySelector("[aria-current]") ?? $("strip").firstElementChild).focus({ preventScroll: true });
         });
 
         $("grid").addEventListener("click", (event) => {
@@ -862,16 +920,116 @@
           listed
             .map(([id, ep]) => `<a class="cart" href="${ep.url || `?ep=${id}`}" ${ep.url ? "" : `data-go="${id}" data-sfx="key"`}><i class="cart-led" aria-hidden="true"></i><b>EP ${id}</b><span>${ep.label}</span></a>`)
             .join("");
-        $("latest").innerHTML = listed.slice(0, 8).map(episodeCard).join("");
+        const rail = $("latest");
+        rail.innerHTML = listed.map(episodeCard).join("");
+        const railKeys = [...document.querySelectorAll("[data-rail]")];
+        const paintRail = () => {
+          railKeys[0].disabled = rail.scrollLeft < 8;
+          railKeys[1].disabled = rail.scrollLeft > rail.scrollWidth - rail.clientWidth - 8;
+        };
+        rail.addEventListener("scroll", paintRail, { passive: true });
+        for (const key of railKeys)
+          key.addEventListener("click", () =>
+            rail.scrollBy({ left: key.dataset.rail * rail.clientWidth * 0.75, behavior: reduced.matches ? "auto" : "smooth" }),
+          );
+
+        // Hover plays the first seconds of the episode, silently. Touch screens and data savers keep the cover.
+        if (matchMedia("(hover: hover) and (pointer: fine)").matches && !reduced.matches && !navigator.connection?.saveData) {
+          let live;
+          const stop = () => {
+            if (!live) return;
+            clearTimeout(live.timer);
+            live.video?.removeAttribute("src");
+            live.video?.load(); // also stops the download
+            live.video?.remove();
+            live = null;
+          };
+          document.addEventListener("pointerover", (event) => {
+            const shot = event.target.closest?.(".ep-card")?.querySelector("[data-preview]");
+            if (shot === live?.shot) return;
+            stop();
+            if (!shot) return;
+            const mine = (live = { shot });
+            mine.timer = setTimeout(() => {
+              const video = (mine.video = document.createElement("video"));
+              Object.assign(video, { src: shot.dataset.preview, muted: true, playsInline: true });
+              video.setAttribute("data-studio-preview", "");
+              video.setAttribute("aria-hidden", "true");
+              video.addEventListener("timeupdate", () => video.currentTime > 5 && (video.currentTime = 0));
+              video.addEventListener("playing", () => video.classList.add("on"), { once: true });
+              shot.append(video);
+              video.play().catch(() => {}); // the cover stays
+            }, 160);
+          });
+          document.addEventListener("pointerleave", stop);
+          document.addEventListener("click", stop);
+        }
+
+        $("try-list").innerHTML = homeLabs
+          .map((id) => `<button type="button" data-lab="${id}" data-sfx="key" aria-pressed="${id === labOpen}">${window.FORKEDSTACK_LABS[id].title}${icon("right")}</button>`)
+          .join("");
+        $("try-list").addEventListener("click", (event) => {
+          const b = event.target.closest("[data-lab]");
+          if (b) startLab(b.dataset.lab);
+        });
+        new IntersectionObserver(
+          ([entry], observer) => {
+            if (!entry.isIntersecting) return;
+            observer.disconnect();
+            labSeen = true;
+            startLab(labOpen);
+          },
+          { rootMargin: "400px" },
+        ).observe($("try"));
         $("checked").textContent = `GitHub stars and activity read on ${today.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}.`;
         paintToggle();
         readUrl();
         render();
+        paintRail();
         // A shared stack or a link to a section opens there, not on the stories
         const start = new URLSearchParams(location.search).has("stack") ? "workbench" : location.hash.slice(1);
         if (view === "tools" && ["workbench", "xray", "tools", "pilot-video"].includes(start)) $(start).scrollIntoView();
       })();
     </script>
-    <script src="./workbench.js?v=12"></script>
+    <script src="./workbench.js?v=13"></script>
+    <script type="module">
+      // The 3D wall loads after everything else; without it the page still works.
+      const canvas = document.getElementById("wall");
+      const stage = document.getElementById("stage");
+      const set = document.getElementById("stage-set");
+      const watch = document.getElementById("stage-watch");
+      const show = (wall, ep, event) => {
+        wall.show(ep, event);
+        for (const b of set.children) b.setAttribute("aria-pressed", String(b.dataset.show === ep));
+        document.getElementById("stage-ep").textContent = FORKEDSTACK_EPISODES[ep].title;
+        watch.dataset.go = ep;
+        watch.href = `?ep=${ep}`;
+      };
+      const start = async () => {
+        const { mount } = await import("./wall.js?v=1");
+        const wall = mount(canvas, { still: matchMedia("(prefers-reduced-motion: reduce)").matches });
+        canvas.parentElement.classList.add("on");
+        set.inert = false;
+        set.addEventListener("click", (e) => {
+          const button = e.target.closest("[data-show]");
+          if (button) show(wall, button.dataset.show);
+        });
+        // A click on the tiles flips to the next picture from that spot; the buttons do the same for the keyboard.
+        stage.addEventListener("click", (e) => {
+          if (e.target.closest("a, button, h1, p") || getSelection().toString()) return;
+          const names = [...set.children].map((b) => b.dataset.show);
+          show(wall, names[(names.indexOf(watch.dataset.go) + 1) % names.length], e);
+        });
+      };
+      // No WebGL: the cover of the newest episode stands in for the wall.
+      const boot = () =>
+        start().catch((error) => {
+          console.info("Tile wall is off:", error.message);
+          set.remove();
+          canvas.outerHTML = '<img class="stage-cover" src="./media/cat.jpg" alt="" width="480" height="854" />';
+        });
+      if (document.readyState === "complete") boot();
+      else addEventListener("load", boot, { once: true });
+    </script>
   </body>
 </html>

@@ -50,7 +50,7 @@
   const script = document.createElement('script');
   script.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
   script.async = true;
-  document.head.append(script);
+  if (!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) document.head.append(script); // previews must not count as visits
   const track = (name, data = {}) => {
     if (active && pref() === 'yes') gtag('event', name, data);
   };

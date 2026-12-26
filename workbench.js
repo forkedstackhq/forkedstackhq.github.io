@@ -237,6 +237,15 @@
     }
 
     xrayToggle.addEventListener("click", () => setOpen(!state.on));
+    // The plates come apart once, when the visitor gets here
+    new IntersectionObserver(
+      ([entry], observer) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        setOpen(true);
+      },
+      { threshold: 0.6 },
+    ).observe(xrayStack.parentElement);
     xrayStack.addEventListener("click", () => {
       playSfx("key");
       setOpen(!state.on);
