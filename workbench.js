@@ -302,7 +302,15 @@
   }
 
   const sounds = {
-    key: (opts) => keySwitch(0, 1, 0.95, opts?.pan || 0),
+    key: (opts) => keySwitch(0, opts?.pitch || 1, 0.95, opts?.pan || 0),
+    flap: (opts) => {
+      const p = opts?.pitch || 1;
+      const pan = opts?.pan || 0;
+      keySwitch(0, p, 1, pan);
+      ceramicTile(0.052, p * 1.18, 0.34, pan * 0.5 + 0.12);
+      ceramicTile(0.108, p * 1.32, 0.26, pan * 0.5 - 0.08);
+    },
+    layer: (opts) => ceramicTile(0, 1.28 + (Number(opts?.layer) || 0) * 0.18, 0.32, opts?.pan || 0),
     wall: (opts) => {
       const p0 = opts?.pan || 0;
       ceramicTile(0, 0.96, 1.05, p0);
@@ -350,7 +358,8 @@
     const el = event.target.closest("[data-sfx]");
     if (!el || el.getAttribute("aria-disabled") === "true") return;
     const pan = window.innerWidth ? ((event.clientX || window.innerWidth / 2) / window.innerWidth) * 1.3 - 0.65 : 0;
-    playSfx(el.dataset.sfx, { pan });
+    const pitch = Number(el.dataset.pitch) || 1;
+    playSfx(el.dataset.sfx, { pan, pitch });
   });
 
   const sfxToggle = $("sfx-toggle");
@@ -502,6 +511,7 @@
         const i = 2 - idx; // top=2, mid=1, bottom=0
         const plate = plates.find((el) => Number(el.style.getPropertyValue("--i")) === i);
         if (plate) {
+          plate.dataset.layer = String(i);
           if (layer.tone) plate.dataset.tone = layer.tone;
           else delete plate.dataset.tone;
           plate.querySelector("span").textContent = layer.name;
@@ -510,7 +520,7 @@
       xrayLabels.innerHTML = layers
         .map(
           (layer, idx) =>
-            `<li style="--i:${2 - idx}"${layer.tone ? ` data-tone="${layer.tone}"` : ""}><span>${layer.name}</span><b>${layer.value}</b></li>`,
+            `<li style="--i:${2 - idx}" data-layer="${2 - idx}" tabindex="0"${layer.tone ? ` data-tone="${layer.tone}"` : ""}><span>${layer.name}</span><b>${layer.value}</b></li>`,
         )
         .join("");
 
@@ -590,6 +600,30 @@
       playSfx("key");
       setOpen(!state.on);
     });
+    const stageEl = xrayStack.parentElement;
+    let hotLayer = "";
+    const focusLayer = (next) => {
+      if (next === hotLayer) return;
+      hotLayer = next;
+      if (next) {
+        xrayStack.dataset.focus = next;
+        xrayLabels.dataset.focus = next;
+        if (state.on) playSfx("layer", { layer: next, pan: -0.2 });
+      } else {
+        delete xrayStack.dataset.focus;
+        delete xrayLabels.dataset.focus;
+      }
+    };
+    stageEl.addEventListener("pointerover", (e) => {
+      const hit = e.target.closest("[data-layer]");
+      if (hit && state.on) focusLayer(hit.dataset.layer);
+    });
+    stageEl.addEventListener("pointerleave", () => focusLayer(""));
+    stageEl.addEventListener("focusin", (e) => {
+      const hit = e.target.closest("[data-layer]");
+      if (hit && state.on) focusLayer(hit.dataset.layer);
+    });
+    stageEl.addEventListener("focusout", () => focusLayer(""));
     xrayTools.addEventListener("click", (event) => {
       const btn = event.target.closest("[data-xray]");
       if (!btn || btn.dataset.xray === state.tool) return;

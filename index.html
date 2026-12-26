@@ -43,7 +43,7 @@
     </script>
     <link rel="preload" href="./fonts/space-grotesk-700.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=9" />
-    <link rel="stylesheet" href="./styles.css?v=23" />
+    <link rel="stylesheet" href="./styles.css?v=24" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -162,14 +162,15 @@
             <div class="stage-set" id="stage-set" role="group" aria-label="Picture on the wall" inert>
               <button type="button" data-show="013" data-sfx="wall" aria-pressed="true">Cat</button>
               <button type="button" data-show="011" data-sfx="wall" aria-pressed="false">QR code</button>
+              <button type="button" data-show="009" data-sfx="wall" aria-pressed="false">Drive</button>
               <button type="button" data-show="010" data-sfx="wall" aria-pressed="false">TV</button>
               <button type="button" data-show="008" data-sfx="wall" aria-pressed="false">Wi-Fi</button>
               <button type="button" data-show="003" data-sfx="wall" aria-pressed="false">$0</button>
             </div>
             <p class="stage-title" id="stage-ep" aria-live="polite">You can’t screenshot this cat.</p>
             <div class="links">
-              <a class="key key--primary" id="stage-watch" href="?ep=013" data-go="013" data-sfx="key">Watch it<svg class="i" aria-hidden="true"><use href="#right" /></svg></a>
-              <a class="key" href="?view=episodes" data-go="episodes">All episodes</a>
+              <a class="key key--primary" id="stage-watch" href="?ep=013" data-go="013" data-current="013" data-sfx="key">Watch it<svg class="i" aria-hidden="true"><use href="#right" /></svg></a>
+              <a class="key" href="?view=episodes" data-go="episodes" data-sfx="key">All episodes</a>
             </div>
           </div>
         </div>
@@ -273,6 +274,7 @@
                 <div class="plate" style="--i:0"><span></span></div>
                 <div class="plate" style="--i:1"><span></span></div>
                 <div class="plate" style="--i:2"><span></span></div>
+                <div class="plate-shadow"></div>
               </div>
               <ol class="xray-labels" id="xray-labels"></ol>
             </div>
@@ -368,6 +370,7 @@
           <div class="phone-stage">
             <div class="phone" id="phone">
               <div class="phone-screen phone-screen--video">
+                <i class="phone-island" aria-hidden="true"></i>
                 <video
                   id="studio-reel"
                   data-studio-preview
@@ -379,6 +382,7 @@
                   preload="none"
                   aria-label="Coded 3D product video sample"
                 ></video>
+                <span class="phone-hud" aria-hidden="true"><i></i>CODED IN THREE.JS</span>
               </div>
             </div>
             <div class="seg studio-seg" id="studio-seg" role="group" aria-label="3D sample reels">
@@ -449,7 +453,7 @@
 
     <script src="./catalog.js?v=14"></script>
     <script src="./labs.js?v=2"></script>
-    <script src="./stack.js?v=10"></script>
+    <script src="./stack.js?v=11"></script>
     <script>
       (() => {
         const tools = window.FORKEDSTACK_TOOLS;
@@ -953,13 +957,14 @@
         );
 
         if (matchMedia("(hover: hover) and (pointer: fine)").matches && !reduced.matches)
-          $("grid").addEventListener("pointermove", (event) => {
-            const card = event.target.closest(".card");
-            if (!card) return;
-            const box = card.getBoundingClientRect();
-            card.style.setProperty("--mx", `${event.clientX - box.left}px`);
-            card.style.setProperty("--my", `${event.clientY - box.top}px`);
-          });
+          for (const area of [$("grid"), $("latest")])
+            area.addEventListener("pointermove", (event) => {
+              const card = event.target.closest(".card");
+              if (!card) return;
+              const box = card.getBoundingClientRect();
+              card.style.setProperty("--mx", `${event.clientX - box.left}px`);
+              card.style.setProperty("--my", `${event.clientY - box.top}px`);
+            });
 
         // "See 5 tools" in the calculator
         document.addEventListener("fs:tools", (event) => {
@@ -1080,7 +1085,7 @@
         if (view === "tools" && ["workbench", "xray", "tools", "pilot-video"].includes(start)) $(start).scrollIntoView();
       })();
     </script>
-    <script src="./workbench.js?v=15"></script>
+    <script src="./workbench.js?v=16"></script>
     <script type="module">
       // The 3D wall loads after everything else; without it the page still works.
       const canvas = document.getElementById("wall");
@@ -1091,7 +1096,8 @@
       const show = (wall, ep, event) => {
         wall.show(ep, event);
         for (const b of set.children) b.setAttribute("aria-pressed", String(b.dataset.show === ep));
-        const nextTitle = FORKEDSTACK_EPISODES[ep].title;
+        const isDrive = ep === "009";
+        const nextTitle = isDrive ? "One night drive, 20 versions of the code." : FORKEDSTACK_EPISODES[ep].title;
         if (stageEp.textContent !== nextTitle) {
           stageEp.textContent = nextTitle;
           if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
@@ -1103,11 +1109,17 @@
               { duration: 240, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
             );
         }
-        watch.dataset.go = ep;
-        watch.href = `?ep=${ep}`;
+        watch.dataset.current = ep;
+        if (isDrive) {
+          delete watch.dataset.go;
+          watch.href = "./drive/";
+        } else {
+          watch.dataset.go = ep;
+          watch.href = `?ep=${ep}`;
+        }
       };
       const start = async () => {
-        const { mount } = await import("./wall.js?v=3");
+        const { mount } = await import("./wall.js?v=4");
         const wall = mount(canvas, { still: matchMedia("(prefers-reduced-motion: reduce)").matches });
         canvas.parentElement.classList.add("on");
         set.inert = false;
@@ -1121,7 +1133,8 @@
           const pan = innerWidth ? (e.clientX / innerWidth) * 1.4 - 0.7 : 0;
           window.FORKEDSTACK_SFX?.("wall", { pan });
           const names = [...set.children].map((b) => b.dataset.show);
-          show(wall, names[(names.indexOf(watch.dataset.go) + 1) % names.length], e);
+          const cur = watch.dataset.current || watch.dataset.go || "013";
+          show(wall, names[(names.indexOf(cur) + 1) % names.length], e);
         });
       };
       // No WebGL: the cover of the newest episode stands in for the wall.

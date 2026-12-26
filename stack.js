@@ -278,11 +278,12 @@
   $("keys").innerHTML = [...subs.values()]
     .map(
       (sub, i) => `
-      <button class="keycap" type="button" data-sub="${sub.id}" data-sfx="key" aria-pressed="false"${i >= FIRST ? " data-extra" : ""}>
+      <button class="keycap" type="button" data-sub="${sub.id}" data-sfx="flap" data-pitch="${(0.86 + Math.min(sub.year, 260) / 520).toFixed(2)}" style="--ki:${i % 6}" aria-pressed="false"${i >= FIRST ? " data-extra" : ""}>
         <i class="led" aria-hidden="true"></i>
         <span class="keycap-name">${sub.name}</span>
         <span class="keycap-plan">${sub.plan.split(",")[0]}</span>
-        <b class="keycap-price">${perMonth(sub.id)}<small>/mo</small></b>
+        <span class="keycap-swap" aria-hidden="true">&rarr; ${toolOf(sub.id).name}</span>
+        <b class="keycap-price"><span class="price-was">${perMonth(sub.id)}<small>/mo</small></span><span class="price-now" aria-hidden="true">$0</span></b>
       </button>`,
     )
     .join("");
