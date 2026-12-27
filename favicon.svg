@@ -1,7 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="108" fill="#0A0D12"/>
-  <g transform="translate(88 80) scale(8)">
-    <path fill="#F8FAFC" d="M1 12 10 2h34l-9 10zm0 15 9-10h25l-9 10z"/>
-    <path fill="#34D399" d="M1 42 10 32h15L16 42z"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 32 32">
+  <rect width="32" height="32" rx="7" fill="#0b0d12"/>
+  <path fill="#ff5a14" d="M7.15 4.15h2.7v2.7h-2.7zM10.15 4.15h2.7v2.7h-2.7zM13.15 4.15h2.7v2.7h-2.7zM16.15 4.15h2.7v2.7h-2.7zM19.15 4.15h2.7v2.7h-2.7zM22.15 4.15h2.7v2.7h-2.7zM25.15 4.15h2.7v2.7h-2.7zM4.15 7.15h2.7v2.7h-2.7zM7.15 7.15h2.7v2.7h-2.7zM10.15 7.15h2.7v2.7h-2.7zM13.15 7.15h2.7v2.7h-2.7zM16.15 7.15h2.7v2.7h-2.7zM19.15 7.15h2.7v2.7h-2.7zM22.15 7.15h2.7v2.7h-2.7zM7.15 13.15h2.7v2.7h-2.7zM10.15 13.15h2.7v2.7h-2.7zM13.15 13.15h2.7v2.7h-2.7zM16.15 13.15h2.7v2.7h-2.7zM19.15 13.15h2.7v2.7h-2.7zM4.15 16.15h2.7v2.7h-2.7zM7.15 16.15h2.7v2.7h-2.7zM10.15 16.15h2.7v2.7h-2.7zM13.15 16.15h2.7v2.7h-2.7zM16.15 16.15h2.7v2.7h-2.7z"/>
+  <path fill="#f8fafc" d="M7.15 22.15h2.7v2.7h-2.7zM10.15 22.15h2.7v2.7h-2.7zM13.15 22.15h2.7v2.7h-2.7zM4.15 25.15h2.7v2.7h-2.7zM7.15 25.15h2.7v2.7h-2.7zM10.15 25.15h2.7v2.7h-2.7z"/>
 </svg>
