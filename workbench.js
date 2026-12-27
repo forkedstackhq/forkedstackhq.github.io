@@ -102,10 +102,10 @@
     const nav = $("dock-views");
     if (!nav) return;
     const epLink = nav.querySelector('[data-go="episodes"]');
-    const toolsLink = nav.querySelector('[data-to="workbench"]');
+    const toolsLink = nav.querySelector('[data-go="tools"]');
     const studioLink = nav.querySelector('[data-to="pilot-video"]');
     const update = () => {
-      if (document.body.dataset.view !== "tools") {
+      if (document.body.dataset.view !== "home") {
         epLink?.removeAttribute("data-active");
         toolsLink?.removeAttribute("data-active");
         studioLink?.removeAttribute("data-active");
@@ -113,13 +113,11 @@
       }
       const y = window.scrollY + window.innerHeight * 0.62;
       const stories = $("stories");
-      const wb = $("workbench");
       const st = $("pilot-video");
       const inStudio = st && y >= st.getBoundingClientRect().top + window.scrollY;
-      const inTools = !inStudio && wb && y >= wb.getBoundingClientRect().top + window.scrollY;
-      const inEps = !inStudio && !inTools && window.scrollY > 180 && stories && y >= stories.getBoundingClientRect().top + window.scrollY;
+      const inEps = !inStudio && window.scrollY > 180 && stories && y >= stories.getBoundingClientRect().top + window.scrollY;
       if (epLink) epLink.toggleAttribute("data-active", Boolean(inEps));
-      if (toolsLink) toolsLink.toggleAttribute("data-active", Boolean(inTools));
+      toolsLink?.removeAttribute("data-active");
       if (studioLink) studioLink.toggleAttribute("data-active", Boolean(inStudio));
     };
     addEventListener("scroll", update, { passive: true });
@@ -639,6 +637,8 @@
       pulseScan();
     });
     document.addEventListener("fs:inspect", (event) => {
+      if (document.body.dataset.view !== "tools" && xray.hidden)
+        document.dispatchEvent(new CustomEvent("fs:go", { detail: "tools" }));
       state.tool = event.detail;
       state.on = true;
       renderXray();
@@ -702,7 +702,10 @@
           label: "Open X-Ray inspector",
           hint: "Layers",
           keys: "xray license weights inspect",
-          run: () => $("xray")?.scrollIntoView({ block: "start", behavior: reduced.matches ? "auto" : "smooth" }),
+          run: () => {
+            if (document.body.dataset.view !== "tools") document.dispatchEvent(new CustomEvent("fs:go", { detail: "tools" }));
+            $("xray")?.scrollIntoView({ block: "start", behavior: reduced.matches ? "auto" : "smooth" });
+          },
         },
       ];
 
@@ -745,6 +748,7 @@
           hint: "Filter",
           keys: raw,
           run: () => {
+            if (document.body.dataset.view !== "tools") document.dispatchEvent(new CustomEvent("fs:go", { detail: "tools" }));
             const catInput = $("search-input");
             if (catInput) {
               catInput.value = raw;

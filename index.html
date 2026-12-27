@@ -43,7 +43,7 @@
     </script>
     <link rel="preload" href="./fonts/space-grotesk-700.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=9" />
-    <link rel="stylesheet" href="./styles.css?v=26" />
+    <link rel="stylesheet" href="./styles.css?v=27" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -59,7 +59,8 @@
               "https://www.instagram.com/forkedstackhq/",
               "https://www.tiktok.com/@forkedstack",
               "https://www.facebook.com/profile.php?id=61597605113251",
-              "https://www.pinterest.com/forkedstack/"
+              "https://www.pinterest.com/forkedstack/",
+              "https://www.threads.com/@forkedstackhq"
             ]
           },
           {
@@ -99,7 +100,11 @@
   <body>
     <script>
       // The home view is known before the page is drawn; otherwise it first shows without the wall and then jumps.
-      if (!/[?&](ep|view|utm_campaign=ep00)/.test(location.search) && !location.hash) document.body.dataset.view = "tools";
+      if (
+        !/[?&](ep|view|stack|filter|utm_campaign=ep00)/.test(location.search) &&
+        !/^#(workbench|xray|tools|starter-kit|recovery|freefall-check|\d{3})$/.test(location.hash)
+      )
+        document.body.dataset.view = "home";
     </script>
     <svg width="0" height="0" style="position: absolute" aria-hidden="true">
       <!-- Lucide -->
@@ -131,11 +136,11 @@
 
     <header class="dock">
       <nav class="dock-pill" aria-label="Main">
-        <a class="brand" href="./" data-go="tools" data-sfx="key"><i class="status-dot" aria-hidden="true"></i><span>ForkedStack</span></a>
+        <a class="brand" href="./" data-go="home" data-sfx="key"><i class="status-dot" aria-hidden="true"></i><span>ForkedStack</span></a>
         <div class="views" id="dock-views">
           <a href="?view=episodes" data-go="episodes" data-sfx="key">Episodes</a>
-          <a href="./#workbench" data-go="tools" data-to="workbench" data-sfx="key">Tools</a>
-          <a href="./#pilot-video" data-go="tools" data-to="pilot-video" data-sfx="key">Studio</a>
+          <a href="?view=tools" data-go="tools" data-sfx="key">Tools</a>
+          <a href="./#pilot-video" data-go="home" data-to="pilot-video" data-sfx="key">Studio</a>
         </div>
         <span class="dock-sep" aria-hidden="true"></span>
         <div class="dock-tools">
@@ -409,6 +414,7 @@
             <a href="https://www.tiktok.com/@forkedstack" target="_blank" rel="noopener">TikTok</a>
             <a href="https://www.facebook.com/profile.php?id=61597605113251" target="_blank" rel="noopener">Facebook</a>
             <a href="https://www.pinterest.com/forkedstack/" target="_blank" rel="noopener">Pinterest</a>
+            <a href="https://www.threads.com/@forkedstackhq" target="_blank" rel="noopener">Threads</a>
           </div>
         </div>
         <div>
@@ -482,7 +488,7 @@
           return s ? `${s.approx ? "≈" : ""}$${Math.round(s.year / 12)}/mo` : "";
         };
 
-        let view = "tools"; // "tools", "episodes" or an episode number
+        let view = "home"; // "home", "tools", "episodes" or an episode number
         let category = "all";
         let mine = null; // tool ids sent over by the calculator
 
@@ -637,7 +643,8 @@
           // An episode narrows the grid only until the visitor searches or picks a category
           const epOnly = ep && !query && category === "all";
           const only = mine || (epOnly && ep.toolIds);
-          $("tools").hidden = Boolean(epOnly && !ep.toolIds); // a story without tools has nothing to list
+          $("xray").hidden = view !== "tools" && !Boolean(epOnly && ep.toolIds);
+          $("tools").hidden = view === "home" || Boolean(epOnly && !ep.toolIds); // home & stories without tools hide catalog
           const list = tools.filter((tool) =>
             only
               ? only.includes(tool.id)
@@ -675,11 +682,11 @@
             markCurrent(link, active);
             if (active) $("strip").scrollLeft = link.offsetLeft - ($("strip").clientWidth - link.offsetWidth) / 2;
           }
-          const tab = view === "tools" || view === "001" ? view : "episodes";
-          for (const link of document.querySelectorAll(".views a")) markCurrent(link, view !== "tools" && link.dataset.go === tab);
+          const tab = view === "tools" ? "tools" : view === "home" ? "" : "episodes";
+          for (const link of document.querySelectorAll(".views a")) markCurrent(link, Boolean(tab) && link.dataset.go === tab);
           renderSpotlight(animate);
           renderGrid();
-          if (view !== "tools") $("try-lab").replaceChildren(); // the same lab may open in the episode
+          if (view !== "home") $("try-lab").replaceChildren(); // the same lab may open in the episode
           else if (labSeen) startLab(labOpen);
         }
 
@@ -744,7 +751,8 @@
           for (const name of ["ep", "view", "filter"]) url.searchParams.delete(name);
           if (episodes[view]) url.searchParams.set("ep", view);
           // An old campaign tag opens its episode, so leaving that episode has to be spelled out to survive a reload
-          else if (view === "episodes" || legacyCampaign[url.searchParams.get("utm_campaign")]) url.searchParams.set("view", view);
+          else if (view === "episodes" || view === "tools" || legacyCampaign[url.searchParams.get("utm_campaign")])
+            url.searchParams.set("view", view);
           if (category !== "all") url.searchParams.set("filter", category);
           url.hash = "";
           history[method](method === "pushState" ? null : history.state, "", url.href.replace(/#$/, ""));
@@ -754,8 +762,15 @@
           const params = new URLSearchParams(location.search);
           const hash = location.hash.slice(1);
           const oldLink = legacyHash[hash] || (episodes[hash] && hash);
+          const toolHash = ["workbench", "xray", "tools"].includes(hash);
           const ep = params.get("ep") || oldLink || (!params.has("view") && legacyCampaign[params.get("utm_campaign")]);
-          view = episodes[ep] ? ep : params.get("view") === "episodes" ? "episodes" : "tools";
+          view = episodes[ep]
+            ? ep
+            : params.get("view") === "episodes"
+              ? "episodes"
+              : params.get("view") === "tools" || params.has("stack") || params.has("filter") || toolHash
+                ? "tools"
+                : "home";
           category = categories[params.get("filter")] ? params.get("filter") : "all";
           if (oldLink) writeUrl();
         }
@@ -913,7 +928,13 @@
           const leaves = target.closest("#tools, #stories, #stage, #try, #spotlight");
           // The clicked control is gone from the page, so hand focus to the active cartridge
           go(target.dataset.go, target.dataset.to, () => {
-            if (leaves) (view === "tools" ? $("tools") : $("strip").querySelector("[aria-current]") ?? $("strip").firstElementChild).focus({ preventScroll: true });
+            if (leaves)
+              (view === "tools"
+                ? $("tools")
+                : view === "home"
+                  ? $("stage-watch")
+                  : $("strip").querySelector("[aria-current]") ?? $("strip").firstElementChild
+              ).focus({ preventScroll: true });
           });
         });
 
@@ -930,7 +951,7 @@
           }
         });
         document.addEventListener("fs:open-tool", (event) => openTool(event.detail));
-        document.addEventListener("fs:go", (event) => go(event.detail, event.detail === "tools" && "tools"));
+        document.addEventListener("fs:go", (event) => go(event.detail, event.detail === "tools" && "workbench"));
 
         $("categories").addEventListener("click", (event) => {
           const button = event.target.closest("button");
@@ -1014,7 +1035,7 @@
         });
 
         $("strip").innerHTML =
-          `<a class="cart" href="./#tools" data-go="tools" data-to="tools" data-sfx="key"><i class="cart-led" aria-hidden="true"></i><b>ALL</b><span>All tools</span></a>` +
+          `<a class="cart" href="?view=tools#tools" data-go="tools" data-to="tools" data-sfx="key"><i class="cart-led" aria-hidden="true"></i><b>ALL</b><span>All tools</span></a>` +
           listed
             .map(([id, ep]) => `<a class="cart" href="${ep.url || `?ep=${id}`}" ${ep.url ? "" : `data-go="${id}" data-sfx="key"`}><i class="cart-led" aria-hidden="true"></i><b>EP ${id}</b><span>${ep.label}</span></a>`)
             .join("");
@@ -1086,10 +1107,10 @@
         paintRail();
         // A shared stack or a link to a section opens there, not on the stories
         const start = new URLSearchParams(location.search).has("stack") ? "workbench" : location.hash.slice(1);
-        if (view === "tools" && ["workbench", "xray", "tools", "pilot-video"].includes(start)) $(start).scrollIntoView();
+        if ((view === "home" || view === "tools") && ["workbench", "xray", "tools", "pilot-video"].includes(start)) $(start).scrollIntoView();
       })();
     </script>
-    <script src="./workbench.js?v=17"></script>
+    <script src="./workbench.js?v=18"></script>
     <script type="module">
       // The 3D wall loads after everything else; without it the page still works.
       const canvas = document.getElementById("wall");
@@ -1132,48 +1153,12 @@
           });
           eye.observe(canvas);
         });
-      // Chrome builds its GPU programs at the first paint of each effect, which froze the first scroll.
-      // Paint faint copies of the heaviest panels ahead of it, one at a time, while the visitor rests:
-      // each one stops the picture for a moment, and nothing may be moving then.
-      const warmUp = async () => {
-        const wait = (ms) => new Promise((done) => setTimeout(done, ms));
-        let moved = 0;
-        const off = new AbortController();
-        for (const type of ["pointermove", "pointerdown", "scroll", "keydown"])
-          addEventListener(type, () => (moved = performance.now()), { passive: true, signal: off.signal });
-        const busy = () =>
-          performance.now() - moved < 300 ||
-          canvas.dataset.state === "moving" ||
-          !canvas.clientWidth ||
-          document.hidden ||
-          document.querySelector("dialog[open]");
-        for (const panel of document.querySelectorAll(".chassis, #xray, #categories")) {
-          do {
-            await wait(100);
-            await new Promise(requestAnimationFrame); // a timer can run before the scroll event it should see
-          } while (busy());
-          if (scrollY > innerHeight) break; // already past the wall, too late to help
-          const box = document.createElement("div");
-          box.className = "warm-up";
-          box.inert = true;
-          box.ariaHidden = "true";
-          const copy = panel.cloneNode(true);
-          copy.style.width = `${panel.offsetWidth}px`;
-          for (const el of [copy, ...copy.querySelectorAll("[id]")]) el.removeAttribute("id");
-          box.append(copy);
-          document.body.append(box);
-          await wait(300);
-          box.remove();
-        }
-        off.abort();
-      };
       const start = async () => {
         await shown();
         const { mount } = await import("./wall.js?v=5");
         await shown();
         const wall = await mount(canvas, { still: matchMedia("(prefers-reduced-motion: reduce)").matches });
         canvas.parentElement.classList.add("on");
-        warmUp();
         set.inert = false;
         set.addEventListener("click", (e) => {
           const button = e.target.closest("[data-show]");

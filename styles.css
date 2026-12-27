@@ -1808,11 +1808,14 @@ body.is-forked .paper-wrap {
   transform: translateY(2px);
 }
 
-/* Episode views collapse the calculator chassis to the cartridge strip */
-body:not([data-view="tools"]) .stage,
+/* Home shows 3D wall + stories + labs + Studio; Tools shows calculator + X-Ray + catalog; Episode views keep only the cartridge strip */
+body:not([data-view="home"]) .stage,
+body:not([data-view="home"]) .stories,
+body:not([data-view="home"]) .try,
+body[data-view="home"] .chassis,
+body[data-view="home"] .xray,
+body[data-view="home"] .tools,
 body[data-view="tools"] .zone-carts,
-body:not([data-view="tools"]) .stories,
-body:not([data-view="tools"]) .try,
 body:not([data-view="tools"]) .hero-head,
 body:not([data-view="tools"]) .zone-keys,
 body:not([data-view="tools"]) .zone-console,
