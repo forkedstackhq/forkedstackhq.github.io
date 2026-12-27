@@ -229,8 +229,42 @@
   const row = (...parts) => `<div class="lab-row">${parts.join("")}</div>`;
   const num = (n) => n.toLocaleString("en-US");
 
+  // Episode 014, oldest first: [place, does it mention AI or training, what we found]
+  const PAPERS = [
+    ["Privacy policy, November 2025", true, "<b>Already there.</b> It mentions training machine learning models. This is a separate document from the contract."],
+    ["Terms, July 2026", false, "<b>Nothing.</b> We searched for AI, artificial, machine learning, train and algorithm. No hits, though the licence did cover developing the platform."],
+    ["New terms, section 4.9", true, "<b>Spelled out.</b> The licence now includes “training, testing and improving our AI products”. It applies from January 14, 2027."],
+    ["The short summary under 4.9", false, "<b>Not a word about AI.</b> If you only read the summary of that section, you’d miss it."],
+  ];
+
   // Each lab: state() gives a fresh state, paint(tools, state, changed key) runs after every change, `on` handles its own buttons.
   const labs = {
+    "014": {
+      title: "Search the fine print",
+      hint: "Four places, oldest first. Guess which ones mention AI or training, then tap to search them.",
+      state: () => ({ open: new Set(), last: -1 }),
+      html: `<ol class="lab-steps">${PAPERS.map(([name], i) => `<li><button type="button" data-step="${i}" data-sfx="key">${name}</button></li>`).join("")}</ol>
+        ${verdict}
+        ${row(act("reset", "Start over"))}`,
+      note: "Our reading of TikTok’s documents for the EEA, UK and Switzerland, checked December 27, 2026. Not legal advice.",
+      on: {
+        step(s, i) {
+          s.last = +i;
+          s.open.add(s.last);
+        },
+        reset(s) {
+          s.open.clear();
+          s.last = -1;
+        },
+      },
+      paint({ el, out, tone }, s) {
+        el.querySelectorAll("[data-step]").forEach((b, i) => (b.dataset.mark = s.open.has(i) ? (PAPERS[i][1] ? "found" : "missing") : ""));
+        const paper = PAPERS[s.last];
+        tone(paper?.[1] ? "warn" : "");
+        out("verdict", paper ? paper[2] : "Nothing searched yet. Which one would you check first?");
+      },
+    },
+
     "013": {
       title: "Freeze the cat",
       hint: "Set the dots moving, then freeze them. Or leave them moving and take a real screenshot.",

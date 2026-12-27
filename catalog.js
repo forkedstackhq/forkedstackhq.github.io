@@ -333,6 +333,33 @@ window.FORKEDSTACK_SUBS = [
 
 // compare.rows cells: "text" or ["text", "good" | "bad"]; tones follow the same colour rules as the tool cards.
 window.FORKEDSTACK_EPISODES = {
+  "014": {
+    label: "TikTok Terms",
+    title: "TikTok just rewrote Europe’s contract.",
+    summary:
+      "From January 14, 2027, the licence you give TikTok for your videos names AI training. The July version didn’t, but the privacy policy already mentioned training machine learning models in 2025. The wording is new, the idea isn’t.",
+    verified: "Dec 27, 2026",
+    links: [
+      { label: "New terms, section 4.9", url: "https://www.tiktok.com/legal/page/eea/terms-of-service/en" },
+      { label: "July 2026 terms", url: "https://www.tiktok.com/legal/page/global/terms-of-service-eea-archive/en" },
+      { label: "2025 privacy policy", url: "https://www.tiktok.com/legal/page/global/privacy-policy-eea-archive/en" },
+      { label: "How to object", url: "https://www.tiktok.com/legal/page/global/right-to-object/en" },
+    ],
+    video: { src: "./media/terms.mp4", poster: "./media/terms.jpg", vtt: "./media/terms.vtt", length: "0:23" },
+    compare: {
+      title: "What the documents say",
+      head: ["What we know"],
+      rows: [
+        ["New in section 4.9", "“including training, testing and improving our AI products, machine learning models and algorithms”"],
+        ["In force", "From January 14, 2027. That’s the date of the contract, not the day any training starts"],
+        ["Your videos", "Still yours. You give TikTok a licence, not ownership"],
+        ["Where", "The EEA, the UK and Switzerland. Terms elsewhere are different"],
+        ["Objecting", "You can object to how your personal data is used. TikTok reviews each request and can refuse, but says it will tell you why"],
+        ["What TikTok says", `Data from users outside the US won’t train generative AI, <a href="https://tech.yahoo.com/social-media/articles/fact-check-tiktok-allow-ai-131900989.html" target="_blank" rel="noopener">according to Snopes</a>. We couldn’t find that limit in the terms`],
+        ["Good to know", "Not legal advice. The video has a synthetic voice, and its 3D scenes were coded by GPT-6"],
+      ],
+    },
+  },
   "013": {
     label: "Hidden Cat",
     title: "You can’t screenshot this cat.",
