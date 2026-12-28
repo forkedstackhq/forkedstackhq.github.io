@@ -71,6 +71,8 @@
       return [row, GRID[row].indexOf(ch)];
     });
 
+  const solved = (word) => btoa(word) === "RklYSVRMQVRFUg==";
+
   /* ---------- Episode 005 ---------- */
   // Message n makes the model read the n - 1 before it again.
   const reread = (turns, split = turns) => {
@@ -488,12 +490,12 @@
         out("gown", bands(0, 0));
         out("suit", bands(1, 85));
         for (const b of el.querySelectorAll("[data-letter]")) b.classList.toggle("is-on", s.word.includes(b.dataset.letter));
-        const solved = btoa(s.word) === "RklYSVRMQVRFUg==";
+        const read = solved(s.word);
         const last = code[code.length - 1];
-        tone(solved ? "good" : "");
+        tone(read ? "good" : "");
         out(
           "verdict",
-          solved
+          read
             ? "<b>You read our dress.</b> Those are the three words from the video."
             : last
               ? `<b>${s.word.slice(-1)}</b> is a ${COLORS[last[0]][0]} dress next to a ${COLORS[last[1]][0]} suit. Read from top to bottom.`
@@ -651,8 +653,25 @@
     },
   };
 
-  function start(el, lab) {
+  // What counts as a result. 001, 004 and 005 answer right away, so they only have a start.
+  const DONE = {
+    "002": (s) => s.dead,
+    "003": (s) => s.ran || s.pick === PLANS[s.plan].wrong,
+    "007": (s) => solved(s.word),
+    "008": (s) => !!s.guess,
+    "010": (s) => !s.on,
+    "011": (s) => !qrState(s.broken, s.corner).reads,
+    "013": (s) => s.seen && !s.on,
+    "014": (s) => s.open.size === PAPERS.length,
+  };
+
+  function start(el, lab, episode) {
     const s = lab.state();
+    const track = (name) => document.dispatchEvent(new CustomEvent("fs:track", { detail: { name, data: { episode }, once: true } }));
+    const played = () => {
+      track("lab_start");
+      if (DONE[episode]?.(s)) track("lab_result");
+    };
     const tools = {
       el,
       out(name, html) {
@@ -677,15 +696,17 @@
       else if (name) lab.on[name](s);
       else for (const own of ["piece", "guess", "letter", "step"]) if (own in b.dataset) lab.on[own](s, b.dataset[own]);
       paint(key || toggle);
+      played();
     });
     el.addEventListener("input", ({ target }) => {
       s[target.dataset.key] = target.type === "range" ? +target.value : target.value;
       paint(target.dataset.key);
+      played();
     });
     paint();
   }
 
-  window.FORKEDSTACK_LABS = Object.fromEntries(Object.entries(labs).map(([id, lab]) => [id, { ...lab, start: (el) => start(el, lab) }]));
+  window.FORKEDSTACK_LABS = Object.fromEntries(Object.entries(labs).map(([id, lab]) => [id, { ...lab, start: (el) => start(el, lab, id) }]));
   // For tools/site_labs.test.cjs in the production repo
-  window.FORKEDSTACK_LAB_MATH = { ROWS, BREAKS, pieces, qrState, encode, GRID, reread, pickModel, apiCost, recover, canEarn, CAT, catFrame };
+  window.FORKEDSTACK_LAB_MATH = { ROWS, BREAKS, pieces, qrState, encode, GRID, reread, pickModel, apiCost, recover, canEarn, CAT, catFrame, DONE };
 })();

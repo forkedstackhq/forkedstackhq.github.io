@@ -95,13 +95,13 @@
       })();
     </script>
     <noscript><style>.stage { display: block !important; } .stage-set, .row-head, .rail, .try, .hero-head, .chassis, .xray, #search-open, #sfx-toggle { display: none !important; }</style></noscript>
-    <script defer src="./metrics.js?v=11"></script>
+    <script defer src="./metrics.js?v=12"></script>
   </head>
   <body>
     <script>
       // The home view is known before the page is drawn; otherwise it first shows without the wall and then jumps.
       if (
-        !/[?&](ep|view|stack|filter|utm_campaign=ep00)/.test(location.search) &&
+        (/[?&]view=home(&|$)/.test(location.search) || !/[?&](ep|view|stack|filter|utm_campaign=ep00)/.test(location.search)) &&
         !/^#(workbench|xray|tools|starter-kit|recovery|freefall-check|\d{3})$/.test(location.hash)
       )
         document.body.dataset.view = "home";
@@ -463,8 +463,8 @@
     </dialog>
 
     <script src="./catalog.js?v=15"></script>
-    <script src="./labs.js?v=3"></script>
-    <script src="./stack.js?v=11"></script>
+    <script src="./labs.js?v=4"></script>
+    <script src="./stack.js?v=12"></script>
     <script>
       (() => {
         const tools = window.FORKEDSTACK_TOOLS;
@@ -751,8 +751,8 @@
           const url = new URL(location.href);
           for (const name of ["ep", "view", "filter"]) url.searchParams.delete(name);
           if (episodes[view]) url.searchParams.set("ep", view);
-          // An old campaign tag opens its episode, so leaving that episode has to be spelled out to survive a reload
-          else if (view === "episodes" || view === "tools" || legacyCampaign[url.searchParams.get("utm_campaign")])
+          // An old campaign tag opens its episode and a shared stack opens the tools, so going home from there has to be spelled out to survive a reload
+          else if (view !== "home" || url.searchParams.has("stack") || legacyCampaign[url.searchParams.get("utm_campaign")])
             url.searchParams.set("view", view);
           if (category !== "all") url.searchParams.set("filter", category);
           url.hash = "";
@@ -769,7 +769,7 @@
             ? ep
             : params.get("view") === "episodes"
               ? "episodes"
-              : params.get("view") === "tools" || params.has("stack") || params.has("filter") || toolHash
+              : params.get("view") === "tools" || toolHash || (params.get("view") !== "home" && (params.has("stack") || params.has("filter")))
                 ? "tools"
                 : "home";
           category = categories[params.get("filter")] ? params.get("filter") : "all";
@@ -1107,7 +1107,7 @@
         render();
         paintRail();
         // A shared stack or a link to a section opens there, not on the stories
-        const start = new URLSearchParams(location.search).has("stack") ? "workbench" : location.hash.slice(1);
+        const start = view === "tools" && new URLSearchParams(location.search).has("stack") ? "workbench" : location.hash.slice(1);
         if ((view === "home" || view === "tools") && ["workbench", "xray", "tools", "pilot-video"].includes(start)) $(start).scrollIntoView();
       })();
     </script>

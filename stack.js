@@ -131,6 +131,7 @@
     if (url.searchParams.has("stack")) {
       // The address no longer matches what is on screen
       url.searchParams.delete("stack");
+      url.searchParams.set("view", "tools"); // the stack was what opened the tools
       history.replaceState(history.state, "", url.href);
     }
     pulse(0.5);

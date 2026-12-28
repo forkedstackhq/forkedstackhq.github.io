@@ -31,7 +31,7 @@
     </style>
     <button type="button" id="fs-settings">Analytics settings</button>
     <section hidden id="fs-consent" aria-label="Analytics cookies">
-      <p><strong>Allow analytics cookies?</strong> They help distinguish sessions and measure reel plays and outbound clicks. Google Analytics counts visits either way. <a href="/privacy.html" target="_blank" rel="noopener">Privacy</a></p>
+      <p><strong>Allow analytics cookies?</strong> They help distinguish sessions and measure reel plays, experiments and outbound clicks. Google Analytics counts visits either way. <a href="/privacy.html" target="_blank" rel="noopener">Privacy</a></p>
       <div class="fs-actions"><button type="button" id="fs-no">Decline</button><button type="button" id="fs-yes">Allow</button></div>
     </section>`;
   (document.querySelector('.site-footer-links') || document.querySelector('.site-footer') || document.body).append(ui);
@@ -59,7 +59,15 @@
   const track = (name, data = {}) => {
     if (active && pref() === 'yes') gtag('event', name, data);
   };
-  document.addEventListener('fs:track', event => track(event.detail.name, event.detail.data));
+  const seen = new Set();
+  document.addEventListener('fs:track', ({detail: {name, data, once}}) => {
+    if (once) {
+      const tag = name + ':' + data.episode;
+      if (!active || seen.has(tag)) return;
+      seen.add(tag);
+    }
+    track(name, data);
+  });
   document.addEventListener('click', event => {
     const link = event.target.closest('a');
     if (!link) return;
@@ -68,7 +76,6 @@
     else if (link.pathname.endsWith('/START-HERE.html')) track('guide_open');
     else if (['github.com','huggingface.co','docs.n8n.io'].includes(link.hostname)) track('tool_click', {tool_path:link.pathname});
   });
-  const seen = new Set();
   for (const ev of ['playing', 'volumechange', 'ended']) {
     document.addEventListener(ev, event => {
       const media = event.target;
