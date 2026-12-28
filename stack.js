@@ -1,6 +1,6 @@
 // Savings calculator: pick subscriptions, fork the stack, share the receipt.
 (() => {
-  const HOME = "https://forkedstackhq.github.io/";
+  const HOME = "https://forkedstack.com/";
   const EXAMPLE = ["icloud", "elevenlabs", "figma", "acrobat", "chatgpt"];
   const subs = new Map(window.FORKEDSTACK_SUBS.map((sub) => [sub.id, sub]));
   const tools = new Map(window.FORKEDSTACK_TOOLS.map((tool) => [tool.id, tool]));
@@ -244,7 +244,7 @@
 
     text("Subscription fees only. Hardware,", 170, end + 286, mono(24), soft);
     text("electricity and your time are extra.", 170, end + 320, mono(24), soft);
-    text("forkedstackhq.github.io", 170, end + 386, mono(34, 700));
+    text("forkedstack.com", 170, end + 386, mono(34, 700));
 
     return new Promise((done) => canvas.toBlob(done, "image/png"));
   }
