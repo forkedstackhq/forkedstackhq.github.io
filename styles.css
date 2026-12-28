@@ -723,12 +723,13 @@ body:not([data-view="tools"]) .xray {
 @media (max-width: 899px) {
   .stage {
     min-height: 0;
-    padding: calc(64px + min(92vw, 440px, 46svh)) 0 40px;
+    /* 100svh - 400px keeps "Watch it" on the first screen of ~700px in-app browsers */
+    padding: calc(64px + min(92vw, 440px, max(30svh, 100svh - 400px))) 0 40px;
   }
 
   .wall {
     bottom: auto;
-    height: calc(64px + min(98vw, 470px, 49svh));
+    height: calc(64px + min(98vw, 470px, max(33svh, 100svh - 378px)));
   }
 
   .stage-cover {
