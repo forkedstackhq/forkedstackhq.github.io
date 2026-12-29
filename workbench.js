@@ -1,10 +1,9 @@
-// Hardware Workbench interactions: synthesized SFX, oscilloscope, X-Ray inspector, command palette and phone reveal.
+// Hardware Workbench interactions: synthesized SFX, X-Ray inspector, command palette and phone reveal.
 (() => {
   "use strict";
 
   const $ = (id) => document.getElementById(id);
   const tools = window.FORKEDSTACK_TOOLS || [];
-  const subs = window.FORKEDSTACK_SUBS || [];
   const episodes = window.FORKEDSTACK_EPISODES || {};
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const finePointer = matchMedia("(hover: hover) and (pointer: fine)");
@@ -67,7 +66,7 @@
   }
 
   function wireSlidingThumbs() {
-    const groups = ["dock-views", "stage-set", "categories", "xray-tools", "studio-seg"].map($).filter(Boolean);
+    const groups = ["dock-views", "stage-set", "xray-tools", "studio-seg"].map($).filter(Boolean);
     const sync = (group, snap = false) => {
       const active = group.querySelector('[aria-pressed="true"], [aria-current], [data-active]');
       if (!active || !active.offsetWidth) {
@@ -102,12 +101,10 @@
     const nav = $("dock-views");
     if (!nav) return;
     const epLink = nav.querySelector('[data-go="episodes"]');
-    const toolsLink = nav.querySelector('[data-go="tools"]');
     const studioLink = nav.querySelector('[data-to="pilot-video"]');
     const update = () => {
       if (document.body.dataset.view !== "home") {
         epLink?.removeAttribute("data-active");
-        toolsLink?.removeAttribute("data-active");
         studioLink?.removeAttribute("data-active");
         return;
       }
@@ -117,7 +114,6 @@
       const inStudio = st && y >= st.getBoundingClientRect().top + window.scrollY;
       const inEps = !inStudio && window.scrollY > 180 && stories && y >= stories.getBoundingClientRect().top + window.scrollY;
       if (epLink) epLink.toggleAttribute("data-active", Boolean(inEps));
-      toolsLink?.removeAttribute("data-active");
       if (studioLink) studioLink.toggleAttribute("data-active", Boolean(inStudio));
     };
     addEventListener("scroll", update, { passive: true });
@@ -307,13 +303,6 @@
 
   const sounds = {
     key: (opts) => keySwitch(0, opts?.pitch || 1, 0.95, opts?.pan || 0),
-    flap: (opts) => {
-      const p = opts?.pitch || 1;
-      const pan = opts?.pan || 0;
-      keySwitch(0, p, 1, pan);
-      ceramicTile(0.052, p * 1.18, 0.34, pan * 0.5 + 0.12);
-      ceramicTile(0.108, p * 1.32, 0.26, pan * 0.5 - 0.08);
-    },
     layer: (opts) => ceramicTile(0, 1.28 + (Number(opts?.layer) || 0) * 0.18, 0.32, opts?.pan || 0),
     wall: (opts) => {
       const p0 = opts?.pan || 0;
@@ -334,13 +323,6 @@
     copy: (opts) => {
       ceramicTile(0, 1.35, 0.55, opts?.pan || 0);
       ceramicTile(0.055, 1.78, 0.48, opts?.pan || 0);
-    },
-    fork: (opts) => {
-      const p0 = opts?.pan || 0;
-      ceramicTile(0, 0.62, 1.25, p0);
-      for (let i = 1; i <= 10; i++) keySwitch(0.08 + i * 0.058, 1.35 + i * 0.03, 0.36, p0);
-      ceramicTile(0.68, 1.32, 0.55, p0 - 0.15);
-      ceramicTile(0.74, 1.76, 0.62, p0 + 0.15);
     },
   };
 
@@ -379,101 +361,7 @@
     });
   }
 
-  /* ---------- 2. Oscilloscope (runs rAF only while decaying after a pulse) ---------- */
-
-  const scope = $("scope");
-  if (scope) {
-    const sc = scope.getContext("2d");
-    let width = 0;
-    let height = 0;
-    let energy = 0;
-    let phase = 0;
-    let raf = 0;
-
-    function resizeScope() {
-      const rect = scope.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      width = Math.max(1, Math.round(rect.width));
-      height = Math.max(1, Math.round(rect.height));
-      scope.width = Math.round(width * dpr);
-      scope.height = Math.round(height * dpr);
-      sc.setTransform(dpr, 0, 0, dpr, 0, 0);
-      drawScope();
-    }
-
-    function drawScope() {
-      if (!width || !height) return;
-      sc.clearRect(0, 0, width, height);
-      const mid = height / 2;
-      sc.fillStyle = "rgba(255, 255, 255, 0.11)";
-      for (let i = 1; i < 12; i++) {
-        const tx = Math.round((width * i) / 12);
-        sc.fillRect(tx, Math.round(mid - (i % 3 === 0 ? 4 : 2)), 1, i % 3 === 0 ? 9 : 5);
-      }
-      const color = getComputedStyle(scope).color;
-      if (energy > 0.02) {
-        sc.save();
-        sc.globalAlpha = 0.28 * energy;
-        sc.strokeStyle = color;
-        sc.lineWidth = 1.25;
-        sc.beginPath();
-        for (let x = 0; x <= width; x += 3) {
-          const u = x / width - 0.5;
-          const env = Math.exp(-(u * u) / 0.055);
-          const y = mid - energy * env * Math.sin(x * 0.085 - phase * 0.8) * height * 0.28;
-          if (x === 0) sc.moveTo(x, y);
-          else sc.lineTo(x, y);
-        }
-        sc.stroke();
-        sc.restore();
-      }
-      sc.save();
-      sc.strokeStyle = color;
-      sc.lineWidth = 1.6;
-      if (energy > 0.02) {
-        sc.shadowColor = color;
-        sc.shadowBlur = 10 * energy;
-      }
-      sc.beginPath();
-      for (let x = 0; x <= width; x += 2) {
-        const u = x / width - 0.5;
-        const env = Math.exp(-(u * u) / 0.04);
-        const y = mid + energy * env * (Math.sin(x * 0.12 + phase) * height * 0.42 + Math.sin(x * 0.031 + phase * 0.6) * height * 0.12);
-        if (x === 0) sc.moveTo(x, y);
-        else sc.lineTo(x, y);
-      }
-      sc.stroke();
-      sc.restore();
-    }
-
-    function stepScope() {
-      raf = 0;
-      phase += 0.35;
-      energy *= 0.9;
-      if (energy <= 0.01) {
-        energy = 0;
-        drawScope();
-        return;
-      }
-      drawScope();
-      raf = requestAnimationFrame(stepScope);
-    }
-
-    if (window.ResizeObserver) new ResizeObserver(resizeScope).observe(scope);
-    else addEventListener("resize", resizeScope);
-    new MutationObserver(drawScope).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-    document.addEventListener("fs:pulse", (event) => {
-      if (reduced.matches) {
-        drawScope();
-        return;
-      }
-      energy = Math.min(1, energy + (Number(event.detail) || 0.5));
-      if (!raf) raf = requestAnimationFrame(stepScope);
-    });
-    resizeScope();
-  }
-
-  /* ---------- 3. X-Ray Inspector ---------- */
+  /* ---------- 2. X-Ray Inspector ---------- */
 
   const xray = $("xray");
   if (xray) {
@@ -637,8 +525,6 @@
       pulseScan();
     });
     document.addEventListener("fs:inspect", (event) => {
-      if (document.body.dataset.view !== "tools" && xray.hidden)
-        document.dispatchEvent(new CustomEvent("fs:go", { detail: "tools" }));
       state.tool = event.detail;
       state.on = true;
       renderXray();
@@ -649,7 +535,7 @@
     renderXray();
   }
 
-  /* ---------- 4. Command Palette (Cmd/Ctrl+K and /) ---------- */
+  /* ---------- 3. Command Palette (Cmd/Ctrl+K and /) ---------- */
 
   const palette = $("palette");
   if (palette) {
@@ -662,7 +548,6 @@
     let active = 0;
 
     function buildItems(query) {
-      const forked = document.body.classList.contains("is-forked");
       const actions = [
         {
           group: "Actions",
@@ -678,35 +563,6 @@
           keys: "sfx sound audio click mute",
           run: () => sfxToggle?.click(),
         },
-        {
-          group: "Actions",
-          label: forked ? "Undo fork" : "Fork selected stack",
-          hint: forked ? "Restore" : "Run",
-          keys: "fork stack undo receipt calculate",
-          run: () => {
-            if (document.body.dataset.view !== "tools") document.dispatchEvent(new CustomEvent("fs:go", { detail: "tools" }));
-            const btn = $(forked ? "unfork" : "fork");
-            if (btn) btn.click();
-            document.querySelector(".chassis")?.scrollIntoView({ block: "start", behavior: reduced.matches ? "auto" : "smooth" });
-          },
-        },
-        {
-          group: "Actions",
-          label: "Show all tools",
-          hint: "Catalog",
-          keys: "all tools reset catalog",
-          run: () => document.dispatchEvent(new CustomEvent("fs:go", { detail: "tools" })),
-        },
-        {
-          group: "Actions",
-          label: "Open X-Ray inspector",
-          hint: "Layers",
-          keys: "xray license weights inspect",
-          run: () => {
-            if (document.body.dataset.view !== "tools") document.dispatchEvent(new CustomEvent("fs:go", { detail: "tools" }));
-            $("xray")?.scrollIntoView({ block: "start", behavior: reduced.matches ? "auto" : "smooth" });
-          },
-        },
       ];
 
       const epItems = Object.entries(episodes).map(([id, ep]) => ({
@@ -717,48 +573,22 @@
         run: () => document.dispatchEvent(new CustomEvent("fs:go", { detail: id })),
       }));
 
-      const toolItems = tools.map((tool) => {
-        const subNames = subs
-          .filter((s) => s.tool === tool.id)
-          .map((s) => s.name)
-          .join(" ");
-        return {
-          group: "Tools",
-          label: tool.name,
-          hint: `Replaces ${tool.replacesApp}`,
-          keys: `${tool.name} ${tool.replacesApp} ${tool.license} ${tool.summary} ${subNames}`,
-          run: () => document.dispatchEvent(new CustomEvent("fs:open-tool", { detail: tool.id })),
-        };
-      });
+      const toolItems = tools.map((tool) => ({
+        group: "Tools",
+        label: tool.name,
+        hint: `Replaces ${tool.replacesApp}`,
+        keys: `${tool.license} ${tool.summary}`,
+        run: () => document.dispatchEvent(new CustomEvent("fs:open-tool", { detail: tool.id })),
+      }));
 
       const tokens = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
       const pool = [...epItems, ...toolItems, ...actions];
-      const matches = tokens.length
+      return tokens.length
         ? pool.filter((item) => {
             const hay = `${item.label} ${item.hint} ${item.keys}`.toLowerCase();
             return tokens.every((tok) => hay.includes(tok));
           })
-        : [...epItems.slice(0, 6), ...actions, ...toolItems.slice(0, 6)];
-
-      if (query.trim()) {
-        const raw = query.trim();
-        matches.push({
-          group: "Search",
-          label: `Search catalog for “${raw}”`,
-          hint: "Filter",
-          keys: raw,
-          run: () => {
-            if (document.body.dataset.view !== "tools") document.dispatchEvent(new CustomEvent("fs:go", { detail: "tools" }));
-            const catInput = $("search-input");
-            if (catInput) {
-              catInput.value = raw;
-              catInput.dispatchEvent(new Event("input"));
-            }
-            $("tools")?.scrollIntoView({ block: "start", behavior: reduced.matches ? "auto" : "smooth" });
-          },
-        });
-      }
-      return matches;
+        : [...epItems.slice(0, 6), ...actions, ...toolItems];
     }
 
     function paintActive() {
@@ -786,7 +616,7 @@
                 `<li role="option" id="pal-${i}" aria-selected="${i === 0}" data-idx="${i}"><span>${escapeHtml(item.label)}</span><small>${escapeHtml(item.hint)}</small></li>`,
             )
             .join("")
-        : `<li class="palette-empty" role="presentation">No matches. Try a paid app like Figma or Adobe.</li>`;
+        : `<li class="palette-empty" role="presentation">No matches. Try Wi-Fi or QR code.</li>`;
       paintActive();
     }
 
@@ -863,7 +693,7 @@
     });
   }
 
-  /* ---------- 5. Studio 9:16 Phone Reveal & Sample Switcher ---------- */
+  /* ---------- 4. Studio 9:16 Phone Reveal & Sample Switcher ---------- */
 
   const phone = $("phone");
   const studioReel = $("studio-reel");
