@@ -43,7 +43,7 @@
     </script>
     <link rel="preload" href="./fonts/space-grotesk-700.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=10" />
-    <link rel="stylesheet" href="./styles.css?v=29" />
+    <link rel="stylesheet" href="./styles.css?v=30" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -400,10 +400,43 @@
               <button class="seg-btn" type="button" aria-pressed="false" data-src="./media/tv.mp4" data-poster="./media/tv.jpg" data-sfx="key">Smart TV</button>
               <button class="seg-btn" type="button" aria-pressed="false" data-src="./drive/loop/v20.mp4" data-poster="./media/drive.jpg" data-sfx="key">853 LOC</button>
             </div>
+            <a class="key" href="./media/studio-wide.mp4" data-sample data-wide aria-haspopup="dialog">
+              <svg class="i" aria-hidden="true"><use href="#play" /></svg>Watch a 16:9 explainer
+            </a>
           </div>
         </div>
+        <section class="style-gallery" aria-labelledby="styles-title">
+          <h3 id="styles-title">One illusion, four visual styles</h3>
+          <p>We kept the script and timing the same. Pick a style to see how the shapes, type and lighting change the feel of the story.</p>
+          <div class="style-samples">
+            <a href="./media/studio-press.mp4" data-sample aria-haspopup="dialog">
+              <img src="./media/studio-press.jpg" width="540" height="960" loading="lazy" alt="" />
+              <span><svg class="i" aria-hidden="true"><use href="#play" /></svg>Editorial Press</span>
+            </a>
+            <a href="./media/studio-arcade.mp4" data-sample aria-haspopup="dialog">
+              <img src="./media/studio-arcade.jpg" width="540" height="960" loading="lazy" alt="" />
+              <span><svg class="i" aria-hidden="true"><use href="#play" /></svg>Arcade</span>
+            </a>
+            <a href="./media/studio-atlas.mp4" data-sample aria-haspopup="dialog">
+              <img src="./media/studio-atlas.jpg" width="540" height="960" loading="lazy" alt="" />
+              <span><svg class="i" aria-hidden="true"><use href="#play" /></svg>Atlas</span>
+            </a>
+            <a href="./media/studio-taffy.mp4" data-sample aria-haspopup="dialog">
+              <img src="./media/studio-taffy.jpg" width="540" height="960" loading="lazy" alt="" />
+              <span><svg class="i" aria-hidden="true"><use href="#play" /></svg>Taffy</span>
+            </a>
+          </div>
+        </section>
       </section>
     </main>
+
+    <dialog id="sample-player" aria-labelledby="sample-title">
+      <form method="dialog">
+        <strong id="sample-title"></strong>
+        <button class="icon-key" aria-label="Close video"><svg class="i" aria-hidden="true"><use href="#x" /></svg></button>
+      </form>
+      <video controls playsinline aria-labelledby="sample-title"><track kind="captions" srclang="en" label="English" /></video>
+    </dialog>
 
     <footer class="site-footer wrap">
       <div class="footer-grid">
@@ -1111,7 +1144,7 @@
         if ((view === "home" || view === "tools") && ["workbench", "xray", "tools", "pilot-video"].includes(start)) $(start).scrollIntoView();
       })();
     </script>
-    <script src="./workbench.js?v=18"></script>
+    <script src="./workbench.js?v=19"></script>
     <script type="module">
       // The 3D wall loads after everything else; without it the page still works.
       const canvas = document.getElementById("wall");

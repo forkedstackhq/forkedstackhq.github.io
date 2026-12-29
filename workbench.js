@@ -868,6 +868,25 @@
   const phone = $("phone");
   const studioReel = $("studio-reel");
   const studioSeg = $("studio-seg");
+  const player = $("sample-player");
+  const sample = player.querySelector("video");
+  for (const link of document.querySelectorAll("[data-sample]")) {
+    link.addEventListener("click", (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      const wide = link.hasAttribute("data-wide");
+      $("sample-title").textContent = wide ? "TikTok’s AI terms · 16:9" : link.textContent.trim();
+      sample.poster = link.href.replace(/\.mp4$/, ".jpg");
+      sample.querySelector("track").src = wide ? "./media/terms.vtt" : "./media/studio-styles.vtt";
+      sample.src = link.href;
+      player.showModal();
+      sample.play().catch(() => {}); // Native controls remain available.
+    });
+  }
+  player.addEventListener("close", () => {
+    sample.removeAttribute("src");
+    sample.load();
+  });
   const nudgePhone = springTilt(phone?.parentElement, (x, y, rest) => {
     if (!phone.classList.contains("is-live")) return;
     if (rest) {
