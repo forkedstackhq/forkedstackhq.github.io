@@ -134,6 +134,34 @@ window.FORKEDSTACK_TOOLS = [
 
 // compare.rows cells: "text" or ["text", "good" | "bad"]; tones follow the same colour rules as the tool cards.
 window.FORKEDSTACK_EPISODES = {
+  "015": {
+    label: "Follow Button",
+    title: "There’s a logo hiding under this button.",
+    summary:
+      "Open a post on Bluesky, take an iPhone screenshot, and the Follow button turns into the Bluesky logo. The button sits in a password field, and iPhones leave those out of screenshots.",
+    verified: "Dec 30, 2026",
+    links: [
+      { label: "Bluesky’s Follow button code", url: "https://github.com/bluesky-social/social-app/blob/main/src/screens/PostThread/components/ThreadItemAnchorFollowButton.tsx" },
+      { label: "The change that added it", url: "https://github.com/bluesky-social/social-app/pull/9637" },
+      { label: "The password field module", url: "https://github.com/mozzius/expo-privacy-sensitive" },
+      { label: "Signal’s recovery key code", url: "https://github.com/signalapp/Signal-iOS/blob/main/Signal/Backups/RecoveryKey/AccountEntropyPoolTextView.swift" },
+      { label: "Telegram’s chat code", url: "https://github.com/TelegramMessenger/Telegram-iOS/blob/master/submodules/TelegramUI/Sources/ChatControllerNode.swift" },
+    ],
+    video: { src: "./media/follow.mp4", poster: "./media/follow.jpg", vtt: "./media/follow.vtt", length: "0:26" },
+    compare: {
+      title: "What the screenshot changes",
+      head: ["What we know"],
+      rows: [
+        ["Where to try it", "The Bluesky app on an iPhone, on a post you’ve opened, from someone you don’t follow yet. It doesn’t happen in the feed"],
+        ["On your phone", "Nothing changes. The button only disappears in the screenshot"],
+        ["How it works", "The app puts the button inside a text field marked <code>isSecureTextEntry</code>, the setting made for passwords. The logo sits underneath"],
+        ["The file name", "The Follow button is wrapped in a component called <code>GrowthHack</code>"],
+        ["Signal", "Uses the same setting to keep recovery keys out of screenshots"],
+        ["Telegram", "Uses it for secret chats, copy-protected chats and login codes. Ordinary chats aren’t affected"],
+        ["Threads", "Shows its logo in the corner of a post’s screenshot. We haven’t seen its code, so we can’t say it works the same way"],
+      ],
+    },
+  },
   "014": {
     label: "TikTok Terms",
     title: "TikTok just rewrote Europe’s contract.",

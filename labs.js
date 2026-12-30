@@ -239,8 +239,40 @@
     ["The short summary under 4.9", false, "<b>Not a word about AI.</b> If you only read the summary of that section, you’d miss it."],
   ];
 
+  // Episode 015: [app, what the phone shows, what the iPhone screenshot shows, why]
+  const SHOTS = [
+    ["Bluesky", "Follow button", "Bluesky logo", "<b>The button is gone.</b> It sits in a password field, so the iPhone leaves it out and the logo underneath shows."],
+    ["Threads", "Plain post", "Post + logo", "<b>A logo appears in the corner.</b> We haven’t seen the code, so we can’t say it’s the same trick."],
+    ["Signal", "Recovery key", "No key", "<b>The key is left out.</b> Same password setting, used to protect you."],
+    ["Telegram", "Secret chat", "No messages", "<b>The chat is left out.</b> Secret chats, copy-protected chats and login codes do this. Ordinary chats don’t."],
+  ];
+
   // Each lab: state() gives a fresh state, paint(tools, state, changed key) runs after every change, `on` handles its own buttons.
   const labs = {
+    "015": {
+      title: "Take the screenshot",
+      hint: "Pick an app, guess what an iPhone screenshot will change, then take it.",
+      state: () => ({ app: "0", shots: new Set() }),
+      html: `${seg("app", "App", SHOTS.map(([name], i) => [String(i), name]))}
+        <dl class="lab-shots"><div><dt>On the phone</dt><dd data-out="phone"></dd></div><div><dt>In the screenshot</dt><dd data-out="shot"></dd></div></dl>
+        ${verdict}
+        ${row(act("shoot", "Take a screenshot", "main"), act("reset", "Start over"))}`,
+      note: "A simulation, not a real screenshot. Bluesky and Threads are what we saw on an iPhone. Signal and Telegram come from their public code. Checked December 30, 2026.",
+      on: {
+        shoot: (s) => s.shots.add(s.app),
+        reset: (s) => s.shots.clear(),
+      },
+      paint({ el, out, tone }, s) {
+        const [, phone, shot, why] = SHOTS[s.app];
+        const taken = s.shots.has(s.app);
+        out("phone", phone);
+        out("shot", taken ? shot : "?");
+        el.querySelector(".lab-shots").toggleAttribute("data-taken", taken);
+        tone(taken ? "warn" : "");
+        out("verdict", taken ? why : "No screenshot yet. What do you think will change?");
+      },
+    },
+
     "014": {
       title: "Search the fine print",
       hint: "Four places, oldest first. Guess which ones mention AI or training, then tap to search them.",
@@ -663,6 +695,7 @@
     "011": (s) => !qrState(s.broken, s.corner).reads,
     "013": (s) => s.seen && !s.on,
     "014": (s) => s.open.size === PAPERS.length,
+    "015": (s) => s.shots.size > 0,
   };
 
   function start(el, lab, episode) {

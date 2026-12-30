@@ -82,12 +82,13 @@
       if (!active || !(media instanceof HTMLMediaElement) || media.muted) return;
       if (ev === 'volumechange' && media.paused) return;
       const kind = ev === 'ended' ? 'complete' : 'play';
-      const ep = media.dataset.episode;
-      const tag = kind + ':' + (ep || 'sample');
+      // Samples have no episode number: their file name keeps them apart in the same GA4 dimension
+      const ep = media.dataset.episode || media.currentSrc.split('/').pop().replace(/\.\w+$/, '');
+      const tag = kind + ':' + ep;
       if (seen.has(tag)) return;
       seen.add(tag);
       const prefix = media.tagName === 'VIDEO' ? 'episode_' : 'sample_';
-      track(prefix + kind, ep ? {episode: ep} : {});
+      track(prefix + kind, {episode: ep});
     }, true);
   }
   function choose(value) {
