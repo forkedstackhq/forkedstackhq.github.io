@@ -346,36 +346,6 @@ window.FORKEDSTACK_EPISODES = {
       ],
     },
   },
-  "004": {
-    label: "Claude 5.6",
-    title: "Claude Opus 5.6 or Sonnet 5.6: which one do you need?",
-    summary:
-      "Sonnet 5.6 is now the default on the free plan; Opus 5.6 needs a paid one. The catch for self-serve API accounts: Anthropic stores Opus 5.6 data for 30 days.",
-    verified: "Dec 22, 2026",
-    poster: "./media/claude.jpg",
-    // Claude is proprietary: official sources only, no repo.
-    toolIds: ["freefall"],
-    toolsLabel: "Claude has no public repo. An open tool for similar jobs",
-    links: [
-      { label: "Anthropic announcement", url: "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6" },
-      { label: "Opus 5.6 specs", url: "https://platform.claude.com/docs/en/models/opus-5-6/overview" },
-      { label: "Sonnet 5.6 specs", url: "https://platform.claude.com/docs/en/models/sonnet-5-6/overview" },
-      { label: "API pricing", url: "https://platform.claude.com/docs/en/about-claude/pricing" },
-    ],
-    compare: {
-      title: "Opus and Sonnet compared",
-      head: ["Opus 5.6", "Sonnet 5.6"],
-      rows: [
-        ["In the Claude app", ["Paid plans", "bad"], ["Free plan", "good"]],
-        ["API, in / out per 1M tokens", "$4 / $20", "$2 / $10"],
-        ["Best at", "Long coding and knowledge work", "Speed with strong results"],
-        ["Response speed", "Moderate", "Fast"],
-        ["Context window", "1M tokens", "1M tokens"],
-        ["FrontierCode 2.0, per Anthropic", "57.6%", "52.1%"],
-        ["License", "Proprietary", "Proprietary"],
-      ],
-    },
-  },
   "003": {
     label: "Freefall",
     title: "OpenAI Skydive vs. Freefall: can you skip the $100 plan?",

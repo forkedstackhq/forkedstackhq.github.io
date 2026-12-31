@@ -3027,11 +3027,6 @@ td:last-child {
   font-weight: 600;
 }
 
-.lab-api {
-  display: grid;
-  gap: 14px;
-}
-
 /* 003: the plan */
 
 .lab-job {
@@ -4691,7 +4686,7 @@ input {
   }
 
   .spot.is-playing .spot-media {
-    width: min(100%, 280px);
+    width: min(100%, calc(80svh * 9 / 16));
     justify-self: center;
   }
 
@@ -4936,4 +4931,93 @@ input {
   top: 0;
   left: 0;
   margin: 0;
+}
+
+/* Follow line and end card */
+.follow {
+  margin: 8px 0 0;
+  color: var(--ink-2);
+  font: 500 13px/1.6 var(--body);
+}
+
+.follow a {
+  display: inline-block;
+  padding: 6px 2px;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.spot-main > .follow {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.spot-end {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 16px;
+  text-align: center;
+  background: rgba(11, 13, 18, 0.9);
+}
+
+.spot-end .follow,
+.spot-end .follow a {
+  margin: 0;
+  color: #f5f6f8;
+}
+
+/* one line in the 280px player on phones */
+.spot-end {
+  padding: 16px 6px;
+}
+
+.spot-end .follow {
+  font-size: 12px;
+}
+
+/* WCAG 2.2: at least 24px wide, also for "TV" and "$0" on a 320px screen */
+.stage-set button {
+  min-width: 24px;
+}
+
+:root[data-theme="light"] .cart b,
+:root[data-theme="light"] .steps b {
+  color: #a83200;
+}
+
+/* a playing video gets a player, not a thumbnail (phones: see .spot.is-playing .spot-media) */
+.spot-media video {
+  scroll-margin-bottom: 96px;
+}
+
+/* leave the video controls above the cookie bar until the visitor has chosen */
+@media (max-width: 760px) {
+  body:has(#fs-consent:not([hidden])) .spot.is-playing .spot-media {
+    width: min(100%, calc((100svh - 190px) * 9 / 16));
+  }
+
+  .spot-media video {
+    scroll-margin-bottom: 0;
+  }
+
+  body:has(#fs-consent:not([hidden])) .spot-media video {
+    scroll-margin-bottom: 150px;
+  }
+}
+
+@media (min-width: 761px) {
+  .spot.is-playing {
+    grid-template-columns: min(320px, calc((100svh - 120px) * 9 / 16)) minmax(0, 1fr) minmax(0, 1.2fr);
+  }
+}
+
+@media (min-width: 761px) and (max-width: 1080px) {
+  .spot.is-playing {
+    grid-template-columns: min(320px, calc((100svh - 120px) * 9 / 16)) minmax(0, 1fr);
+  }
 }

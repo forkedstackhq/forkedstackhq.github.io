@@ -43,7 +43,7 @@
     </script>
     <link rel="preload" href="./fonts/space-grotesk-700.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=10" />
-    <link rel="stylesheet" href="./styles.css?v=32" />
+    <link rel="stylesheet" href="./styles.css?v=33" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -179,6 +179,7 @@
               <a class="key key--primary" id="stage-watch" href="?ep=015" data-go="015" data-current="015" data-sfx="key">Watch it<svg class="i" aria-hidden="true"><use href="#right" /></svg></a>
               <a class="key" href="?view=episodes" data-go="episodes" data-sfx="key">All episodes</a>
             </div>
+            <p class="follow">Follow on <a href="https://www.instagram.com/forkedstackhq/" target="_blank" rel="noopener">Instagram</a> · <a href="https://www.youtube.com/@forkedstack" target="_blank" rel="noopener">YouTube</a> · <a href="https://www.tiktok.com/@forkedstack" target="_blank" rel="noopener">TikTok</a></p>
           </div>
         </div>
       </section>
@@ -407,8 +408,8 @@
       <p class="palette-foot" aria-hidden="true"><kbd>&uarr;</kbd><kbd>&darr;</kbd> move <kbd>&crarr;</kbd> open</p>
     </dialog>
 
-    <script src="./catalog.js?v=17"></script>
-    <script src="./labs.js?v=5"></script>
+    <script src="./catalog.js?v=18"></script>
+    <script src="./labs.js?v=6"></script>
     <script>
       (() => {
         const tools = window.FORKEDSTACK_TOOLS;
@@ -426,6 +427,7 @@
         const markCurrent = (link, on) => (on ? link.setAttribute("aria-current", "true") : link.removeAttribute("aria-current"));
         const outLink = (label, url, style = "") =>
           `<a class="key ${style}" href="${url}" target="_blank" rel="noopener">${label}${icon("out")}</a>`;
+        const follow = `<p class="follow">Follow on <a href="https://www.instagram.com/forkedstackhq/" target="_blank" rel="noopener">Instagram</a> · <a href="https://www.youtube.com/@forkedstack" target="_blank" rel="noopener">YouTube</a> · <a href="https://www.tiktok.com/@forkedstack" target="_blank" rel="noopener">TikTok</a></p>`;
         let view = "home"; // "home", "episodes" or an episode number
 
         /* ---------- Rendering ---------- */
@@ -533,7 +535,8 @@
                 <h2>${ep.title}</h2>
               </div>
               <p>${ep.summary}</p>
-              <div class="links">${ep.links.map((link, i) => outLink(link.label, link.url, i ? "" : "key--primary")).join("")}</div>
+              <div class="links">${ep.links.map((link, i) => outLink(link.label, link.url, "key--quiet")).join("")}</div>
+              ${video ? follow : ""}
             </div>
             ${
               lab
@@ -815,14 +818,16 @@
         }
 
         document.addEventListener("click", (event) => {
-          const target = event.target.closest("[data-go], .copy, .spot-play");
+          const target = event.target.closest("[data-go], .copy, .spot-play, .spot-again");
           if (!target) return;
           if (target.matches(".copy")) return copy(target);
+          if (target.matches(".spot-again")) return void target.closest(".spot-media").querySelector("video").play();
           if (target.matches(".spot-play")) {
             const video = target.previousElementSibling;
             target.remove();
             video.controls = true;
             $("spotlight").classList.add("is-playing");
+            video.scrollIntoView({ block: "nearest" });
             video.play().catch(() => {}); // native controls are showing, so the visitor can press play
             video.focus();
             return;
@@ -863,6 +868,30 @@
           const boxes = [...list.querySelectorAll("input")];
           list.querySelector(".count").textContent = `${boxes.filter((box) => box.checked).length}/${boxes.length}`;
         });
+
+        // When an episode ends, offer the next one (older first, the newest has no newer) and the channels
+        document.addEventListener(
+          "ended",
+          (event) => {
+            const media = event.target.closest?.(".spot-media");
+            if (!media) return;
+            // the card is HTML, so it cannot show over a fullscreen video (second line is iPhone)
+            if (document.fullscreenElement === event.target) document.exitFullscreen();
+            else if (event.target.webkitDisplayingFullscreen) event.target.webkitExitFullscreen();
+            const at = listed.findIndex(([id]) => id === view);
+            const [id, ep] = listed[at + 1] || listed[at - 1];
+            media.insertAdjacentHTML(
+              "beforeend",
+              `<div class="spot-end">
+                <a class="key key--primary" href="${ep.url || `?ep=${id}`}" ${ep.url ? "" : `data-go="${id}"`} data-sfx="key">Next: ${ep.label}${icon("right")}</a>
+                ${follow}
+                <button class="key spot-again" type="button">Watch again</button>
+              </div>`,
+            );
+          },
+          true,
+        );
+        document.addEventListener("play", (event) => event.target.closest?.(".spot-media")?.querySelector(".spot-end")?.remove(), true);
 
         // One thing plays at a time (silent Studio preview excluded)
         document.addEventListener(

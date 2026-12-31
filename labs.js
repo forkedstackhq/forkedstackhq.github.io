@@ -81,15 +81,6 @@
     return sum;
   };
 
-  /* ---------- Episode 004 ---------- */
-  function pickModel({ where, job, keep }) {
-    if (where === "free") return ["Sonnet 5.6", "It’s the default on the free plan. Opus 5.6 needs a paid one."];
-    if (where === "api" && keep === "no")
-      return ["Sonnet 5.6", "On self-serve API accounts Anthropic stores Opus 5.6 data for 30 days, so Opus is out."];
-    if (job === "hard") return ["Opus 5.6", "Long coding and knowledge work is what it’s best at. It answers slower than Sonnet."];
-    return ["Sonnet 5.6", "It’s the faster one, with strong results. Go up to Opus when a job gets long and hard."];
-  }
-  const apiCost = (input, output) => [4 * input + 20 * output, 2 * input + 10 * output];
 
   /* ---------- Episode 002 ---------- */
   function recover({ copy, key, test }) {
@@ -561,31 +552,6 @@
       },
     },
 
-    "004": {
-      title: "Which one do you need?",
-      hint: "Answer two or three questions.",
-      state: () => ({ where: "free", job: "quick", keep: "yes", input: 20, output: 5 }),
-      html: `<div class="lab-ask"><p>Where do you use Claude?</p>${seg("where", "Where do you use Claude?", [["free", "App, free"], ["paid", "App, paid"], ["api", "API"]])}</div>
-        <div class="lab-ask"><p>What for?</p>${seg("job", "What for?", [["quick", "Everyday tasks"], ["hard", "Long coding or research"]])}</div>
-        <div class="lab-api">
-          <div class="lab-ask"><p>Can Anthropic keep your data for 30 days?</p>${seg("keep", "Can Anthropic keep your data for 30 days?", [["yes", "Yes"], ["no", "No"]])}</div>
-          ${range("input", "Tokens in, millions a month", 1, 200)}
-          ${range("output", "Tokens out, millions a month", 1, 100)}
-        </div>
-        ${verdict}`,
-      note: "API costs use Anthropic’s list prices, without caching or batch discounts.",
-      paint({ el, out, tone }, s) {
-        const api = s.where === "api";
-        el.querySelector(".lab-api").hidden = !api;
-        out("input", `${s.input}M`);
-        out("output", `${s.output}M`);
-        const [model, why] = pickModel(s);
-        const [opus, sonnet] = apiCost(s.input, s.output);
-        tone("good");
-        out("verdict", `<b>${model}.</b> ${why}${api ? ` Your month: Sonnet $${num(sonnet)}, Opus $${num(opus)}.` : ""}`);
-      },
-    },
-
     "003": {
       title: "Would you catch it?",
       hint: "An AI planned these clicks. One of them is wrong.",
@@ -685,7 +651,7 @@
     },
   };
 
-  // What counts as a result. 001, 004 and 005 answer right away, so they only have a start.
+  // What counts as a result. 001 and 005 answer right away, so they only have a start.
   const DONE = {
     "002": (s) => s.dead,
     "003": (s) => s.ran || s.pick === PLANS[s.plan].wrong,
@@ -741,5 +707,5 @@
 
   window.FORKEDSTACK_LABS = Object.fromEntries(Object.entries(labs).map(([id, lab]) => [id, { ...lab, start: (el) => start(el, lab, id) }]));
   // For tools/site_labs.test.cjs in the production repo
-  window.FORKEDSTACK_LAB_MATH = { ROWS, BREAKS, pieces, qrState, encode, GRID, reread, pickModel, apiCost, recover, canEarn, CAT, catFrame, DONE };
+  window.FORKEDSTACK_LAB_MATH = { ROWS, BREAKS, pieces, qrState, encode, GRID, reread, recover, canEarn, CAT, catFrame, DONE };
 })();
