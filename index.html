@@ -43,7 +43,7 @@
     </script>
     <link rel="preload" href="./fonts/space-grotesk-700.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=10" />
-    <link rel="stylesheet" href="./styles.css?v=34" />
+    <link rel="stylesheet" href="./styles.css?v=35" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -94,7 +94,7 @@
         history.replaceState(history.state, "", url.href);
       })();
     </script>
-    <noscript><style>.stage { display: block !important; } .stage-set, .row-head, .rail, .try, .chassis, .xray, #search-open, #sfx-toggle { display: none !important; }</style></noscript>
+    <noscript><style>.stage { display: block !important; } .stage-bar, .row-head, .rail, .try, .chassis, .xray, #search-open, #sfx-toggle { display: none !important; }</style></noscript>
     <script defer src="./metrics.js?v=13"></script>
   </head>
   <body>
@@ -164,16 +164,19 @@
           <div class="stage-copy">
             <h1 id="stage-title">The <span class="pick">hidden side<i></i><i></i><i></i><i></i></span> of everyday tech.</h1>
             <p class="lede">In 3D, with sources.</p>
-            <div class="stage-set" id="stage-set" role="group" aria-label="Picture on the wall" inert>
+            <div class="stage-bar" id="stage-bar" inert>
+            <div class="stage-set" id="stage-set" role="group" aria-label="Picture on the wall">
               <button type="button" data-show="017" data-sfx="wall" aria-pressed="true">SMS</button>
               <button type="button" data-show="015" data-sfx="wall" aria-pressed="false">Follow</button>
               <button type="button" data-show="014" data-sfx="wall" aria-pressed="false">Stamp</button>
               <button type="button" data-show="013" data-sfx="wall" aria-pressed="false">Cat</button>
-              <button type="button" data-show="011" data-sfx="wall" aria-pressed="false">QR</button>
+              <button type="button" data-show="011" data-sfx="wall" aria-pressed="false">QR code</button>
               <button type="button" data-show="009" data-sfx="wall" aria-pressed="false">Drive</button>
               <button type="button" data-show="010" data-sfx="wall" aria-pressed="false">TV</button>
               <button type="button" data-show="008" data-sfx="wall" aria-pressed="false">Wi-Fi</button>
               <button type="button" data-show="003" data-sfx="wall" aria-pressed="false">$0</button>
+            </div>
+              <button class="icon-key" id="stage-next" type="button" data-sfx="wall" aria-label="Next picture"><svg class="i" aria-hidden="true"><use href="#right" /></svg></button>
             </div>
             <p class="stage-title" id="stage-ep" aria-live="polite">Your phone can answer a text you never see.</p>
             <div class="links">
@@ -1017,12 +1020,27 @@
       // The 3D wall loads after everything else; without it the page still works.
       const canvas = document.getElementById("wall");
       const stage = document.getElementById("stage");
+      const bar = document.getElementById("stage-bar");
       const set = document.getElementById("stage-set");
+      // The strip fades only on the side where more pictures are hidden
+      const fade = () => {
+        set.classList.toggle("more-left", set.scrollLeft > 2);
+        set.classList.toggle("more-right", set.scrollLeft < set.scrollWidth - set.clientWidth - 2);
+      };
+      set.addEventListener("scroll", fade, { passive: true });
+      new ResizeObserver(fade).observe(set);
       const watch = document.getElementById("stage-watch");
       const stageEp = document.getElementById("stage-ep");
       const show = (wall, ep, event) => {
         wall.show(ep, event);
-        for (const b of set.children) b.setAttribute("aria-pressed", String(b.dataset.show === ep));
+        for (const b of set.children) {
+          b.setAttribute("aria-pressed", String(b.dataset.show === ep));
+          if (b.dataset.show === ep)
+            set.scrollTo({
+              left: b.offsetLeft - (set.clientWidth - b.offsetWidth) / 2,
+              behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+            });
+        }
         const isDrive = ep === "009";
         const nextTitle = isDrive ? "One night drive, 20 versions of the code." : FORKEDSTACK_EPISODES[ep].title;
         if (stageEp.textContent !== nextTitle) {
@@ -1061,26 +1079,30 @@
         await shown();
         const wall = await mount(canvas, { still: matchMedia("(prefers-reduced-motion: reduce)").matches, start: "017" });
         canvas.parentElement.classList.add("on");
-        set.inert = false;
+        bar.inert = false;
         set.addEventListener("click", (e) => {
           const button = e.target.closest("[data-show]");
           if (button) show(wall, button.dataset.show, e.clientX ? e : undefined);
         });
+        const next = (event) => {
+          const names = [...set.children].map((b) => b.dataset.show);
+          const cur = watch.dataset.current || watch.dataset.go || "017";
+          show(wall, names[(names.indexOf(cur) + 1) % names.length], event);
+        };
+        document.getElementById("stage-next").addEventListener("click", (e) => next(e.clientX ? e : undefined));
         // A click on the tiles flips to the next picture from that spot with stereo ceramic foley.
         stage.addEventListener("click", (e) => {
           if (e.target.closest("a, button, h1, p") || getSelection().toString()) return;
           const pan = innerWidth ? (e.clientX / innerWidth) * 1.4 - 0.7 : 0;
           window.FORKEDSTACK_SFX?.("wall", { pan });
-          const names = [...set.children].map((b) => b.dataset.show);
-          const cur = watch.dataset.current || watch.dataset.go || "017";
-          show(wall, names[(names.indexOf(cur) + 1) % names.length], e);
+          next(e);
         });
       };
       // No WebGL: the cover of the newest episode stands in for the wall.
       const boot = () =>
         start().catch((error) => {
           console.info("Tile wall is off:", error.message);
-          set.remove();
+          bar.remove();
           canvas.outerHTML = '<img class="stage-cover" src="./media/silent.jpg" alt="" width="480" height="854" />';
         });
       if (document.readyState === "complete") boot();

@@ -561,6 +561,7 @@ body:not([data-view="tools"]) .xray {
   position: relative;
   isolation: isolate;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
   min-height: min(760px, 88svh);
   margin-top: -64px;
@@ -634,7 +635,7 @@ body:not([data-view="tools"]) .xray {
   .stage-copy > .lede {
     animation: hero-rise 520ms var(--ease) both;
   }
-  .stage-copy > .stage-set,
+  .stage-copy > .stage-bar,
   .stage-copy > .stage-title {
     animation: hero-rise 480ms var(--ease) 65ms both;
   }
@@ -650,13 +651,46 @@ body:not([data-view="tools"]) .xray {
   }
 }
 
+/* The strip keeps its width however many pictures it holds; the rest is a swipe or the arrow away */
 .stage-set {
   position: relative;
   display: flex;
-  width: fit-content;
+  flex: 1;
+  min-width: 0;
+  padding: 4px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  --left: 0px;
+  --right: 0px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--left), #000 calc(100% - var(--right)), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 var(--left), #000 calc(100% - var(--right)), transparent);
+}
+
+.stage-set::-webkit-scrollbar {
+  display: none;
+}
+
+.stage-set.more-left {
+  --left: 36px;
+}
+
+.stage-set.more-right {
+  --right: 36px;
+}
+
+#stage-next {
+  flex: none;
+  width: 44px;
+  margin: 4px;
+  border-color: var(--line-2);
+}
+
+.stage-bar {
+  display: flex;
+  width: 384px;
   max-width: 100%;
   margin-bottom: 14px;
-  padding: 4px;
   border: 1px solid var(--line-2);
   border-radius: 13px;
   background: var(--glass-strong);
@@ -668,11 +702,12 @@ body:not([data-view="tools"]) .xray {
 }
 
 /* Keeps its place while the wall loads, so nothing below moves */
-.stage-set[inert] {
+.stage-bar[inert] {
   visibility: hidden;
 }
 
 .stage-set button {
+  flex: none;
   min-height: 40px;
   padding: 0 14px;
   border: 0;
@@ -700,14 +735,6 @@ body:not([data-view="tools"]) .xray {
   margin-bottom: 14px;
   font: 600 19px/1.4 var(--body);
   text-wrap: pretty;
-}
-
-@media (max-width: 510px) {
-  .stage-set button {
-    padding: 0 clamp(2.9px, 6vw - 16.5px, 12px);
-    font-size: 12px;
-    white-space: nowrap;
-  }
 }
 
 @media (hover: hover) {
@@ -752,18 +779,9 @@ body:not([data-view="tools"]) .xray {
     margin: 6px 0 12px;
   }
 
-  .stage-set,
+  .stage-bar,
   .stage-title {
     margin-bottom: 8px;
-  }
-
-  .stage-set {
-    width: 100%;
-    max-width: 490px;
-  }
-
-  .stage-set button {
-    flex-grow: 1;
   }
 
   .stage-title {
@@ -4978,11 +4996,6 @@ input {
 
 .spot-end .follow {
   font-size: 12px;
-}
-
-/* WCAG 2.2: at least 24px wide, also for "TV" and "$0" on a 320px screen */
-.stage-set button {
-  min-width: 24px;
 }
 
 :root[data-theme="light"] .cart b,
