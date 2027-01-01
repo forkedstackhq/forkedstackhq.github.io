@@ -5021,3 +5021,10 @@ input {
     grid-template-columns: min(320px, calc((100svh - 120px) * 9 / 16)) minmax(0, 1fr);
   }
 }
+
+/* an episode without a lab: the facts take the lab's column */
+@media (min-width: 1081px) {
+  .spot-main + .spot-side {
+    grid-column: 3;
+  }
+}

@@ -43,7 +43,7 @@
     </script>
     <link rel="preload" href="./fonts/space-grotesk-700.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=10" />
-    <link rel="stylesheet" href="./styles.css?v=33" />
+    <link rel="stylesheet" href="./styles.css?v=34" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -159,24 +159,25 @@
 
     <main id="main">
       <section class="stage hero-stage" id="stage" aria-labelledby="stage-title">
-        <div class="wall" aria-hidden="true"><canvas id="wall"></canvas><noscript><img class="stage-cover" src="./media/follow.jpg" alt="" width="480" height="854" /></noscript></div>
+        <div class="wall" aria-hidden="true"><canvas id="wall"></canvas><noscript><img class="stage-cover" src="./media/silent.jpg" alt="" width="480" height="854" /></noscript></div>
         <div class="wrap">
           <div class="stage-copy">
             <h1 id="stage-title">The <span class="pick">hidden side<i></i><i></i><i></i><i></i></span> of everyday tech.</h1>
             <p class="lede">In 3D, with sources.</p>
             <div class="stage-set" id="stage-set" role="group" aria-label="Picture on the wall" inert>
-              <button type="button" data-show="015" data-sfx="wall" aria-pressed="true">Follow</button>
+              <button type="button" data-show="017" data-sfx="wall" aria-pressed="true">SMS</button>
+              <button type="button" data-show="015" data-sfx="wall" aria-pressed="false">Follow</button>
               <button type="button" data-show="014" data-sfx="wall" aria-pressed="false">Stamp</button>
               <button type="button" data-show="013" data-sfx="wall" aria-pressed="false">Cat</button>
-              <button type="button" data-show="011" data-sfx="wall" aria-pressed="false">QR code</button>
+              <button type="button" data-show="011" data-sfx="wall" aria-pressed="false">QR</button>
               <button type="button" data-show="009" data-sfx="wall" aria-pressed="false">Drive</button>
               <button type="button" data-show="010" data-sfx="wall" aria-pressed="false">TV</button>
               <button type="button" data-show="008" data-sfx="wall" aria-pressed="false">Wi-Fi</button>
               <button type="button" data-show="003" data-sfx="wall" aria-pressed="false">$0</button>
             </div>
-            <p class="stage-title" id="stage-ep" aria-live="polite">There’s a logo hiding under this button.</p>
+            <p class="stage-title" id="stage-ep" aria-live="polite">Your phone can answer a text you never see.</p>
             <div class="links">
-              <a class="key key--primary" id="stage-watch" href="?ep=015" data-go="015" data-current="015" data-sfx="key">Watch it<svg class="i" aria-hidden="true"><use href="#right" /></svg></a>
+              <a class="key key--primary" id="stage-watch" href="?ep=017" data-go="017" data-current="017" data-sfx="key">Watch it<svg class="i" aria-hidden="true"><use href="#right" /></svg></a>
               <a class="key" href="?view=episodes" data-go="episodes" data-sfx="key">All episodes</a>
             </div>
             <p class="follow">Follow on <a href="https://www.instagram.com/forkedstackhq/" target="_blank" rel="noopener">Instagram</a> · <a href="https://www.youtube.com/@forkedstack" target="_blank" rel="noopener">YouTube</a> · <a href="https://www.tiktok.com/@forkedstack" target="_blank" rel="noopener">TikTok</a></p>
@@ -408,7 +409,7 @@
       <p class="palette-foot" aria-hidden="true"><kbd>&uarr;</kbd><kbd>&darr;</kbd> move <kbd>&crarr;</kbd> open</p>
     </dialog>
 
-    <script src="./catalog.js?v=18"></script>
+    <script src="./catalog.js?v=19"></script>
     <script src="./labs.js?v=6"></script>
     <script>
       (() => {
@@ -1056,9 +1057,9 @@
         });
       const start = async () => {
         await shown();
-        const { mount } = await import("./wall.js?v=8");
+        const { mount } = await import("./wall.js?v=9");
         await shown();
-        const wall = await mount(canvas, { still: matchMedia("(prefers-reduced-motion: reduce)").matches, start: "015" });
+        const wall = await mount(canvas, { still: matchMedia("(prefers-reduced-motion: reduce)").matches, start: "017" });
         canvas.parentElement.classList.add("on");
         set.inert = false;
         set.addEventListener("click", (e) => {
@@ -1071,7 +1072,7 @@
           const pan = innerWidth ? (e.clientX / innerWidth) * 1.4 - 0.7 : 0;
           window.FORKEDSTACK_SFX?.("wall", { pan });
           const names = [...set.children].map((b) => b.dataset.show);
-          const cur = watch.dataset.current || watch.dataset.go || "015";
+          const cur = watch.dataset.current || watch.dataset.go || "017";
           show(wall, names[(names.indexOf(cur) + 1) % names.length], e);
         });
       };
@@ -1080,7 +1081,7 @@
         start().catch((error) => {
           console.info("Tile wall is off:", error.message);
           set.remove();
-          canvas.outerHTML = '<img class="stage-cover" src="./media/follow.jpg" alt="" width="480" height="854" />';
+          canvas.outerHTML = '<img class="stage-cover" src="./media/silent.jpg" alt="" width="480" height="854" />';
         });
       if (document.readyState === "complete") boot();
       else addEventListener("load", boot, { once: true });

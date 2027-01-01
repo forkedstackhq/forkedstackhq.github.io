@@ -134,6 +134,35 @@ window.FORKEDSTACK_TOOLS = [
 
 // compare.rows cells: "text" or ["text", "good" | "bad"]; tones follow the same colour rules as the tool cards.
 window.FORKEDSTACK_EPISODES = {
+  "017": {
+    label: "Hidden Text",
+    title: "Your phone can answer a text you never see.",
+    summary:
+      "The SMS standard has a kind of text your phone must confirm, must not show you, and must throw away. No sound, no message, no trace in your inbox. Android’s code does exactly that.",
+    verified: "Dec 31, 2026",
+    links: [
+      { label: "SMS standard, section 9.2.3.9 (PDF)", url: "https://www.3gpp.org/ftp/specs/PDF/2026-09/Rel-20/23_series/23040-k00.pdf" },
+      { label: "Android’s code", url: "https://android.googlesource.com/platform/frameworks/opt/telephony/+/refs/heads/main/src/java/com/android/internal/telephony/gsm/GsmInboundSmsHandler.java" },
+      { label: "The 2002 proposal (PDF)", url: "https://www.3gpp.org/FTP/tsg_t/TSG_T/TSGT_16/Docs/PDFs/TP-020164.pdf" },
+      { label: "German court ruling, in German", url: "https://gesetze.co/urteile/3_StR_400-17" },
+      { label: "Bundestag answer, in German (PDF)", url: "https://dserver.bundestag.de/btd/21/095/2109536.pdf" },
+    ],
+    video: { src: "./media/silent.mp4", poster: "./media/silent.jpg", vtt: "./media/silent.vtt", length: "0:27" },
+    compare: {
+      title: "What the sources say",
+      head: ["What we know"],
+      rows: [
+        ["The standard", "Calls it a type 0 message. The phone “must acknowledge receipt of the short message but shall discard its contents”"],
+        ["Android", "A comment in the code says “Don’t display or store it. Send Ack”"],
+        ["What it was for", "A 2002 proposal to the standards body says many network operators used it, for example to check if a phone was on"],
+        ["Voicemail", "A note in Android’s code says some carriers use it for visual voicemail"],
+        ["German police", "They send texts the owner doesn’t notice, too. We found no official document that says they’re the same kind"],
+        ["How many", "In the first half of 2026, one agency, the BKA, recorded 75,859 silent texts"],
+        ["Not tested", "iPhones. We only checked Android’s code"],
+        ["Our part", "The scenes in the video are illustrations"],
+      ],
+    },
+  },
   "015": {
     label: "Follow Button",
     title: "There’s a logo hiding under this button.",
