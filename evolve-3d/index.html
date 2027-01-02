@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="canonical" href="https://forkedstack.com/evolve-3d/" />
+    <title>Evolve 3D, a free Claude skill · ForkedStack</title>
+    <meta name="description" content="A free Claude skill that turns one 3D object from a wireframe into a cinematic 20-second vertical video, built in code with three.js and Remotion." />
+    <meta name="theme-color" content="#0b0d12" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ForkedStack" />
+    <meta property="og:title" content="Evolve 3D, a free Claude skill" />
+    <meta property="og:description" content="Name an object, and Claude builds a 20-second vertical video where it grows from a wireframe into a cinematic render." />
+    <meta property="og:url" content="https://forkedstack.com/evolve-3d/" />
+    <meta property="og:image" content="https://forkedstack.com/evolve-3d/poster.jpg" />
+    <meta property="og:image:alt" content="A metal jet engine fires its afterburner." />
+    <script>
+      try {
+        if (localStorage.getItem("forkedstack-theme") === "light") {
+          document.documentElement.dataset.theme = "light";
+          document.querySelector('meta[name="theme-color"]').content = "#f4f3ef";
+        }
+      } catch {}
+    </script>
+    <link rel="preload" href="../fonts/space-grotesk-700.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg?v=10" />
+    <link rel="stylesheet" href="../styles.css?v=35" />
+    <script defer src="../metrics.js?v=13"></script>
+    <style>
+      .top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 340px); gap: 32px 64px; align-items: center; padding: 28px 0 56px; }
+      .top h1 { font-size: clamp(46px, 7.4vw, 96px); line-height: 0.98; letter-spacing: -0.042em; }
+      .top .lede { margin: 22px 0 26px; font-size: clamp(18px, 1.45vw, 20.5px); font-weight: 500; }
+      .top .say { max-width: 52ch; margin-top: 18px; color: var(--ink-2); text-wrap: pretty; }
+      .top strong { color: var(--ink); }
+      .screen { position: relative; isolation: isolate; width: 100%; max-width: 340px; margin: auto; }
+      .screen::before { content: ""; position: absolute; inset: -12% -22%; z-index: -1; background: radial-gradient(closest-side, var(--accent), transparent); opacity: 0.2; pointer-events: none; }
+      .screen video { display: block; width: 100%; aspect-ratio: 9 / 16; border: 1px solid var(--line-2); border-radius: 24px; background: #000; box-shadow: 0 24px 48px -24px rgba(0, 0, 0, 0.72); }
+      .parts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+      .parts .module { padding: 28px; }
+      .parts h2 { font-size: clamp(22px, 2.4vw, 30px); line-height: 1.12; letter-spacing: -0.03em; }
+      .parts :is(p, ul) { margin-top: 12px; color: var(--ink-2); text-wrap: pretty; }
+      .parts ul { padding-left: 18px; list-style: disc; }
+      .parts li + li { margin-top: 8px; }
+      .parts li::marker { color: var(--accent); }
+      .parts h3 { margin-top: 18px; font-size: 15px; }
+      .parts a { color: var(--ink); text-underline-offset: 3px; }
+      .parts code { color: var(--ink); font: 500 0.88em/1.6 var(--mono); }
+      .parts pre { margin: 8px 0 0; padding: 14px 16px; border-radius: var(--r-key); background: var(--well); box-shadow: var(--shadow-well); color: var(--ink); font: 500 13px/1.6 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+      @media (max-width: 860px) {
+        .top { grid-template-columns: minmax(0, 1fr); padding: 24px 0 40px; }
+        .parts { grid-template-columns: minmax(0, 1fr); }
+        .parts .module { padding: 20px; }
+        .parts pre { font-size: 12px; }
+      }
+      @media print {
+        :root, :root[data-theme] { color-scheme: light; --bg: #fff; --module: #fff; --well: #fff; --line: #999; --line-2: #999; --ink: #000; --ink-2: #000; }
+        body, :root[data-theme] body { background: #fff; }
+        body::before, .dock, .screen, .skip-link, .site-footer, #fs-consent { display: none !important; }
+        .top, .parts { display: block; }
+        .module { margin-bottom: 16px; break-inside: avoid; box-shadow: none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" /></symbol>
+      <symbol id="moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /></symbol>
+      <symbol id="download" viewBox="0 0 24 24"><path d="M12 15V3" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /></symbol>
+    </svg>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="dock">
+      <nav class="dock-pill" aria-label="Main">
+        <a class="brand" href="../"><i class="status-dot" aria-hidden="true"></i><span>ForkedStack</span></a>
+        <div class="views">
+          <a href="../?view=episodes">Episodes</a>
+          <a href="../#pilot-video">Studio</a>
+        </div>
+        <span class="dock-sep" aria-hidden="true"></span>
+        <div class="dock-tools">
+          <button class="icon-key" type="button" id="theme-toggle" aria-label="Switch theme">
+            <svg class="i to-dark" aria-hidden="true"><use href="#moon" /></svg>
+            <svg class="i to-light" aria-hidden="true"><use href="#sun" /></svg>
+            <span class="label to-dark">Dark</span><span class="label to-light">Light</span>
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <main class="wrap" id="main">
+      <div class="top">
+        <div>
+          <h1>Evolve <span class="pick">3D<i></i><i></i><i></i><i></i></span></h1>
+          <p class="lede">A free skill for Claude. Name an object, and Claude builds a 20-second vertical video where it grows from a wireframe into a cinematic render.</p>
+          <a class="key key--primary key--lg" href="evolve-3d.zip" download>Download the skill<svg class="i" aria-hidden="true"><use href="#download" /></svg></a>
+          <p class="say">On your phone? Open <strong>forkedstack.com/evolve-3d</strong> on your computer, because the skill runs there.</p>
+          <p class="say">It's the real scene behind the jet engine video, without my name and the sound. Render it as it is, or let Claude swap in your object, your title and your name.</p>
+        </div>
+        <div class="screen">
+          <video src="preview.mp4" poster="poster.jpg" controls muted loop playsinline preload="none" aria-label="An orange wireframe of a jet engine turns into metal, spins up and fires its afterburner"></video>
+        </div>
+      </div>
+
+      <div class="parts">
+        <section class="module">
+          <h2>What you need</h2>
+          <ul>
+            <li><a href="https://code.claude.com/docs/en/overview">Claude Code</a> on your own computer. The skill runs commands and renders files there.</li>
+            <li><a href="https://nodejs.org/">Node.js</a> 18 or newer.</li>
+            <li>A graphics card. Without one it still works, only much slower.</li>
+          </ul>
+        </section>
+        <section class="module">
+          <h2>Install it</h2>
+          <p>Extract the ZIP. Move the <code>evolve-3d</code> folder into your Claude skills folder, then start a new Claude Code session.</p>
+          <h3>Windows</h3>
+          <pre>%USERPROFILE%\.claude\skills\evolve-3d</pre>
+          <h3>macOS or Linux</h3>
+          <pre>~/.claude/skills/evolve-3d</pre>
+        </section>
+        <section class="module">
+          <h2>Try it</h2>
+          <p>Open an empty folder in Claude Code and type:</p>
+          <pre>/evolve-3d Build a V8 engine. Engrave my name on it.</pre>
+          <p>Claude shows you still pictures first. Approve them before it renders the full video.</p>
+        </section>
+        <section class="module">
+          <h2>Before you publish</h2>
+          <p>The project has no sound. Add your own, and check that its license covers your use.</p>
+          <p>Remotion, which renders the video, is free for individuals and small teams. Larger companies need <a href="https://www.remotion.dev/license">a paid license</a>.</p>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer wrap">
+      <div class="footer-links site-footer-links">
+        <a href="../?view=episodes">Episodes</a>
+        <a href="../privacy.html">Privacy</a>
+      </div>
+      <p>&copy; 2027 ForkedStack</p>
+    </footer>
+
+    <script>
+      {
+        const root = document.documentElement;
+        const toggle = document.getElementById("theme-toggle");
+        const nameToggle = () => toggle.setAttribute("aria-label", `Switch to ${root.dataset.theme === "light" ? "dark" : "light"} theme`);
+        toggle.onclick = () => {
+          const theme = root.dataset.theme === "light" ? "dark" : "light";
+          root.dataset.theme = theme;
+          document.querySelector('meta[name="theme-color"]').content = theme === "light" ? "#f4f3ef" : "#0b0d12";
+          try {
+            localStorage.setItem("forkedstack-theme", theme);
+          } catch {}
+          nameToggle();
+        };
+        nameToggle();
+        const syncDock = () => root.toggleAttribute("data-scrolled", scrollY > 16);
+        addEventListener("scroll", syncDock, { passive: true });
+        syncDock();
+      }
+    </script>
+  </body>
+</html>
